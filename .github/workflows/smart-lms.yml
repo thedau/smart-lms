@@ -24,7 +24,10 @@ jobs:
         image: pgvector/pgvector:pg17
         env: {POSTGRES_USER: lms, POSTGRES_PASSWORD: lms_ci_only, POSTGRES_DB: lms}
         ports: ['5432:5432']
-        options: --health-cmd 'pg_isready -U lms -d lms' --health-interval 5s --health-retries 15
+        options: >-
+          --health-cmd "pg_isready -U lms -d lms"
+          --health-interval 5s
+          --health-retries 15
     env:
       DATABASE_URL: postgresql://lms:lms_ci_only@localhost:5432/lms
       JWT_SECRET: ci-only-test-secret-at-least-thirty-two-characters
