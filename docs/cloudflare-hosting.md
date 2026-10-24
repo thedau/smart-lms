@@ -29,7 +29,7 @@ Không chọn Cloudflare D1 làm thay thế trực tiếp: D1 dùng SQLite seman
 ## Cấu hình frontend trên Cloudflare Pages
 
 1. Đưa repository lên GitHub/GitLab. Trong Cloudflare chọn Workers & Pages → Create → Pages → Import Git repository.
-2. Nếu repository chứa thư mục cha như hiện tại, Root directory là `smart-lms/frontend`. Nếu repository bắt đầu ngay tại `smart-lms`, dùng `frontend`.
+2. Với repo `thedau/smart-lms`, Root directory là `frontend`. Chỉ dùng `smart-lms/frontend` nếu bạn chủ động đặt dự án bên trong một monorepo khác.
 3. Build command: `npm run build`; Build output directory: `dist`; Node version22 trở lên.
 4. Thêm build variable `VITE_API_BASE=https://<backend-host>/api/v1`. Đây là địa chỉ công khai, không phải secret. Không đặt mật khẩu database, JWT secret hoặc LLM key vào biến `VITE_*`.
 5. Đặt tên project khớp `name` trong `wrangler.jsonc` (hoặc sửa tên trong file), deploy và nhận URL `https://<project>.pages.dev`. Chưa có backend thì giao diện vẫn được phục vụ nhưng các chức năng API chưa hoạt động.
@@ -40,7 +40,7 @@ Không chọn Cloudflare D1 làm thay thế trực tiếp: D1 dùng SQLite seman
 
 1. Tạo Neon project gần region backend; tạo database/role riêng cho LMS. Lấy connection string ở dashboard, không gửi mật khẩu qua chat hoặc commit Git.
 2. Bật `CREATE EXTENSION IF NOT EXISTS vector;` trong SQL Editor. Migration của dự án cũng có lệnh này; dùng role migration đủ quyền.
-3. Tạo Render Web Service từ source, chọn Node và Free; Root directory `smart-lms/backend`, Build `npm ci && npm run build`, Start `npm run migration:run:prod && npm run start:prod`, Health Check Path `/api/v1/health`.
+3. Tạo Render Web Service từ source, chọn Node và Free; Root directory `backend`, Build `npm ci && npm run build`, Start `npm run migration:run:prod && npm run start:prod`, Health Check Path `/api/v1/health`.
 4. Điền env backend theo `backend/.env.example`, thay `DATABASE_URL` bằng Neon connection string dùng TLS xác minh chứng chỉ (`sslmode=verify-full`), `DB_SSL=true`, `DB_POOL_SIZE=3`, `NODE_ENV=production`, JWT secret ngẫu nhiên và `CORS_ORIGINS=https://<project>.pages.dev`. Thêm origin tùy chỉnh/preview cụ thể khi cần, không dùng wildcard với dữ liệu cá nhân.
 5. Chạy migration với connection string phù hợp cho DDL; runtime có thể dùng pooled URL do Neon cung cấp. Không tắt xác minh TLS để xử lý lỗi kết nối.
 6. Kiểm tra đăng nhập, refresh, upload, quiz job, nộp bài và RAG trên hai domain HTTPS thật. Chưa có lần chạy kiểm chứng provider ngoài trong dự án này.

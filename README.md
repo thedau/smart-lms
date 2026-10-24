@@ -4,6 +4,8 @@
 
 Phương án hosting mới: [Cloudflare Pages + PostgreSQL miễn phí](docs/cloudflare-hosting.md). Dùng Neon cho database, Render cho NestJS và [Cloudflare R2 cho tài liệu private](docs/r2-storage.md); cấu hình AWS vẫn có sẵn trong tài liệu triển khai.
 
+Repository GitHub: `thedau/smart-lms`. Khi kết nối hosting: Cloudflare Pages dùng root `frontend`; Render dùng root `backend`, hoặc chọn Blueprint `render.yaml` ở root repo.
+
 ## Chạy ngay bằng Node.js
 
 Cần Node.js 22 trở lên và npm. Từ thư mục `smart-lms`:
