@@ -1,5 +1,14 @@
 # Kết quả kiểm tra ngày 23/10/2026
 
+## Cập nhật Supabase Storage ngày 24/10/2026
+
+- Phương án mặc định: Cloudflare Pages + Render + Neon + Supabase Storage; R2/AWS còn là tùy chọn. Không đổi dữ liệu ứng dụng hoặc đăng nhập sang Supabase.
+- Backend TypeScript build thành công; 14/14 test đạt. SDK thật với HTTP transport giả lập xác nhận PUT/GET/DELETE, endpoint có prefix `/storage/v1/s3`, chữ ký đúng region/credentials của Supabase, link tải 300 giây và không gửi header SSE dành cho AWS. Thiếu secrets/region hoặc endpoint không hợp lệ bị từ chối.
+- Test hồi quy xác nhận AWS S3 giữ IAM/default credential chain và AES256; R2 giữ region `auto` và credentials riêng; local không cần cloud secrets.
+- `storage:check --help` chạy thành công và đã hướng dẫn biến Supabase. Có Blueprint/env mẫu cùng hướng dẫn tạo bucket private và thử upload/download thật.
+- Chưa gọi bucket Supabase thật, chưa tạo project/credentials hoặc deploy tới tài khoản của chủ dự án. Kết quả unit test không thay thế kiểm tra quyền truy cập và signed download trên dịch vụ thật.
+- Trước thay đổi Supabase, GitHub Actions của commit `42d61c3` đã đạt build/test và integration với PostgreSQL + pgvector container: https://github.com/thedau/smart-lms/actions/runs/40106929186. Thông tin chưa có remote CI trong phần lịch sử bên dưới là trạng thái cũ.
+
 ## Cập nhật R2 ngày 24/10/2026
 
 - Backend build thành công sau khi thêm provider R2.

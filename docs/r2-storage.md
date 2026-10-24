@@ -1,6 +1,8 @@
 # Tài liệu private trên Cloudflare R2
 
-Mã hỗ trợ `STORAGE_PROVIDER=local|s3|r2`. R2 dùng S3 API, endpoint riêng, region `auto` và credentials riêng, không dùng AWS IAM Role của phương án EC2. Cách cấu hình dựa trên [Cloudflare SDK example](https://developers.cloudflare.com/r2/examples/aws/aws-sdk-js-v3/) và [R2 authentication](https://developers.cloudflare.com/r2/api/tokens/).
+Đây là phương án tùy chọn. Từ 24/10/2026, cấu hình deploy mặc định dùng [Supabase Storage](supabase-storage.md) để tránh bước đăng ký thanh toán R2.
+
+Mã hỗ trợ `STORAGE_PROVIDER=local|s3|r2|supabase`. R2 dùng S3 API, endpoint riêng, region `auto` và credentials riêng, không dùng AWS IAM Role của phương án EC2. Cách cấu hình dựa trên [Cloudflare SDK example](https://developers.cloudflare.com/r2/examples/aws/aws-sdk-js-v3/) và [R2 authentication](https://developers.cloudflare.com/r2/api/tokens/).
 
 ## 1. Tạo bucket và quyền truy cập
 
@@ -21,7 +23,7 @@ R2_SECRET_ACCESS_KEY=<R2 S3 Secret Access Key>
 # R2_ENDPOINT=https://<account-id>.eu.r2.cloudflarestorage.com
 ```
 
-Dùng [deploy/.env.render.example](../deploy/.env.render.example) cho toàn bộ cấu hình Render + Neon + R2. Không đặt credentials R2, database password hoặc JWT secret vào biến `VITE_*` hay repository. `AWS_REGION` vẫn dành cho AWS/Bedrock khi có dùng; không đổi thành `auto` chỉ vì dùng R2.
+Dùng [deploy/.env.render.example](../deploy/.env.render.example) cho cấu hình Render + Neon, thay phần `STORAGE_PROVIDER`/`SUPABASE_*` bằng cấu hình R2 ở trên nếu chủ động chọn R2. Blueprint cũng cần đổi tương tự. Không đặt credentials R2, database password hoặc JWT secret vào biến `VITE_*` hay repository. `AWS_REGION` vẫn dành cho AWS/Bedrock khi có dùng; không đổi thành `auto` chỉ vì dùng R2.
 
 Backend fail ngay khi thiếu R2 credentials hoặc endpoint không thuộc account đã cấu hình. Mặc định local và cấu hình AWS S3 hiện có tiếp tục hoạt động. R2 không gửi header SSE-S3 của AWS; AWS vẫn dùng AES256 SSE-S3. Không có thay đổi định dạng key database: `courses/<course-id>/<uuid>.<extension>`.
 

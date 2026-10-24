@@ -2,7 +2,7 @@
 
 Ứng dụng quản lý học tập tiếng Việt: React + Vite, NestJS + TypeORM, PostgreSQL + pgvector. Mã nguồn được tạo theo `docs/original-spec.md`, các điểm bổ sung tại [bản rà soát](docs/spec-review.md).
 
-Phương án hosting mới: [Cloudflare Pages + PostgreSQL miễn phí](docs/cloudflare-hosting.md). Dùng Neon cho database, Render cho NestJS và [Cloudflare R2 cho tài liệu private](docs/r2-storage.md); cấu hình AWS vẫn có sẵn trong tài liệu triển khai.
+Phương án hosting mới: [Cloudflare Pages + Render + Neon](docs/cloudflare-hosting.md), dùng [Supabase Storage cho tài liệu private](docs/supabase-storage.md) để tránh bước đăng ký thanh toán R2. Chỉ dùng Storage của Supabase; dữ liệu ứng dụng vẫn ở Neon, đăng nhập vẫn do NestJS quản lý. Cấu hình AWS và R2 vẫn có sẵn làm phương án tùy chọn.
 
 Repository GitHub: `thedau/smart-lms`. Khi kết nối hosting: Cloudflare Pages dùng root `frontend`; Render dùng root `backend`, hoặc chọn Blueprint `render.yaml` ở root repo.
 
