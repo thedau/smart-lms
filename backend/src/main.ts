@@ -1,0 +1,37 @@
+import 'reflect-metadata';
+import {Module} from '@nestjs/common';
+import {APP_GUARD} from '@nestjs/core';
+import {NestFactory} from '@nestjs/core';
+import {DocumentBuilder,SwaggerModule} from '@nestjs/swagger';
+import helmet from 'helmet';
+import {rateLimit} from 'express-rate-limit';
+import {json} from 'express';
+import {randomUUID} from 'node:crypto';
+import {config,validateConfig} from './config';
+import {db,connect} from './db';
+import {AuthGuard,ErrorFilter} from './security';
+import {CoreController} from './core.controller';
+import {ExamsController} from './exams.controller';
+import {AiController} from './ai.controller';
+import {JobWorker} from './jobs';
+@Module({controllers:[CoreController,ExamsController,AiController],providers:[JobWorker,{provide:APP_GUARD,useClass:AuthGuard}]})
+class AppModule{}
+async function bootstrap(){
+ validateConfig();await connect();
+ const app=await NestFactory.create(AppModule,{bodyParser:false});
+ const express=app.getHttpAdapter().getInstance();if(process.env.TRUST_PROXY==='1')express.set('trust proxy',1);
+ app.use(helmet());app.use(json({limit:'256kb'}));
+ app.enableCors({origin:(process.env.CORS_ORIGINS || 'http://localhost:5173').split(',').map(v=>v.trim()),methods:['GET','POST','PUT','PATCH','DELETE','OPTIONS'],credentials:false});
+ app.use((req:any,res:any,next:any)=>{const started=Date.now();const requestId=randomUUID();res.setHeader('X-Request-ID',requestId);res.setHeader('Cache-Control','no-store');res.on('finish',()=>console.log(JSON.stringify({event:'http_request',request_id:requestId,user_id:req.user?.id,method:req.method,path:req.path,status:res.statusCode,latency_ms:Date.now()-started})));next();});
+ const limited={error:{code:'RATE_LIMITED',message:'Quá nhiều yêu cầu, vui lòng thử lại sau.'}};
+ app.use(rateLimit({windowMs:60000,limit:150,standardHeaders:'draft-8',legacyHeaders:false,message:limited}));
+ app.use('/api/v1/auth',rateLimit({windowMs:60000,limit:20,standardHeaders:'draft-8',legacyHeaders:false,message:limited}));
+ app.setGlobalPrefix('api/v1');app.useGlobalFilters(new ErrorFilter());app.enableShutdownHooks();
+ if(process.env.ENABLE_SWAGGER==='true'){
+  const swagger=SwaggerModule.createDocument(app,new DocumentBuilder().setTitle('Smart LMS API').setDescription('JWT Bearer auth. Roles admin / teacher / student. All payloads snake_case. AI demo mode is deterministic and requires teacher review.').setVersion('1.0').addBearerAuth().build());
+  SwaggerModule.setup('api/v1/docs',app,swagger);
+ }
+ await app.listen(config.port,'0.0.0.0');console.log(JSON.stringify({event:'started',port:config.port,llm_provider:config.llm,embedding_provider:config.embedding}));
+ for(const signal of ['SIGTERM','SIGINT'] as const)process.once(signal,()=>{void db.destroy().catch(()=>undefined);});
+}
+bootstrap().catch(error=>{console.error(error);process.exitCode=1;});

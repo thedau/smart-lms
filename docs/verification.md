@@ -1,0 +1,48 @@
+# Kết quả kiểm tra ngày 23/10/2026
+
+## Cập nhật R2 ngày 24/10/2026
+
+- Backend build thành công sau khi thêm provider R2.
+- 11/11 test đạt: gồm kiểm tra cấu hình, endpoint, chữ ký và nội dung PUT/GET/DELETE bằng AWS SDK thật với HTTP transport giả lập; signed URL có hạn300 giây; cấu hình SSE-S3 của AWS được giữ nguyên.
+- 64 kiểm tra tích hợp API + PostgreSQL local đạt ở lần chạy cuối. Số lần kiểm tra thay đổi theo polling job; đây không phải kiểm tra tài khoản R2 thật.
+- `render.yaml` được xác thực theo JSON Schema công bố tại `https://render.com/schema/render.yaml.json`.
+- `storage:check --help` chạy thành công. Chưa chạy upload tới bucket R2 thật vì chưa có cấu hình tài khoản/credentials đích.
+- Có env mẫu Render + Neon + R2 và hướng dẫn tạo bucket private/token chỉ có quyền trên bucket. Không tạo dịch vụ hoặc thực hiện checkout trên tài khoản bên ngoài.
+
+Các kết quả bên dưới là lần kiểm tra trước khi bổ sung R2.
+
+## Đã chạy
+
+| Kiểm tra | Kết quả |
+|---|---|
+| Backend TypeScript build | Đạt |
+| Frontend TypeScript + Vite production build | Đạt |
+| Unit test nghiệp vụ | 6/6 đạt |
+| Integration API với PostgreSQL WASM + pgvector, dữ liệu lưu trên đĩa | 65 kiểm tra đạt trong lần chạy cuối |
+| Migration và seed chạy lại | Không tạo lại bảng hoặc dữ liệu mẫu đã seed |
+| API health, Swagger, Vite HTML qua HTTP | HTTP200 |
+| `npm audit --omit=dev` backend | Không có cảnh báo tại lần kiểm tra |
+| CloudFormation `cfn-lint` | Không có lỗi/cảnh báo |
+| Hai cấu hình Docker Compose | Parse/interpolation đạt khi truyền env mẫu |
+| Workflow YAML và package manifests | Hợp lệ về cú pháp |
+
+Integration kiểm tra đăng nhập, quyền sinh viên, enrollment, ngân hàng câu hỏi, snapshot đề, đáp án không lộ trước nộp, điểm trắc nghiệm, nộp lặp, upload TXT, worker xử lý document, quiz nháp, job không được đọc bởi người khác, RAG có document source, download có hạn, AI đề xuất tự luận, giảng viên xác nhận và job AI không ghi đè điểm giảng viên. Kiểm tra quá hạn xác nhận server dùng draft cuối cùng đã lưu, bỏ qua nội dung sửa gửi sau thời gian đóng. Refresh token cũ bị từ chối sau rotation.
+
+Số kiểm tra tích hợp có thể thay đổi nhẹ theo số lần polling job. Các lần chạy tạo khóa học có tiền tố `Integration` để truy vết dữ liệu thử.
+
+## Chưa xác nhận
+
+- Docker CLI có sẵn nhưng Docker Desktop/daemon chưa chạy được trên máy, nên chưa build/run image thực tế. CI đã được chuẩn bị để chạy integration với PostgreSQL container đầy đủ; chưa có lần GitHub Actions chạy trên remote repository.
+- Chưa tạo tài nguyên hoặc triển khai AWS. `cfn-lint` kiểm tra template, không bảo đảm quota, quyền tài khoản, giá hoặc model của tài khoản đích.
+- Chưa gọi Bedrock/HTTP provider thật. Bản local dùng demo có nhãn rõ; chưa có số liệu đánh giá chất lượng LLM hoặc load test RDS.
+- Công cụ trình duyệt bị từ chối quyền truy cập địa chỉ local. Chưa xác nhận bố cục và thao tác bằng trình duyệt; không có ảnh chụp giao diện được xác minh. Frontend đã build, được kiểm tra hợp đồng dữ liệu với API và phục vụ HTML thành công.
+
+## Lựa chọn triển khai
+
+- Giới hạn tài liệu10MB và100.000 ký tự sau trích xuất; PDF scan cần OCR trước. UI và API dùng cùng giới hạn.
+- Điểm AI được lưu riêng trong `ai_suggestion`; chỉ sau khi giảng viên xác nhận mới cập nhật điểm chính thức.
+- Lộ trình được tính từ điểm hiện tại theo chủ đề mỗi lần đọc, dùng ngưỡng60%/80%; không lưu snapshot lộ trình cũ để tránh dùng kết quả hết hạn.
+- Backend dùng NestJS controllers/guard và TypeORM DataSource/migrations với SQL tham số hóa. Chưa tách mọi bảng thành Entity class; `synchronize` luôn tắt.
+- Worker lấy job qua transaction/row lock, có lease10 phút để kết thúc tác vụ bị gián đoạn. Hàng đợi chưa được tách thành service riêng.
+
+Chạy lại: `npm run build`, `npm test`; khởi động ứng dụng local rồi chạy `npm run test:integration`. Xem hướng dẫn AWS và đánh giá AI trước khi thu thập bằng chứng cloud cho báo cáo môn học.

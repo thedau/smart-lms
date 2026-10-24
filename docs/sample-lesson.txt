@@ -1,0 +1,17 @@
+ĐIỆN TOÁN ĐÁM MÂY — TÀI LIỆU THỰC HÀNH
+
+Amazon EC2 cung cấp máy chủ ảo có thể thay đổi cấu hình. Một instance trong public subnet có thể truy cập Internet qua Internet Gateway khi có public IPv4 và route phù hợp. Security Group là tường lửa có trạng thái gắn với tài nguyên, chỉ cho phép những luồng được cấu hình.
+
+Amazon S3 lưu trữ đối tượng trong bucket. Với tài liệu học tập, bật Block Public Access và cấp quyền truy cập qua IAM Role của backend. Pre-signed URL cấp quyền tải một đối tượng trong thời gian ngắn. Không đưa AWS access key vào mã frontend.
+
+Amazon RDS quản lý cơ sở dữ liệu quan hệ. PostgreSQL nên đặt trong private subnet và chỉ cho phép kết nối cổng 5432 từ Security Group của backend. Sao lưu tự động giúp phục hồi dữ liệu. Kết nối TLS cần xác minh chứng chỉ máy chủ.
+
+CloudFront phân phối nội dung qua các điểm hiện diện gần người dùng. Frontend được cache từ S3, còn API đăng nhập và dữ liệu cá nhân phải tắt cache. HTTPS giữa trình duyệt và CloudFront bảo vệ dữ liệu trên đường truyền đó.
+
+IAM tuân theo nguyên tắc đặc quyền tối thiểu. EC2 dùng Instance Profile để lấy thông tin xác thực tạm thời. GitHub Actions có thể dùng OpenID Connect để nhận quyền triển khai trong thời gian ngắn thay vì lưu access key lâu dài.
+
+Docker đóng gói ứng dụng và thư viện thành image. Docker Compose mô tả các service, mạng và volume để chạy frontend, backend và PostgreSQL. Volume giúp dữ liệu tồn tại sau khi container bị thay thế. Migration cập nhật cấu trúc cơ sở dữ liệu theo phiên bản.
+
+Retrieval-Augmented Generation truy xuất các đoạn tài liệu có liên quan trước khi tạo câu trả lời. Embedding biến văn bản thành vector; pgvector tìm đoạn gần nhất bằng cosine distance. Phải lọc course_id trước khi trả nguồn để tránh rò rỉ dữ liệu giữa các khóa học.
+
+Giám sát ứng dụng gồm health check, log, metric và alarm. CloudWatch thu thập log container và metric EC2/RDS. AWS Budget gửi cảnh báo chi phí; cảnh báo không tự bảo đảm dừng mọi dịch vụ khi hết ngân sách.

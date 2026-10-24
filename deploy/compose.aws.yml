@@ -1,0 +1,27 @@
+name: smart-lms-aws
+services:
+  backend:
+    build: ../backend
+    env_file: .env
+    volumes: ['./certs:/certs:ro']
+    restart: unless-stopped
+    healthcheck:
+      test: [CMD, node, -e, 'fetch("http://localhost:3000/api/v1/health").then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))']
+      interval: 10s
+      retries: 15
+    logging:
+      driver: awslogs
+      options:
+        awslogs-region: ${AWS_REGION}
+        awslogs-group: ${BACKEND_LOG_GROUP}
+        awslogs-stream: backend
+  nginx:
+    image: nginx:1.28-alpine
+    ports: ['80:80']
+    environment:
+      ORIGIN_SECRET: ${ORIGIN_SECRET:?Set CloudFront origin secret}
+      NGINX_ENVSUBST_FILTER: ORIGIN_SECRET
+    volumes: ['./nginx.aws.conf.template:/etc/nginx/templates/default.conf.template:ro']
+    depends_on:
+      backend: {condition: service_healthy}
+    restart: unless-stopped

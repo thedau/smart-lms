@@ -1,0 +1,37 @@
+import { createContext, useContext, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { AlertCircle, ArrowRight, BookOpen, Check, LoaderCircle, X } from 'lucide-react';
+import { api, type User } from './api';
+
+export const SessionContext = createContext<{ user: User; reloadUser: () => void }>({ user: {} as User, reloadUser: () => {} });
+export const ToastContext = createContext<(message: string, error?: boolean) => void>(() => {});
+export const useSession = () => useContext(SessionContext);
+export const useToast = () => useContext(ToastContext);
+export const go = (path: string) => { window.location.hash = path; window.scrollTo(0, 0); };
+export const date = (value?: string) => value ? new Date(value).toLocaleDateString('vi-VN') : 'Không giới hạn';
+export const datetime = (value?: string) => value ? new Date(value).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }) : 'Không giới hạn';
+export const roleLabels = { admin: 'Quản trị viên', teacher: 'Giảng viên', student: 'Sinh viên' };
+export const errorMessage = (err: unknown) => err instanceof Error ? err.message : 'Có lỗi xảy ra. Vui lòng thử lại.';
+export function useData<T>(path: string | null) {
+  const [data, setData] = useState<T | null>(null), [loading, setLoading] = useState(true), [error, setError] = useState(''), [version, setVersion] = useState(0);
+  const reload = () => setVersion(v => v + 1);
+  useEffect(() => { let active = true; setError(''); if (!path) { setLoading(false); setData(null); return; } setLoading(true); api<T>(path).then(d => { if (active) setData(d); }).catch(e => { if (active) setError(errorMessage(e)); }).finally(() => { if (active) setLoading(false); }); return () => { active = false; }; }, [path, version]);
+  return { data, loading, error, reload, setData };
+}
+export function Loading({ text = 'Đang tải không gian học tập…' }: { text?: string }) { return <div className="loading" role="status"><LoaderCircle className="spin" size={24} /><span>{text}</span></div>; }
+export function ErrorNotice({ message, retry }: { message: string; retry?: () => void }) { return <div className="error-notice" role="alert"><AlertCircle size={19} /><span>{message}</span>{retry && <button className="text-button" onClick={retry}>Thử lại</button>}</div>; }
+export function Empty({ title = 'Chưa có nội dung', children, action }: { title?: string; children?: ReactNode; action?: ReactNode }) { return <div className="empty-state"><span className="empty-icon"><BookOpen size={28} /></span><h3>{title}</h3><p>{children || 'Nội dung mới sẽ xuất hiện ở đây.'}</p>{action}</div>; }
+export function PageHeading({ eyebrow, title, children, action }: { eyebrow?: string; title: string; children?: ReactNode; action?: ReactNode }) { return <div className="page-heading"><div>{eyebrow && <div className="eyebrow">{eyebrow}</div>}<h1>{title}</h1>{children && <p>{children}</p>}</div>{action}</div>; }
+export function Badge({ children, tone = '' }: { children: ReactNode; tone?: string }) { return <span className={`badge ${tone}`}>{children}</span>; }
+export function Field({ label, children, hint }: { label: string; children: ReactNode; hint?: string }) { return <label className="field"><span>{label}</span>{children}{hint && <small>{hint}</small>}</label>; }
+export function SubmitButton({ busy, children = 'Lưu thay đổi' }: { busy: boolean; children?: ReactNode }) { return <button className="button primary" type="submit" disabled={busy}>{busy ? <LoaderCircle size={17} className="spin" /> : <Check size={17} />}{children}</button>; }
+export function Modal({ title, children, onClose, wide = false }: { title: string; children: ReactNode; onClose: () => void; wide?: boolean }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => { const previous = document.activeElement as HTMLElement; const overflow = document.body.style.overflow; document.body.style.overflow = 'hidden'; ref.current?.querySelector<HTMLElement>('input,textarea,select,button')?.focus(); const handler = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); if (e.key === 'Tab') { const nodes = ref.current?.querySelectorAll<HTMLElement>('button:not(:disabled),input:not(:disabled),textarea,select,a[href]'); if (!nodes?.length) return; const first = nodes[0], last = nodes[nodes.length - 1]; if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); } } }; document.addEventListener('keydown', handler); return () => { document.removeEventListener('keydown', handler); document.body.style.overflow = overflow; previous?.focus(); }; }, []);
+  return <div className="modal-backdrop" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}><div ref={ref} className={`modal ${wide ? 'wide' : ''}`} role="dialog" aria-modal="true" aria-label={title}><div className="modal-heading"><h2>{title}</h2><button className="icon-button" aria-label="Đóng" onClick={onClose}><X size={21} /></button></div>{children}</div></div>;
+}
+export function Form({ onSubmit, children, className = '' }: { onSubmit: (data: FormData) => Promise<void>; children: (busy: boolean) => ReactNode; className?: string }) {
+  const [busy, setBusy] = useState(false), [error, setError] = useState('');
+  const submit = async (e: FormEvent<HTMLFormElement>) => { e.preventDefault(); if (busy) return; const data = new FormData(e.currentTarget); setBusy(true); setError(''); try { await onSubmit(data); } catch (e) { setError(errorMessage(e)); } finally { setBusy(false); } };
+  return <form className={`form ${className}`} onSubmit={submit}>{children(busy)}{error && <ErrorNotice message={error} />}</form>;
+}
+export function LinkButton({ children, to, secondary = false }: { children: ReactNode; to: string; secondary?: boolean }) { return <button className={`button ${secondary ? 'secondary' : 'primary'}`} onClick={() => go(to)}>{children}<ArrowRight size={17} /></button>; }

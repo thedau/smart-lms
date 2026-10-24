@@ -1,0 +1,97 @@
+name: Smart LMS
+on:
+  push:
+    branches: [main]
+    paths: ['backend/**', 'frontend/**', 'scripts/**', 'deploy/**', 'render.yaml', 'package*.json', '.github/workflows/smart-lms.yml']
+  pull_request:
+    paths: ['backend/**', 'frontend/**', 'scripts/**', 'deploy/**', 'render.yaml', 'package*.json', '.github/workflows/smart-lms.yml']
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: Deploy to configured AWS resources
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: lms-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env: {POSTGRES_USER: lms, POSTGRES_PASSWORD: lms_ci_only, POSTGRES_DB: lms}
+        ports: ['5432:5432']
+        options: --health-cmd 'pg_isready -U lms -d lms' --health-interval 5s --health-retries 15
+    env:
+      DATABASE_URL: postgresql://lms:lms_ci_only@localhost:5432/lms
+      JWT_SECRET: ci-only-test-secret-at-least-thirty-two-characters
+      SEED_DEMO: 'true'
+      STORAGE_PROVIDER: local
+      LLM_PROVIDER: demo
+      EMBEDDING_PROVIDER: demo
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22', cache: npm, cache-dependency-path: '**/package-lock.json'}
+      - run: npm ci
+        working-directory: backend
+      - run: npm ci
+        working-directory: frontend
+      - run: npm run build && npm test
+        working-directory: backend
+      - run: npm run build
+        working-directory: frontend
+      - run: npm run migration:run:prod && npm run seed:prod
+        working-directory: backend
+      - name: Test full API with PostgreSQL
+        working-directory: .
+        run: |
+          (cd backend && node dist/main.js) > /tmp/lms-api.log 2>&1 &
+          for attempt in $(seq 1 30); do curl -fsS http://localhost:3000/api/v1/health && break || sleep 2; done
+          npm run test:integration
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: {name: api-log, path: /tmp/lms-api.log}
+  deploy:
+    if: github.event_name == 'workflow_dispatch' && inputs.deploy && github.ref == 'refs/heads/main'
+    needs: check
+    runs-on: ubuntu-latest
+    permissions: {contents: read, id-token: write}
+    env:
+      AWS_REGION: ${{ vars.AWS_REGION }}
+      WEB_BUCKET: ${{ vars.LMS_WEB_BUCKET }}
+      DOCS_BUCKET: ${{ vars.LMS_DOCS_BUCKET }}
+      INSTANCE_ID: ${{ vars.LMS_INSTANCE_ID }}
+      CF_ID: ${{ vars.LMS_CF_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm ci && npm run build
+        working-directory: frontend
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.LMS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - name: Upload release and deploy backend with SSM
+        shell: bash
+        run: |
+          set -euo pipefail
+          tar -czf /tmp/lms.tgz --exclude=node_modules --exclude=dist --exclude=.env --exclude=uploads --exclude=certs -C . backend deploy
+          aws s3 cp /tmp/lms.tgz "s3://$DOCS_BUCKET/deploy-artifacts/$GITHUB_SHA.tgz"
+          commands=$(jq -nc --arg bucket "$DOCS_BUCKET" --arg sha "$GITHUB_SHA" '{commands:["set -eu",("mkdir -p /opt/smart-lms/releases/"+$sha),("aws s3 cp s3://"+$bucket+"/deploy-artifacts/"+$sha+".tgz /tmp/lms-release.tgz"),("tar -xzf /tmp/lms-release.tgz -C /opt/smart-lms/releases/"+$sha),("bash /opt/smart-lms/releases/"+$sha+"/deploy/release.sh")]}')
+          command_id=$(aws ssm send-command --instance-ids "$INSTANCE_ID" --document-name AWS-RunShellScript --parameters "$commands" --query 'Command.CommandId' --output text)
+          for attempt in $(seq 1 90); do
+            status=$(aws ssm get-command-invocation --command-id "$command_id" --instance-id "$INSTANCE_ID" --query Status --output text 2>/dev/null || true)
+            case "$status" in Success) exit 0;; Failed|Cancelled|TimedOut) echo "SSM deploy failed: $status"; exit 1;; esac
+            sleep 10
+          done
+          echo 'SSM command did not complete within 15 minutes'; exit 1
+      - name: Publish frontend
+        run: |
+          aws s3 sync frontend/dist/ "s3://$WEB_BUCKET/" --delete --cache-control 'public,max-age=300'
+          aws s3 cp frontend/dist/index.html "s3://$WEB_BUCKET/index.html" --cache-control 'no-cache'
+          aws cloudfront create-invalidation --distribution-id "$CF_ID" --paths '/*'
