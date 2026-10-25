@@ -16,7 +16,8 @@
     "seed:prod": "node dist/seed.js",
     "test": "node --import tsx --test test/*.test.ts",
     "typecheck": "node ./node_modules/typescript/bin/tsc --noEmit",
-    "storage:check": "node dist/check-storage.js"
+    "storage:check": "node dist/check-storage.js",
+    "ai:check": "node dist/check-ai.js"
   },
   "dependencies": {
     "@aws-sdk/client-bedrock-runtime": "^3.900.0",

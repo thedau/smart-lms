@@ -1,0 +1,39 @@
+type GeminiSettings = { apiKey: string; model: string };
+
+async function request(settings: GeminiSettings, operation: string, body: unknown): Promise<any> {
+  const model = settings.model.replace(/^models\//, '').trim();
+  if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(model)) throw new Error('Invalid Gemini model ID');
+  if (!settings.apiKey.trim()) throw new Error('GEMINI_API_KEY is required');
+  const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:${operation}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': settings.apiKey.trim() },
+    body: JSON.stringify(body), signal: AbortSignal.timeout(25_000),
+  });
+  if (!response.ok) throw new Error(`Gemini returned HTTP ${response.status}`);
+  return response.json();
+}
+
+export async function geminiComplete(settings: GeminiSettings, system: string, user: string, maxTokens: number, json = false): Promise<string> {
+  const result = await request(settings, 'generateContent', {
+    systemInstruction: { parts: [{ text: system }] },
+    contents: [{ role: 'user', parts: [{ text: user }] }],
+    generationConfig: { maxOutputTokens: maxTokens, temperature: 0.2, ...(json ? { responseMimeType: 'application/json' } : {}) },
+  });
+  const text = result.candidates?.[0]?.content?.parts
+    ?.filter((part: any) => !part.thought && typeof part.text === 'string').map((part: any) => part.text).join('');
+  if (!text?.trim()) throw new Error('Gemini returned no answer; check model access and safety blocking');
+  return text;
+}
+
+export async function geminiEmbed(settings: GeminiSettings, text: string, dimensions: number): Promise<number[]> {
+  const result = await request(settings, 'embedContent', {
+    content: { parts: [{ text }] }, outputDimensionality: dimensions,
+  });
+  const values: unknown = result.embedding?.values;
+  if (!Array.isArray(values) || values.length !== dimensions || values.some(v => typeof v !== 'number' || !Number.isFinite(v))) {
+    throw new Error('Gemini embedding dimensions or values do not match the database configuration');
+  }
+  const norm = Math.hypot(...values);
+  if (!Number.isFinite(norm) || norm === 0) throw new Error('Gemini returned an invalid embedding');
+  return values.map(value => value / norm);
+}

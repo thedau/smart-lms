@@ -39,6 +39,8 @@ Chế độ local mặc định dùng **AI demo theo quy tắc**, không gọi L
 
 Tệp để thử upload: [docs/sample-lesson.txt](docs/sample-lesson.txt).
 
+Kết nối mô hình thật bằng một Google AI Studio API key: [hướng dẫn Gemini trên Render](docs/gemini-ai.md). Đã hỗ trợ Gemini cho sinh nội dung và embedding; nhập key riêng vào backend để kích hoạt. Tài liệu có vector cũ cần tạo lại chỉ mục khi đổi model embedding.
+
 ## Kiểm tra
 
 ```powershell

@@ -1,5 +1,12 @@
 # Kết quả kiểm tra ngày 23/10/2026
 
+## Provider Gemini ngày 25/10/2026
+
+- Thêm provider Gemini trực tiếp qua REST cho sinh nội dung/JSON và embedding, không thêm SDK. Giữ HTTP, Bedrock và chế độ theo quy tắc.
+- Backend build đạt; 18/18 unit test đạt. Test mới xác nhận key chỉ nằm trong header phía server, nội dung system/user và JSON mode gửi đúng, không trả các phần reasoning, embedding đúng 1024 chiều và được chuẩn hóa. HTTP 429, câu trả lời rỗng, sai số chiều, vector zero và model ID sai đều bị từ chối.
+- `npm run ai:check -- --help` đạt. Lệnh kiểm tra thật chỉ gọi model sau khi có cấu hình/key; dùng văn bản thử, không in key hoặc vector.
+- Chưa có key Gemini của chủ dự án, chưa xác nhận gọi model thật hoặc quota của tài khoản. Không tự đổi provider đang chạy, không tự chuyển chỉ mục hoặc gửi dữ liệu khóa học tới Gemini trong lần kiểm tra này. Xem [hướng dẫn kích hoạt và lưu ý vector cũ](gemini-ai.md).
+
 ## Sửa lỗi build Render ngày 25/10/2026
 
 - Đổi cặp `module`/`moduleResolution` backend sang `Node16`, bỏ chế độ `node`/`node10` cũ. Backend vẫn xuất CommonJS vì package backend không khai báo `type: module`.
