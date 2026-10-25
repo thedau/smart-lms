@@ -7,7 +7,7 @@
   },
   "scripts": {
     "dev": "npm run build && node --watch dist/main.js",
-    "build": "tsc -p tsconfig.build.json",
+    "build": "node ./node_modules/typescript/bin/tsc -p tsconfig.build.json",
     "start:prod": "node dist/main.js",
     "start": "node dist/main.js",
     "migration:run": "tsx src/migrate.ts",
@@ -15,7 +15,7 @@
     "seed": "tsx src/seed.ts",
     "seed:prod": "node dist/seed.js",
     "test": "node --import tsx --test test/*.test.ts",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "node ./node_modules/typescript/bin/tsc --noEmit",
     "storage:check": "node dist/check-storage.js"
   },
   "dependencies": {
@@ -32,7 +32,7 @@
     "helmet": "^8.1.0",
     "jsonwebtoken": "^9.0.2",
     "mammoth": "^1.10.0",
-    "multer": "^2.0.2",
+    "multer": "2.5.0",
     "pdf-parse": "1.1.1",
     "pg": "^8.16.0",
     "reflect-metadata": "^0.2.2",
@@ -47,9 +47,10 @@
     "@types/node": "^22.18.0",
     "@types/pdf-parse": "^1.1.5",
     "tsx": "^4.20.0",
-    "typescript": "^5.9.2"
+    "typescript": "5.9.3"
   },
   "overrides": {
-    "js-yaml": "5.5.0"
+    "js-yaml": "5.5.0",
+    "multer": "$multer"
   }
 }

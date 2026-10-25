@@ -1,5 +1,14 @@
 # Kết quả kiểm tra ngày 23/10/2026
 
+## Sửa lỗi build Render ngày 25/10/2026
+
+- Đổi cặp `module`/`moduleResolution` backend sang `Node16`, bỏ chế độ `node`/`node10` cũ. Backend vẫn xuất CommonJS vì package backend không khai báo `type: module`.
+- Khóa TypeScript 5.9.3 và gọi compiler local bằng đường dẫn rõ ràng. Build command Render là `npm ci --include=dev && npm run build` để không bỏ mất compiler và type declarations khi `NODE_ENV=production`. CI cũng cài/build trong môi trường production để phát hiện lỗi tương tự.
+- Cài mới trong thư mục tạm riêng, `NODE_ENV=production`, build và 14/14 unit test đạt. Không thay thế database hoặc file upload local đang dùng.
+- Luồng API với bản backend đã build, database PGlite/pgvector tạm riêng và runtime Node 22.23.4: migration, seed thử và 66 kiểm tra tích hợp đạt, gồm upload/xử lý/tải tài liệu, đăng nhập và bài thi. Không dùng database Neon thật cho kiểm tra này.
+- Khóa Multer 2.5.0 và áp dụng cùng bản vá cho dependency NestJS, loại bản Multer 2.4.0 bị cảnh báo. `npm audit --omit=dev` backend báo 0 vulnerabilities sau thay đổi; không dùng `npm audit fix --force`.
+- Chưa xác nhận deploy Render thật thành công; cần deploy commit mới và kiểm tra health/database trên URL dịch vụ.
+
 ## Cập nhật Supabase Storage ngày 24/10/2026
 
 - Phương án mặc định: Cloudflare Pages + Render + Neon + Supabase Storage; R2/AWS còn là tùy chọn. Không đổi dữ liệu ứng dụng hoặc đăng nhập sang Supabase.
