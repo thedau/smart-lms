@@ -5,6 +5,7 @@ import { Badge, Empty, ErrorNotice, Field, Form, go, LinkButton, Loading, PageHe
 import { CourseDetail, CourseEditor, CourseCard } from './Courses';
 import { ExamPlayer, ResultsPage } from './Exams';
 import { AssistantPage, LearningPathPage } from './Learning';
+import { AiDiagnostics } from './AiDiagnostics';
 
 const nav = [{ path: '/', label: 'Tổng quan', icon: LayoutDashboard }, { path: '/my-courses', label: 'Khóa học của tôi', icon: BookOpen }, { path: '/courses', label: 'Khám phá khóa học', icon: Search }, { path: '/assistant', label: 'Trợ lý học tập', icon: Sparkles }, { path: '/learning-path', label: 'Lộ trình học', icon: Route }];
 export default function App() {
@@ -45,7 +46,7 @@ function CoursesPage({mine}: {mine:boolean}) {
 }
 function ProfilePage() {
   const {user,reloadUser}=useSession(), toast=useToast();
-  return <><PageHeading eyebrow="THIẾT LẬP CÁ NHÂN" title="Tài khoản của bạn">Thông tin giúp lớp học kết nối với bạn.</PageHeading><section className="panel profile-panel"><div className="profile-header"><span className="avatar large">{user.full_name[0]}</span><div><h2>{user.full_name}</h2><Badge tone="teal">{roleLabels[user.role]}</Badge></div></div><Form onSubmit={async data=>{await patch('/me',{full_name:data.get('full_name')});reloadUser();toast('Đã cập nhật hồ sơ.');}}>{busy=><><Field label="Họ và tên"><input name="full_name" defaultValue={user.full_name} minLength={2} maxLength={120} required/></Field><Field label="Email đăng nhập"><input value={user.email} readOnly/></Field><div className="form-actions"><SubmitButton busy={busy}/></div></>}</Form></section></>;
+  return <><PageHeading eyebrow="THIẾT LẬP CÁ NHÂN" title="Tài khoản của bạn">Thông tin giúp lớp học kết nối với bạn.</PageHeading><section className="panel profile-panel"><div className="profile-header"><span className="avatar large">{user.full_name[0]}</span><div><h2>{user.full_name}</h2><Badge tone="teal">{roleLabels[user.role]}</Badge></div></div><Form onSubmit={async data=>{await patch('/me',{full_name:data.get('full_name')});reloadUser();toast('Đã cập nhật hồ sơ.');}}>{busy=><><Field label="Họ và tên"><input name="full_name" defaultValue={user.full_name} minLength={2} maxLength={120} required/></Field><Field label="Email đăng nhập"><input value={user.email} readOnly/></Field><div className="form-actions"><SubmitButton busy={busy}/></div></>}</Form></section>{user.role==='admin'&&<AiDiagnostics/>}</>;
 }
 function UsersPage() {
   const {user}=useSession(), {data,loading,error,reload}=useData<User[]>('/users'), toast=useToast(), [search,setSearch]=useState(''), [pending,setPending]=useState('');

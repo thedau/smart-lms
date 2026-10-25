@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { geminiComplete, geminiEmbed } from '../src/gemini';
+import { geminiComplete, geminiEmbed, listGeminiModels } from '../src/gemini';
 
 const settings = { apiKey: 'test-key-not-a-real-credential', model: 'gemini-3.1-flash-lite' };
 
@@ -62,4 +62,25 @@ test('Gemini fails on incompatible embedding dimensions and never accepts malfor
   globalThis.fetch = async () => { throw new Error('Network must not be called for invalid settings'); };
   await assert.rejects(geminiComplete({ ...settings, model: '../unexpected?key=secret' }, '', '', 10), /model ID/);
   await assert.rejects(geminiComplete({ ...settings, apiKey: '' }, '', '', 10), /GEMINI_API_KEY/);
+});
+
+test('Gemini model discovery paginates with a private header and returns only valid model metadata',async t=>{
+ const original=globalThis.fetch;t.after(()=>{globalThis.fetch=original;});let calls=0;
+ globalThis.fetch=async(url,init)=>{
+  const parsed=new URL(String(url));assert.equal(parsed.origin,'https://generativelanguage.googleapis.com');
+  assert.equal(parsed.pathname,'/v1beta/models');assert.ok(!String(url).includes(settings.apiKey));
+  assert.equal((init!.headers as Record<string,string>)['x-goog-api-key'],settings.apiKey);
+  if(calls++===0)return Response.json({models:[{name:'models/gemini-embedding-001',supportedGenerationMethods:['embedContent']},{name:'../invalid',supportedGenerationMethods:['embedContent']}],nextPageToken:'page-two'});
+  assert.equal(parsed.searchParams.get('pageToken'),'page-two');
+  return Response.json({models:[{name:'models/gemini-2.5-flash',supportedGenerationMethods:['generateContent',7]}]});
+ };
+ assert.deepEqual(await listGeminiModels(settings.apiKey),[{name:'gemini-embedding-001',methods:['embedContent']},{name:'gemini-2.5-flash',methods:['generateContent']}]);
+ assert.equal(calls,2);
+});
+
+test('Gemini model discovery does not expose provider error bodies or credentials',async t=>{
+ const original=globalThis.fetch;t.after(()=>{globalThis.fetch=original;});
+ globalThis.fetch=async()=>Response.json({error:{message:settings.apiKey}},{status:403});
+ await assert.rejects(listGeminiModels(settings.apiKey),error=>{assert.equal((error as Error).message,'Gemini model listing returned HTTP 403');return true;});
+ await assert.rejects(listGeminiModels(''),/GEMINI_API_KEY is required/);
 });

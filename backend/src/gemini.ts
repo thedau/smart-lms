@@ -1,5 +1,27 @@
 type GeminiSettings = { apiKey: string; model: string };
 
+export async function listGeminiModels(apiKey:string):Promise<{name:string;methods:string[]}[]> {
+ if(!apiKey.trim())throw new Error('GEMINI_API_KEY is required');
+ const models:{name:string;methods:string[]}[]=[];
+ let token='';
+ for(let page=0;page<5;page++){
+  const url=new URL('https://generativelanguage.googleapis.com/v1beta/models');
+  url.searchParams.set('pageSize','1000');if(token)url.searchParams.set('pageToken',token);
+  const response=await fetch(url,{headers:{'x-goog-api-key':apiKey.trim()},signal:AbortSignal.timeout(25_000)});
+  if(!response.ok)throw new Error(`Gemini model listing returned HTTP ${response.status}`);
+  const data=await response.json() as any;
+  for(const model of data.models || []){
+   if(typeof model.name==='string'&&/^models\/[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(model.name)&&Array.isArray(model.supportedGenerationMethods)){
+    models.push({name:model.name.slice(7),methods:model.supportedGenerationMethods.filter((m:unknown)=>typeof m==='string')});
+   }
+  }
+  if(!data.nextPageToken)return models;
+  if(typeof data.nextPageToken!=='string')throw new Error('Invalid Gemini model listing');
+  token=data.nextPageToken;
+ }
+ throw new Error('Gemini model listing exceeded pagination limit');
+}
+
 async function request(settings: GeminiSettings, operation: string, body: unknown): Promise<any> {
   const model = settings.model.replace(/^models\//, '').trim();
   if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(model)) throw new Error('Invalid Gemini model ID');

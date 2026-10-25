@@ -7,13 +7,14 @@ import {embed,gradeEssay,makeQuiz} from './ai.provider';
 import {extractText} from './storage';
 import {insertQuestion} from './core.controller';
 export const vector=(v:number[])=>`[${v.join(',')}]`;
-export async function createJob(user:User,type:string,cid:string,payload:unknown,status='pending'){
- return db.transaction(async tx=>{
+export async function createJob(user:User,type:string,cid:string,payload:unknown,status='pending',sql?:Sql){
+ const enqueue=async(tx:Sql)=>{
   await tx.query('SELECT id FROM users WHERE id=$1 FOR UPDATE',[user.id]);
   const count=await one(tx,`SELECT count(*)::int AS n FROM ai_jobs WHERE user_id=$1 AND created_at>=date_trunc('day',now() AT TIME ZONE 'UTC') AT TIME ZONE 'UTC'`,[user.id]);
   if(count.n>=config.aiDailyLimit)fail(429,'Bạn đã đạt giới hạn tác vụ AI hôm nay');
   const job=await one(tx,'INSERT INTO ai_jobs(user_id,course_id,type,payload,status) VALUES($1,$2,$3,$4,$5) RETURNING *',[user.id,cid,type,JSON.stringify(payload),status]);return job;
- });
+ };
+ return sql?enqueue(sql):db.transaction(enqueue);
 }
 @Injectable()
 export class JobWorker implements OnModuleInit,OnModuleDestroy {

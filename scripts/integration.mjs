@@ -14,6 +14,11 @@ const login = email => request('/auth/login', { method: 'POST', body: { email, p
 const teacher = await login('teacher@smartlms.local');
 const student = await login('student@smartlms.local');
 const t = teacher.access_token, s = student.access_token;
+await request('/ai/provider-status',{token:s,expected:403});
+await request('/ai/provider-status',{token:t,expected:403});
+const admin=await login('admin@smartlms.local');
+const providerStatus=await request('/ai/provider-status',{token:admin.access_token});
+assert.equal(providerStatus.configured.embedding_provider,'demo');assert.ok(!JSON.stringify(providerStatus).includes('GEMINI_API_KEY'));checks++;
 await request('/me', { token: s });
 await request('/users', { token: s, expected: 403 });
 const course = await request('/courses', { method: 'POST', token: t, body: { title: `Integration ${Date.now()}`, description: 'Khóa học kiểm thử tự động' }, expected: 201 });
@@ -47,6 +52,26 @@ form.append('file',new Blob(['Amazon S3 lưu trữ đối tượng trong bucket.
 const uploadResponse=await fetch(`${base}/courses/${course.id}/documents`,{method:'POST',headers:{Authorization:`Bearer ${t}`},body:form});
 assert.equal(uploadResponse.status,202);checks++;
 const doc=await uploadResponse.json();await jobDone(doc.job_id);
+await request(`/documents/${doc.id}/retry`,{method:'POST',token:s,expected:403});
+await request(`/documents/${doc.id}/retry`,{method:'POST',token:t,expected:409});
+const invalidForm=new FormData();invalidForm.append('file',new Blob(['test'],{type:'text/plain'}),'too-short.txt');
+const invalidUpload=await fetch(`${base}/courses/${course.id}/documents`,{method:'POST',headers:{Authorization:`Bearer ${t}`},body:invalidForm});
+assert.equal(invalidUpload.status,202);checks++;
+const invalidDoc=await invalidUpload.json();
+async function expectFailedJob(id){
+ for(let attempt=0;attempt<30;attempt++){
+  const job=await request(`/ai/jobs/${id}`,{token:t});
+  if(job.status==='failed')return job;
+  await new Promise(resolve=>setTimeout(resolve,600));
+ }
+ throw new Error('Expected failed document job');
+}
+await expectFailedJob(invalidDoc.job_id);
+const retry=await request(`/documents/${invalidDoc.id}/retry`,{method:'POST',token:t,expected:202});
+assert.equal(retry.document_id,invalidDoc.id);assert.notEqual(retry.job_id,invalidDoc.job_id);checks++;
+await expectFailedJob(retry.job_id);
+const afterRetry=await request(`/courses/${course.id}/documents`,{token:t});
+assert.equal(afterRetry.filter(d=>d.filename==='too-short.txt').length,1,'Retry keeps the original document instead of uploading duplicates');checks++;
 const quiz=await request('/ai/quiz-jobs',{method:'POST',token:t,expected:202,body:{course_id:course.id,document_id:doc.id,count:2,topic:'AWS'}});
 await request(`/ai/jobs/${quiz.job_id}`,{token:s,expected:403});
 const generated=await jobDone(quiz.job_id);assert.equal(generated.result.questions.length,2);checks++;

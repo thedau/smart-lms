@@ -28,6 +28,10 @@ Gemini Flash-Lite sinh nội dung; Gemini Embedding 2 biến văn bản thành v
 
 ## 3. Kiểm tra
 
+Admin có thể mở Tài khoản của tôi → Kết nối Gemini → Kiểm tra model Gemini để đọc model API key thực sự hỗ trợ. Danh sách được gọi trên backend, không lộ key. Nếu model cấu hình không được liệt kê, kiểm tra lại model ID trong Render; không tự đổi sang model khác khi đã có vector chưa tạo lại chỉ mục. Danh sách model chỉ chứng minh khả năng truy cập metadata, không bảo đảm quota hoặc chất lượng sinh nội dung.
+
+Sau khi sửa lỗi cấu hình/quota, giảng viên hoặc admin chọn Xử lý lại ở tài liệu thất bại. Tác vụ dùng file đã lưu, không cần upload bản trùng và vẫn được tính vào giới hạn AI hằng ngày.
+
 - Mở `https://smart-lms-api-fz1l.onrender.com/api/v1/health`; cả `llm_provider` và `embedding_provider` phải là `gemini`. Health chỉ cho biết cấu hình và database, không chứng minh key có quota/quyền gọi model.
 - Với môi trường backend đã điền đủ biến riêng, chạy `npm run build` rồi `npm run ai:check`. Lệnh gọi một embedding và một lần sinh JSON bằng văn bản thử, sử dụng quota của project. Không in key hoặc vector.
 - Thử một tài liệu mới: upload → chờ ready → hỏi theo tài liệu, kiểm tra nguồn → tạo câu nháp → giảng viên duyệt → thử gợi ý chấm tự luận.

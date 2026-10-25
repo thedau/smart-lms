@@ -1,5 +1,12 @@
 # Kết quả kiểm tra ngày 23/10/2026
 
+## Chẩn đoán Gemini và xử lý lại tài liệu ngày 26/10/2026
+
+- Trên website thật đã tạo khóa Điện toán đám mây, bài giảng và upload PDF Bài 1. Lưu file và đọc lại từ storage hoạt động, nhưng lập chỉ mục thất bại với Gemini HTTP 404 ở bước embedding. Không coi cấu hình health `gemini` là bằng chứng model thực sự gọi được.
+- Thêm phần Kiểm tra model Gemini trong trang Tài khoản của admin: gọi models.list từ backend bằng header riêng, phân biệt model hỗ trợ embedContent/generateContent, không gửi key xuống trình duyệt, không tự chọn model thay thế hoặc thay đổi không gian embedding.
+- Thêm Xử lý lại cho tài liệu thất bại. Quyền chỉ dành cho chủ khóa học/admin, giữ nguyên file và bản ghi tài liệu; tạo job và cập nhật trạng thái trong cùng transaction, dùng chung giới hạn tác vụ AI. Sinh viên không gọi lại được, tài liệu ready không bị xử lý lại ngoài ý muốn.
+- Backend/frontend build đạt, 22/22 unit test đạt; 107 kiểm tra API + PGlite/pgvector đạt, gồm truy cập danh sách model chỉ dành cho admin và retry không upload trùng. Test danh sách model giả lập xác nhận phân trang, lọc metadata, key nằm trong header và không lộ lỗi trả về chứa key.
+
 ## Đọc tài liệu và tự luyện AI cho sinh viên ngày 26/10/2026
 
 - Backend/frontend build đạt; 20/20 unit test đạt. Lệnh kiểm tra API với database PGlite + pgvector mới trong bộ nhớ đạt 89 bước, bao gồm quyền truy cập tài liệu, khóa học, tác vụ riêng của sinh viên và giới hạn số câu. Sinh viên không dùng được API tạo câu hỏi chính thức, người ngoài khóa học không đọc tài liệu hoặc tạo bộ luyện tập, giảng viên và sinh viên khác không đọc được tác vụ riêng. Ngân hàng câu hỏi không thay đổi sau khi sinh viên tạo bộ luyện tập.
