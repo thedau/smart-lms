@@ -16,11 +16,12 @@ import {listGeminiModels} from './gemini';
 export class AiController {
  @Get('ai/provider-status') async providerStatus(@Req() req:any){
   requireRole(req.user,'admin');
+  const recent_failures=await db.query("SELECT type,error,created_at FROM ai_jobs WHERE user_id=$1 AND status='failed' ORDER BY created_at DESC LIMIT 5",[req.user.id]);
   const configured={llm_provider:config.llm,llm_model:process.env.LLM_MODEL||'',embedding_provider:config.embedding,embedding_model:process.env.EMBEDDING_MODEL_ID||'',dimensions:config.dimensions};
-  if(config.llm!=='gemini'&&config.embedding!=='gemini')return {configured,embedding_models:[],generation_models:[],note:'Gemini chưa được bật trên backend'};
+  if(config.llm!=='gemini'&&config.embedding!=='gemini')return {configured,recent_failures,embedding_models:[],generation_models:[],note:'Gemini chưa được bật trên backend'};
   try{
    const models=await listGeminiModels(process.env.GEMINI_API_KEY||'');
-   return {configured,embedding_models:models.filter(m=>m.methods.includes('embedContent')).map(m=>m.name),generation_models:models.filter(m=>m.methods.includes('generateContent')).map(m=>m.name)};
+   return {configured,recent_failures,embedding_models:models.filter(m=>m.methods.includes('embedContent')).map(m=>m.name),generation_models:models.filter(m=>m.methods.includes('generateContent')).map(m=>m.name)};
   }catch(error:any){fail(502,`Không đọc được danh sách model. ${error.message}`);}
  }
  @Get('courses/:id/documents') async documents(@Req() req:any,@Param('id') cid:string){await accessCourse(req.user,cid);return db.query('SELECT id,course_id,filename,mime_type,status,chunk_count,error,created_at FROM documents WHERE course_id=$1 ORDER BY created_at DESC',[cid]);}

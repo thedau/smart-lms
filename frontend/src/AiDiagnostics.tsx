@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { api } from './api';
 import { ErrorNotice, errorMessage } from './ui';
 
-type Status={configured:{llm_provider:string;llm_model:string;embedding_provider:string;embedding_model:string;dimensions:number};embedding_models:string[];generation_models:string[];note?:string};
+type Status={configured:{llm_provider:string;llm_model:string;embedding_provider:string;embedding_model:string;dimensions:number};embedding_models:string[];generation_models:string[];recent_failures?:{type:string;error:string;created_at:string}[];note?:string};
 export function AiDiagnostics(){
  const [status,setStatus]=useState<Status|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const check=async()=>{setBusy(true);setError('');try{setStatus(await api<Status>('/ai/provider-status'));}catch(e){setError(errorMessage(e));}finally{setBusy(false);}};
@@ -17,6 +17,7 @@ export function AiDiagnostics(){
    <h3>Model embedding API hỗ trợ</h3><p>{status.embedding_models.join(', ')||'Không có model embedding được liệt kê.'}</p>
    <details><summary>Model sinh nội dung API hỗ trợ ({status.generation_models.length})</summary><p>{status.generation_models.join(', ')||'Không có model được liệt kê.'}</p></details>
    <p>Đây là kiểm tra khả năng truy cập model; chưa kiểm tra quota tạo nội dung. Nếu đổi embedding model khi đã có vector, cần tạo lại chỉ mục.</p>
+   {Boolean(status.recent_failures?.length)&&<><h3>Tác vụ của bạn thất bại gần đây</h3><ul>{status.recent_failures!.map((job,i)=><li key={i}><strong>{job.type==='quiz'?'Tạo câu hỏi':job.type==='document'?'Xử lý tài liệu':job.type==='chat'?'Hỏi đáp':'Chấm bài'}</strong> · {new Date(job.created_at).toLocaleString('vi-VN')}<p>{job.error}</p></li>)}</ul></>}
   </div>}
  </section>;
 }

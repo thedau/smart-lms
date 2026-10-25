@@ -19,6 +19,7 @@ await request('/ai/provider-status',{token:t,expected:403});
 const admin=await login('admin@smartlms.local');
 const providerStatus=await request('/ai/provider-status',{token:admin.access_token});
 assert.equal(providerStatus.configured.embedding_provider,'demo');assert.ok(!JSON.stringify(providerStatus).includes('GEMINI_API_KEY'));checks++;
+assert.ok(Array.isArray(providerStatus.recent_failures));checks++;
 await request('/me', { token: s });
 await request('/users', { token: s, expected: 403 });
 const course = await request('/courses', { method: 'POST', token: t, body: { title: `Integration ${Date.now()}`, description: 'Khóa học kiểm thử tự động' }, expected: 201 });
