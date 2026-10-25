@@ -1,5 +1,13 @@
 # Kết quả kiểm tra ngày 23/10/2026
 
+## Đọc tài liệu và tự luyện AI cho sinh viên ngày 26/10/2026
+
+- Backend/frontend build đạt; 20/20 unit test đạt. Lệnh kiểm tra API với database PGlite + pgvector mới trong bộ nhớ đạt 89 bước, bao gồm quyền truy cập tài liệu, khóa học, tác vụ riêng của sinh viên và giới hạn số câu. Sinh viên không dùng được API tạo câu hỏi chính thức, người ngoài khóa học không đọc tài liệu hoặc tạo bộ luyện tập, giảng viên và sinh viên khác không đọc được tác vụ riêng. Ngân hàng câu hỏi không thay đổi sau khi sinh viên tạo bộ luyện tập.
+- File PDF Bài 1 do chủ dự án cung cấp đã được thử upload vào môi trường local riêng: trích được 16.982 ký tự, lưu 8 chunks, mở nội dung chữ qua giao diện sinh viên. Đã tạo 3 câu, chọn đáp án và kiểm tra kết quả 2/3, xác nhận hiển thị đáp án/giải thích và màu câu sai/đúng. Nội dung PDF không được commit vào Git.
+- Bài kiểm tra chuyển đổi chỉ mục 6 tình huống và bootstrap admin 4 tình huống dùng bảng TEMP trong database riêng, không chạm Neon thật. Script bootstrap chỉ cấp admin cho đúng email đã tồn tại, từ chối placeholder/email không tồn tại hoặc khi đã có admin, thu hồi refresh token của đúng tài khoản được cấp quyền.
+- Bỏ tham số sampling temperature trong Gemini generation để tương thích các model Gemini mới. Unit test xác nhận request JSON mode và không có temperature.
+- Chưa upload tài liệu lên Supabase của website thật hoặc gọi Gemini thật với file này. Tài khoản người dùng hiện chỉ là sinh viên; cần chủ database khởi tạo admin, cấp giảng viên rồi đăng nhập để tiếp tục bước đó. Local dùng provider theo quy tắc để kiểm tra luồng; không coi kết quả này là kiểm thử chất lượng Gemini.
+
 ## Khôi phục cấu hình embedding trên Render ngày 25/10/2026
 
 - Backend build và 18/18 unit test đạt. Sáu kiểm tra database với PGlite + pgvector tạm trong bộ nhớ đạt: danh tính demo cũ được chuẩn hóa mà không đổi vector; chỉ mục rỗng chuyển sang Gemini và khởi tạo lại được; chỉ mục có vector bị chặn; tác vụ pending/running bị chặn; đổi số chiều bị chặn. Các trường hợp bị chặn giữ nguyên metadata và dữ liệu.

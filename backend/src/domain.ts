@@ -12,4 +12,6 @@ export function visibleQuestions(snapshot:any[],showAnswers=false){return snapsh
 export function scoreMcq(correct:string,answer:string,points:number){return correct.trim().toUpperCase()===answer.trim().toUpperCase()?points:0;}
 export function calculateDeadline(now:Date,durationMin:number,closeAt:Date){return new Date(Math.min(now.getTime()+durationMin*60000,closeAt.getTime()));}
 export function chunkText(text:string,size=2400,overlap=300){const clean=text.replace(/\u0000/g,'').trim();const chunks:string[]=[];for(let i=0;i<clean.length;i+=size-overlap){chunks.push(clean.slice(i,i+size));if(i+size>=clean.length)break;}return chunks;}
+export function documentText(chunks:string[],overlap=300){return chunks.reduce((text,chunk)=>text+(text&&chunk.startsWith(text.slice(-overlap))?chunk.slice(overlap):chunk),'');}
+export const practiceSchema=z.object({course_id:z.uuid(),document_id:z.uuid(),count:z.number().int().min(1).max(10).default(5),topic:z.string().trim().max(120).default('Tổng quan')});
 export function priority(score:number|null){return score===null?'new':score<60?'high':score<=80?'medium':'low';}

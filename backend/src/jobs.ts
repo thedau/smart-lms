@@ -1,7 +1,7 @@
 import {Injectable,OnModuleDestroy,OnModuleInit} from '@nestjs/common';
 import {db,one,Sql} from './db';
 import {config} from './config';
-import {User,fail} from './security';
+import {User,fail,accessCourse,requireRole} from './security';
 import {chunkText} from './domain';
 import {embed,gradeEssay,makeQuiz} from './ai.provider';
 import {extractText} from './storage';
@@ -38,8 +38,18 @@ export class JobWorker implements OnModuleInit,OnModuleDestroy {
    for(const chunk of chunks)embeddings.push(await embed(chunk));
    await db.transaction(async tx=>{await tx.query('DELETE FROM document_chunks WHERE document_id=$1',[document.id]);for(const [index,chunk] of chunks.entries())await tx.query('INSERT INTO document_chunks(document_id,chunk_index,content,embedding) VALUES($1,$2,$3,$4::vector)',[document.id,index,chunk,vector(embeddings[index])]);await tx.query(`UPDATE documents SET status='ready',chunk_count=$1 WHERE id=$2`,[chunks.length,document.id]);await done(tx,job.id,{document_id:document.id,chunk_count:chunks.length,provider:config.embedding});});
   }else if(job.type==='quiz'){
+   if(job.payload.purpose==='practice'){
+    const user=await one(db,'SELECT id,role FROM users WHERE id=$1',[job.user_id]);if(!user)throw new Error('Tài khoản không còn tồn tại');
+    requireRole(user,'student');await accessCourse(user,job.course_id);
+   }
    const chunks=await db.query(`SELECT c.content FROM document_chunks c JOIN documents d ON d.id=c.document_id WHERE d.id=$1 AND d.course_id=$2 AND d.status='ready' ORDER BY c.chunk_index LIMIT 8`,[job.payload.document_id,job.course_id]);if(!chunks.length)throw new Error('Document has no ready chunks');
    const questions=await makeQuiz(chunks.map((c:any)=>c.content).join('\n').slice(0,18000),job.payload.count,job.payload.topic || 'Tổng quan');
+   if(job.payload.purpose==='practice'){
+    // A student's personal practice never writes to the teacher's question bank or submissions.
+    const document=await one(db,'SELECT id,filename FROM documents WHERE id=$1',[job.payload.document_id]);
+    await done(db,job.id,{questions:questions.map((q:any,i:number)=>({...q,id:`${job.id}-${i}`})),document,provider:config.llm,is_practice:true});
+    return;
+   }
    const saved=await db.transaction(async tx=>{const saved=[];for(const q of questions){if(await one(tx,'SELECT 1 FROM questions WHERE course_id=$1 AND content=$2',[job.course_id,q.content]))continue;saved.push(await insertQuestion(job.course_id,{...q,document_id:job.payload.document_id},tx));}if(!saved.length)throw new Error('Không tạo được câu hỏi mới; nội dung trùng hoặc quá ngắn.');await done(tx,job.id,{questions:saved,provider:config.llm,requires_review:true});return saved;});
   }else if(job.type==='grade'){
    const submission=await one(db,'SELECT * FROM submissions WHERE id=$1',[job.payload.submission_id]);if(!submission||submission.status==='in_progress')throw new Error('Bài làm chưa nộp');

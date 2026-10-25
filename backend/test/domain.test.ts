@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { calculateDeadline, chunkText, priority, questionSchema, scoreMcq, submissionSchema, visibleQuestions } from '../src/domain';
+import { calculateDeadline, chunkText, documentText, practiceSchema, priority, questionSchema, scoreMcq, submissionSchema, visibleQuestions } from '../src/domain';
 import { demoEmbedding, validEmbedding } from '../src/ai.provider';
 
 test('grading and deadline use server rules', () => {
@@ -34,4 +34,19 @@ test('demo vectors are normalized and invalid provider vectors are rejected',()=
  const v=demoEmbedding('S3 private bucket');assert.equal(v.length,1024);
  assert.ok(Math.abs(Math.hypot(...v)-1)<1e-9);
  assert.throws(()=>validEmbedding([1,2]));assert.throws(()=>validEmbedding(Array(1024).fill(0)));
+});
+
+test('document reading reconstructs overlapping Vietnamese chunks without losing or duplicating text',()=>{
+ const text=('Điện toán đám mây cung cấp tài nguyên theo yêu cầu.\n').repeat(200).trim();
+ assert.equal(documentText(chunkText(text)),text);
+ assert.equal(documentText([]),'');
+ assert.equal(documentText(['Nội dung thứ nhất.','Nội dung độc lập.']),'Nội dung thứ nhất.Nội dung độc lập.');
+});
+
+test('practice generation validates document IDs and limits requests to ten questions',()=>{
+ const base={course_id:'22b92064-d7c4-44c2-a00f-16ef6a62be1d',document_id:'32b92064-d7c4-44c2-a00f-16ef6a62be1d'};
+ assert.equal(practiceSchema.parse(base).count,5);
+ assert.ok(!practiceSchema.safeParse({...base,count:11}).success);
+ assert.ok(!practiceSchema.safeParse({...base,count:0}).success);
+ assert.ok(!practiceSchema.safeParse({...base,document_id:'invalid'}).success);
 });

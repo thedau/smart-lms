@@ -16,6 +16,7 @@ test('Gemini sends server-side key and structured JSON settings without exposing
     assert.deepEqual(body.contents, [{ role: 'user', parts: [{ text: 'Course document' }] }]);
     assert.equal(body.generationConfig.responseMimeType, 'application/json');
     assert.equal(body.generationConfig.maxOutputTokens, 8192);
+    assert.ok(!('temperature' in body.generationConfig));
     return Response.json({ candidates: [{ content: { parts: [{ thought: true, text: 'internal reasoning' }, { text: '{"questions":[]}' }] } }] });
   };
   assert.equal(await geminiComplete(settings, 'Return a quiz', 'Course document', 8192, true), '{"questions":[]}');

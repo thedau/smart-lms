@@ -17,7 +17,7 @@ export async function geminiComplete(settings: GeminiSettings, system: string, u
   const result = await request(settings, 'generateContent', {
     systemInstruction: { parts: [{ text: system }] },
     contents: [{ role: 'user', parts: [{ text: user }] }],
-    generationConfig: { maxOutputTokens: maxTokens, temperature: 0.2, ...(json ? { responseMimeType: 'application/json' } : {}) },
+    generationConfig: { maxOutputTokens: maxTokens, ...(json ? { responseMimeType: 'application/json' } : {}) },
   });
   const text = result.candidates?.[0]?.content?.parts
     ?.filter((part: any) => !part.thought && typeof part.text === 'string').map((part: any) => part.text).join('');

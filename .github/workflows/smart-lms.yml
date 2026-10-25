@@ -59,6 +59,8 @@ jobs:
         working-directory: backend
       - name: Test embedding configuration recovery with PostgreSQL
         run: node scripts/embedding-state.integration.cjs
+      - name: Test first-admin bootstrap with PostgreSQL
+        run: node scripts/bootstrap-admin.integration.cjs
       - name: Test full API with PostgreSQL
         working-directory: .
         run: |
