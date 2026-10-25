@@ -38,6 +38,8 @@ Thứ tự thực hiện: tạo Neon → tạo Supabase Storage → deploy Rende
 
 Đã có `frontend/wrangler.jsonc` và `_headers` để cấu hình output/cache. Giao diện đang dùng hash routing nên không cần rewrite route API về index.html. Vite dev proxy chỉ áp dụng local; không tự proxy sang backend khi deploy Pages. [Cloudflare React guide](https://developers.cloudflare.com/pages/framework-guides/deploy-a-react-site/).
 
+Từ 25/10/2026, bản production có địa chỉ backend công khai mặc định trong `frontend/deployment.config.json`: `https://smart-lms-api-fz1l.onrender.com/api/v1`. Khi Cloudflare không truyền build variable vào Vite, giao diện vẫn gọi Render thay vì POST vào Pages và nhận HTTP 405. `VITE_API_BASE` có giá trị sẽ được ưu tiên; đổi biến này hoặc sửa file JSON nếu chuyển backend. File JSON chỉ chứa URL công khai, không chứa secrets. Chạy Vite ở chế độ dev vẫn dùng `/api/v1` qua proxy local. Sau khi thay biến build, cần build/deploy mới để bundle nhận giá trị; không dựa vào biến runtime của Pages Functions để cấu hình một bundle Vite đã build.
+
 ## Cấu hình Neon và backend
 
 1. Tạo Neon project gần region backend; tạo database/role riêng cho LMS. Lấy connection string ở dashboard, không gửi mật khẩu qua chat hoặc commit Git.

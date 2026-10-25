@@ -1,3 +1,5 @@
+import deployment from '../deployment.config.json';
+
 export type Role = 'admin' | 'teacher' | 'student';
 export interface User { id: string; email: string; full_name: string; role: Role; created_at?: string; }
 export interface Course { id: string; title: string; description: string; teacher_id: string; teacher?: User; teacher_name?: string; enrolled?: boolean; is_enrolled?: boolean; lesson_count?: number; student_count?: number; enrollment_count?: number; completed_lessons?: number; }
@@ -9,7 +11,7 @@ export interface Answer { id: string; question_id: string; answer_text: string; 
 export interface Submission { id: string; exam_id: string; student_id?: string; student?: User; student_name?: string; exam?: Exam; exam_title?: string; status?: string; draft_answers?: {question_id:string;answer_text:string}[]; started_at?: string; deadline_at?: string; submitted_at?: string; total_score?: number; max_score?: number; answers?: Answer[]; questions?: (Question & {question_id?:string})[]; }
 export interface Job { id?: string; job_id?: string; status: string; error?: string; error_message?: string; result?: unknown; }
 
-const BASE = import.meta.env.VITE_API_BASE || '/api/v1';
+const BASE = (import.meta.env.VITE_API_BASE?.trim() || (import.meta.env.PROD ? deployment.productionApiBase : '/api/v1')).replace(/\/+$/, '');
 let accessToken = sessionStorage.getItem('lms_access') || '';
 let refreshToken = sessionStorage.getItem('lms_refresh') || '';
 let refreshing: Promise<boolean> | null = null;
