@@ -1,6 +1,7 @@
 import 'reflect-metadata';
 import { DataSource, EntityManager, MigrationInterface, QueryRunner } from 'typeorm';
 import { config } from './config';
+import { embeddingIdentity, ensureEmbeddingState } from './embedding-state';
 export class InitialSchema1792713600000 implements MigrationInterface {
  async up(r:QueryRunner) {
   if(!Number.isInteger(config.dimensions) || config.dimensions<16 || config.dimensions>2000) throw new Error('Invalid vector dimensions');
@@ -28,7 +29,7 @@ CREATE INDEX idx_submissions_student ON submissions(student_id);
 CREATE INDEX idx_lessons_course ON lessons(course_id);
 CREATE INDEX idx_questions_course ON questions(course_id);
 CREATE INDEX idx_documents_course ON documents(course_id);`);
- await r.query('INSERT INTO app_settings(key,value) VALUES ($1,$2),($3,$4)',['embedding_dimensions',String(config.dimensions),'embedding_identity',`${config.embedding}:${process.env.EMBEDDING_MODEL_ID || 'hash-v1'}`]);
+ await r.query('INSERT INTO app_settings(key,value) VALUES ($1,$2),($3,$4)',['embedding_dimensions',String(config.dimensions),'embedding_identity',embeddingIdentity(config.embedding,process.env.EMBEDDING_MODEL_ID)]);
  }
  async down():Promise<void> {throw new Error('Restore a reviewed backup rather than dropping production tables');}
 }
@@ -42,6 +43,10 @@ export const one=async(sql:Sql,query:string,params:unknown[]=[]):Promise<any> =>
 export async function connect() {
  await db.initialize();
  if(process.env.RUN_MIGRATIONS==='true') await db.runMigrations();
- const values=Object.fromEntries((await db.query('SELECT key,value FROM app_settings')).map((s:any)=>[s.key,s.value]));
- if(Number(values.embedding_dimensions)!==config.dimensions || values.embedding_identity!==`${config.embedding}:${process.env.EMBEDDING_MODEL_ID || 'hash-v1'}`) throw new Error('Embedding model/dimensions changed: explicitly reindex documents before switching');
+ try {
+  await db.transaction(tx=>ensureEmbeddingState(tx,config.embedding,process.env.EMBEDDING_MODEL_ID,config.dimensions));
+ } catch (error) {
+  await db.destroy();
+  throw error;
+ }
 }

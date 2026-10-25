@@ -1,5 +1,11 @@
 # Kết quả kiểm tra ngày 23/10/2026
 
+## Khôi phục cấu hình embedding trên Render ngày 25/10/2026
+
+- Backend build và 18/18 unit test đạt. Sáu kiểm tra database với PGlite + pgvector tạm trong bộ nhớ đạt: danh tính demo cũ được chuẩn hóa mà không đổi vector; chỉ mục rỗng chuyển sang Gemini và khởi tạo lại được; chỉ mục có vector bị chặn; tác vụ pending/running bị chặn; đổi số chiều bị chặn. Các trường hợp bị chặn giữ nguyên metadata và dữ liệu.
+- Thêm cùng bài kiểm tra database vào GitHub Actions với PostgreSQL + pgvector thật. Bài kiểm tra dùng bảng TEMP theo connection và rollback toàn bộ, không thay đổi các bản ghi ứng dụng.
+- Lỗi cấu hình giờ ghi rõ provider/model/số chiều đã lưu và được yêu cầu, số chunks và tác vụ đang chờ/chạy. Không có API key, nội dung tài liệu hoặc chuỗi kết nối trong thông báo này. Chưa đọc hoặc sửa database Neon của chủ dự án.
+
 ## Provider Gemini ngày 25/10/2026
 
 - Thêm provider Gemini trực tiếp qua REST cho sinh nội dung/JSON và embedding, không thêm SDK. Giữ HTTP, Bedrock và chế độ theo quy tắc.

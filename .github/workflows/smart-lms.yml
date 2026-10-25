@@ -57,6 +57,8 @@ jobs:
         working-directory: frontend
       - run: npm run migration:run:prod && npm run seed:prod
         working-directory: backend
+      - name: Test embedding configuration recovery with PostgreSQL
+        run: node scripts/embedding-state.integration.cjs
       - name: Test full API with PostgreSQL
         working-directory: .
         run: |
