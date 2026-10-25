@@ -1,5 +1,11 @@
 # Kết quả kiểm tra ngày 23/10/2026
 
+## Thời gian chờ Gemini ngày 26/10/2026
+
+- Đã xác nhận thực tế: sau khi chủ dự án đổi EMBEDDING_MODEL_ID từ hash-v1 sang gemini-embedding-2, Bài 1 được xử lý lại thành Sẵn sàng và đọc được chữ trên website. Lần tạo 3 câu bằng Gemini thật chạm deadline 25 giây của adapter, chưa tạo câu nháp nào.
+- Tăng deadline sinh nội dung lên 90 giây; giữ embedding và danh sách model ở 25 giây. Thông báo hết thời gian chờ dùng tiếng Việt, không lộ request hoặc key. Gemini 3.1 Flash-Lite dùng mức suy luận minimal, Gemini 3 text khác dùng low; không gửi cấu hình Gemini 3 cho model cũ hoặc model image/live/TTS. Health trả thêm revision của Render để đối chiếu bản đã triển khai.
+- Backend build và 24/24 unit test đạt, gồm tham số suy luận tương thích và lỗi timeout an toàn. CI sẽ kiểm tra lại toàn luồng API; cần thử lại trên Render sau khi deploy để xác nhận Gemini trả nội dung thật.
+
 ## Chẩn đoán Gemini và xử lý lại tài liệu ngày 26/10/2026
 
 - Trên website thật đã tạo khóa Điện toán đám mây, bài giảng và upload PDF Bài 1. Lưu file và đọc lại từ storage hoạt động, nhưng lập chỉ mục thất bại với Gemini HTTP 404 ở bước embedding. Không coi cấu hình health `gemini` là bằng chứng model thực sự gọi được.

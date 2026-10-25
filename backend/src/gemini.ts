@@ -23,23 +23,31 @@ export async function listGeminiModels(apiKey:string):Promise<{name:string;metho
 }
 
 async function request(settings: GeminiSettings, operation: string, body: unknown): Promise<any> {
-  const model = settings.model.replace(/^models\//, '').trim();
+  const model = settings.model.trim().replace(/^models\//, '');
   if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(model)) throw new Error('Invalid Gemini model ID');
   if (!settings.apiKey.trim()) throw new Error('GEMINI_API_KEY is required');
-  const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:${operation}`, {
+  const timeout = operation === 'generateContent' ? 90_000 : 25_000;
+  let response:Response;
+  try { response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:${operation}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-goog-api-key': settings.apiKey.trim() },
-    body: JSON.stringify(body), signal: AbortSignal.timeout(25_000),
-  });
+    body: JSON.stringify(body), signal: AbortSignal.timeout(timeout),
+  }); } catch(error:any) {
+    if(error?.name==='TimeoutError'||error?.name==='AbortError')throw new Error(`Gemini chưa phản hồi trong ${timeout/1000} giây. Hãy thử lại với ít câu hỏi hơn.`);
+    throw error;
+  }
   if (!response.ok) throw new Error(`Gemini returned HTTP ${response.status}`);
   return response.json();
 }
 
 export async function geminiComplete(settings: GeminiSettings, system: string, user: string, maxTokens: number, json = false): Promise<string> {
+  const model=settings.model.trim().replace(/^models\//,'');
+  const isGemini3Text=/^gemini-3[.-]/.test(model)&&!/(image|tts|live)/.test(model);
+  const thinkingLevel=model.startsWith('gemini-3.1-flash-lite')?'minimal':'low';
   const result = await request(settings, 'generateContent', {
     systemInstruction: { parts: [{ text: system }] },
     contents: [{ role: 'user', parts: [{ text: user }] }],
-    generationConfig: { maxOutputTokens: maxTokens, ...(json ? { responseMimeType: 'application/json' } : {}) },
+    generationConfig: { maxOutputTokens: maxTokens, ...(isGemini3Text?{thinkingConfig:{thinkingLevel}}:{}), ...(json ? { responseMimeType: 'application/json' } : {}) },
   });
   const text = result.candidates?.[0]?.content?.parts
     ?.filter((part: any) => !part.thought && typeof part.text === 'string').map((part: any) => part.text).join('');

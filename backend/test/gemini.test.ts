@@ -16,6 +16,7 @@ test('Gemini sends server-side key and structured JSON settings without exposing
     assert.deepEqual(body.contents, [{ role: 'user', parts: [{ text: 'Course document' }] }]);
     assert.equal(body.generationConfig.responseMimeType, 'application/json');
     assert.equal(body.generationConfig.maxOutputTokens, 8192);
+    assert.deepEqual(body.generationConfig.thinkingConfig,{thinkingLevel:'minimal'});
     assert.ok(!('temperature' in body.generationConfig));
     return Response.json({ candidates: [{ content: { parts: [{ thought: true, text: 'internal reasoning' }, { text: '{"questions":[]}' }] } }] });
   };
@@ -83,4 +84,20 @@ test('Gemini model discovery does not expose provider error bodies or credential
  globalThis.fetch=async()=>Response.json({error:{message:settings.apiKey}},{status:403});
  await assert.rejects(listGeminiModels(settings.apiKey),error=>{assert.equal((error as Error).message,'Gemini model listing returned HTTP 403');return true;});
  await assert.rejects(listGeminiModels(''),/GEMINI_API_KEY is required/);
+});
+
+test('Gemini 3 text models use compatible thinking levels without adding Gemini 3 settings to older models',async t=>{
+ const original=globalThis.fetch;t.after(()=>{globalThis.fetch=original;});const requests:any[]=[];
+ globalThis.fetch=async(_url,init)=>{requests.push(JSON.parse(String(init!.body)));return Response.json({candidates:[{content:{parts:[{text:'ok'}]}}]});};
+ await geminiComplete({...settings,model:'gemini-3.8-flash'},'system','text',100);
+ await geminiComplete({...settings,model:'gemini-2.5-flash'},'system','text',100);
+ assert.deepEqual(requests[0].generationConfig.thinkingConfig,{thinkingLevel:'low'});
+ assert.ok(!('thinkingConfig' in requests[1].generationConfig));
+});
+
+test('Gemini transport timeouts explain the operation deadline without leaking request details',async t=>{
+ const original=globalThis.fetch;t.after(()=>{globalThis.fetch=original;});
+ globalThis.fetch=async()=>{throw new DOMException(settings.apiKey,'TimeoutError');};
+ await assert.rejects(geminiComplete(settings,'system','text',100),/90 giây/);
+ await assert.rejects(geminiEmbed(settings,'text',1024),/25 giây/);
 });

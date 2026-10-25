@@ -9,7 +9,7 @@ import {courseSchema,lessonSchema,priority,questionSchema} from './domain';
 @ApiBearerAuth()
 @Controller()
 export class CoreController {
- @Public() @Get('health') async health(){await db.query('SELECT 1');return {status:'ok',database:'connected',llm_provider:config.llm,embedding_provider:config.embedding,mode:config.llm==='demo'?'demo-deterministic':'live-ai'};}
+ @Public() @Get('health') async health(){await db.query('SELECT 1');return {status:'ok',database:'connected',build_revision:process.env.RENDER_GIT_COMMIT?.slice(0,12)||null,llm_provider:config.llm,embedding_provider:config.embedding,mode:config.llm==='demo'?'demo-deterministic':'live-ai'};}
  @Public() @Post('auth/register') register(@Body() body:unknown){return register(body);}
  @Public() @Post('auth/login') login(@Body() body:unknown){return login(body);}
  @Public() @Post('auth/refresh') refresh(@Body() body:unknown){return refresh(body);}
