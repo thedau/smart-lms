@@ -1,0 +1,141 @@
+/* Space for the larger type scale on desktop, tablet and mobile. */
+:root {
+  --sidebar-width: 264px;
+}
+
+.sidebar {
+  width: var(--sidebar-width);
+}
+
+.main-shell {
+  margin-left: var(--sidebar-width);
+  width: calc(100% - var(--sidebar-width));
+}
+
+.sidebar nav a {
+  white-space: normal;
+}
+
+.button {
+  min-height: 46px;
+}
+
+.button.small {
+  min-height: 40px;
+}
+
+input:not([type=checkbox]):not([type=radio]):not([type=file]),
+textarea,
+select,
+.field input,
+.field textarea,
+.field select,
+.auth-form-content .field input,
+.chat-compose textarea,
+td select {
+  font-size: 1rem;
+}
+
+.field input:not([type=checkbox]):not([type=radio]):not([type=file]),
+.field select,
+.auth-form-content .field input {
+  min-height: 50px;
+}
+
+.auth-form-content {
+  max-width: 440px;
+}
+
+.muted,
+.field > small,
+.auth-form-content > p,
+.auth-switch,
+.auth-fineprint,
+.page-heading p,
+.course-card-body > p,
+.chat-compose > small {
+  color: #65756c;
+}
+
+.auth-form-content .field > span {
+  color: #536a58;
+}
+
+.auth-copy h1 {
+  line-height: 1.25;
+  letter-spacing: -.035em;
+}
+
+.auth-story-footer,
+.page-footer,
+.course-card-meta,
+.course-card-footer,
+.document-details small {
+  flex-wrap: wrap;
+}
+
+.chat-compose textarea {
+  min-height: 96px;
+  padding-right: 64px;
+}
+
+.send-button {
+  width: 44px;
+  height: 44px;
+}
+
+.stat-card {
+  min-height: 128px;
+}
+
+.badge,
+.eyebrow,
+.mini-kicker {
+  letter-spacing: .06em;
+}
+
+@media (max-width: 1200px) {
+  :root {
+    --sidebar-width: 244px;
+  }
+}
+
+@media (max-width: 1000px) {
+  :root {
+    --sidebar-width: 228px;
+  }
+}
+
+@media (max-width: 760px) {
+  .sidebar {
+    width: min(280px, 88vw);
+  }
+
+  .main-shell {
+    margin-left: 0;
+    width: 100%;
+  }
+
+  .icon-button,
+  .row-actions .icon-button,
+  .document-item .icon-button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .auth-form-content {
+    max-width: 480px;
+  }
+
+  .stat-card {
+    min-height: 116px;
+  }
+
+  .button.small {
+    min-height: 44px;
+  }
+
+  .row-actions {
+    flex-wrap: wrap;
+  }
+}
