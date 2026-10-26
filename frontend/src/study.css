@@ -24,7 +24,34 @@
 .practice-bottom p { color: #65756c; margin: 0; }
 .study-reader { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 1.0625rem; line-height: 1.9; color: #304339; padding: 8px 0 20px; }
 .document-study-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.modal.wide.document-reader-modal { width: 1200px; height: 92dvh; padding: 22px; display: flex; flex-direction: column; overflow: hidden; }
+.document-reader-modal > [role=tabpanel] { flex: 1; min-height: 0; overflow: auto; }
+.document-reader-modal .pdf-preview { display: flex; flex-direction: column; height: 100%; }
+.document-reader-modal .pdf-toolbar, .document-reader-modal .pdf-caption, .document-reader-modal .reader-tabs, .document-reader-modal .modal-heading { flex-shrink: 0; }
+.document-reader-modal .modal-heading { margin-bottom: 16px; }
+.document-reader-modal .modal-heading h2 { overflow-wrap: anywhere; }
+.reader-tabs { display: flex; gap: 8px; border-bottom: 1px solid #dce4d8; margin-bottom: 16px; }
+.reader-tabs button { padding: 12px 18px; background: transparent; border-bottom: 3px solid transparent; color: #63725b; font-weight: 600; }
+.reader-tabs button[aria-selected=true] { color: #476e37; border-color: #6e8f58; }
+.pdf-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 12px; background: #f3f6ee; border: 1px solid #dce4d6; border-radius: 12px 12px 0 0; }
+.pdf-toolbar>div { display: flex; align-items: center; gap: 6px; }
+.pdf-toolbar output { min-width: 50px; text-align: center; font-size: .9375rem; }
+.pdf-page-number { display: flex; align-items: center; gap: 8px; font-size: .9375rem; white-space: nowrap; }
+.pdf-page-number input { width: 62px; padding: 8px!important; text-align: center; font-size: 1rem; }
+.pdf-canvas-container { overflow: auto; flex: 1; min-height: 0; background: #e0e4df; border: 1px solid #d1d8cd; position: relative; }
+.pdf-canvas-container:focus-visible { outline: 2px solid #587a46; outline-offset: 2px; }
+.pdf-page { width: max-content; min-width: 100%; padding: 16px; }
+.pdf-page[hidden] { display: none; }
+.pdf-page canvas { display: block; margin: 0 auto; box-shadow: 0 3px 15px #24311c20; background: white; }
+.pdf-caption { margin: 12px 0 0; font-size: .875rem; color: #61735b; line-height: 1.7; }
+.document-reader-modal .study-reader { max-height: 65vh; overflow: auto; padding: 10px 16px; }
 @media(max-width:760px) {
+ .modal.wide.document-reader-modal { padding: 16px; height: 94dvh; }
+ .pdf-toolbar { padding: 8px; gap: 8px; }
+ .pdf-toolbar>.button { width: 100%; }
+ .pdf-toolbar>div { flex-wrap: wrap; }
+ .pdf-toolbar .button.small { font-size: .8125rem; padding: 8px; }
+ .pdf-page-number { font-size: .875rem; gap: 4px; }
  .practice-intro, .practice-setup, .practice-question { padding: 18px; }
  .practice-option { padding: 14px 12px; gap: 9px; }
  .practice-actions { justify-content: stretch; }

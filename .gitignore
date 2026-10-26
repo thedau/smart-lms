@@ -17,3 +17,6 @@ uploads/
 deploy/certs/*.pem
 .DS_Store
 Thumbs.db
+
+# PDF.js assets are copied from the locked dependency during dev/build
+frontend/public/pdfjs/

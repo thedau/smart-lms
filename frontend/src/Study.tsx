@@ -1,16 +1,20 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { BookOpen, Check, LoaderCircle, RefreshCw, Sparkles } from 'lucide-react';
 import { api, optionsOf, post, type Job, type Material, type Question } from './api';
 import { Badge, Empty, ErrorNotice, errorMessage, Field, Form, Loading, Modal, useData, useSession } from './ui';
 import './study.css';
+const PdfPreview=lazy(()=>import('./PdfPreview'));
 
 export function DocumentStudy({ document, onClose }: { document: Material; onClose: () => void }) {
- const {data, loading, error, reload} = useData<{filename:string;text:string}>(`/documents/${document.id}/study`);
- return <Modal title={document.filename} wide onClose={onClose}>
-  <p className="modal-description">Nội dung chữ được trích từ tài liệu của giảng viên. Tải file gốc để xem đầy đủ hình ảnh, bảng và định dạng.</p>
-  {loading ? <Loading text="Đang mở nội dung tài liệu…"/> : error ? <ErrorNotice message={error} retry={reload}/> :
-   <article className="study-reader" aria-label="Nội dung tài liệu">{data?.text || 'Tài liệu chưa có nội dung chữ.'}</article>}
+ const isPdf=/\.pdf$/i.test(document.filename),[view,setView]=useState(isPdf?'pdf':'text');
+ return <Modal title={document.filename} wide className="document-reader-modal" onClose={onClose}>
+  {isPdf&&<div className="reader-tabs" role="tablist" aria-label="Cách đọc tài liệu"><button role="tab" aria-selected={view==='pdf'} onClick={()=>setView('pdf')}>PDF gốc</button><button role="tab" aria-selected={view==='text'} onClick={()=>setView('text')}>Nội dung chữ</button></div>}
+  <div role="tabpanel">{view==='pdf'?<Suspense fallback={<Loading text="Đang tải trình xem PDF…"/>}><PdfPreview documentId={document.id} filename={document.filename}/></Suspense>:<DocumentText documentId={document.id}/>}</div>
  </Modal>;
+}
+function DocumentText({documentId}:{documentId:string}){
+ const {data,loading,error,reload}=useData<{text:string}>(`/documents/${documentId}/study`);
+ return <><p className="modal-description">Văn bản trích xuất để đọc và ôn tập. Hình ảnh và bảng đầy đủ có trong PDF gốc.</p>{loading?<Loading text="Đang mở nội dung tài liệu…"/>:error?<ErrorNotice message={error} retry={reload}/>:<article className="study-reader" aria-label="Nội dung tài liệu">{data?.text||'Tài liệu chưa có nội dung chữ.'}</article>}</>;
 }
 
 type PracticeResult = {is_practice:boolean;provider:string;document:{id:string;filename:string};questions:Question[]};

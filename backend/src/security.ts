@@ -50,7 +50,7 @@ export async function accessCourse(u:User,courseId:string,write=false,sql:Sql=db
  if(write)requireRole(u,'teacher','admin');
  const course=await one(sql,'SELECT * FROM courses WHERE id=$1',[id(courseId)]);
  if(!course)fail(404,'Không tìm thấy khóa học');
- if(u.role==='admin'||course.teacher_id===u.id)return course;
+ if(u.role==='admin'||(u.role==='teacher'&&course.teacher_id===u.id))return course;
  if(write)fail(403,'Chỉ giảng viên sở hữu khóa học được thay đổi');
  if(!await one(sql,'SELECT 1 FROM enrollments WHERE course_id=$1 AND student_id=$2',[courseId,u.id]))fail(403,'Bạn cần đăng ký khóa học trước');
  return course;

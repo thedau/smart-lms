@@ -17,6 +17,20 @@ const t = teacher.access_token, s = student.access_token;
 await request('/ai/provider-status',{token:s,expected:403});
 await request('/ai/provider-status',{token:t,expected:403});
 const admin=await login('admin@smartlms.local');
+const a=admin.access_token;
+for(const token of [s,t]){
+ for(const path of ['/admin/dashboard','/admin/users','/admin/courses'])await request(path,{token,expected:403});
+ await request('/users/'+student.user.id+'/role',{token,method:'PATCH',body:{role:'admin'},expected:403});
+}
+await request('/admin/dashboard',{expected:401});
+const adminSummary=await request('/admin/dashboard',{token:a});
+assert.equal(adminSummary.users.total,adminSummary.users.admins+adminSummary.users.teachers+adminSummary.users.students);checks++;
+assert.ok(!JSON.stringify(adminSummary).includes('password_hash'));checks++;
+const teacherList=await request('/admin/users?role=teacher&limit=1',{token:a});
+assert.equal(teacherList.items.length,1);assert.equal(teacherList.items[0].role,'teacher');checks++;
+const literalSearch=await request('/admin/users?q=%25',{token:a});assert.equal(literalSearch.total,0);checks++;
+await request('/admin/users?page=0',{token:a,expected:400});
+await request('/users/'+admin.user.id+'/role',{token:a,method:'PATCH',body:{role:'student'},expected:400});
 const providerStatus=await request('/ai/provider-status',{token:admin.access_token});
 assert.equal(providerStatus.configured.embedding_provider,'demo');assert.ok(!JSON.stringify(providerStatus).includes('GEMINI_API_KEY'));checks++;
 assert.ok(Array.isArray(providerStatus.recent_failures));checks++;
@@ -90,6 +104,25 @@ await request('/ai/practice-jobs',{method:'POST',token:s,expected:400,body:{cour
 await request('/ai/practice-jobs',{method:'POST',token:s,expected:409,body:{course_id:course.id,document_id:'22b92064-d7c4-44c2-a00f-16ef6a62be1d'}});
 await request('/ai/quiz-jobs',{method:'POST',token:s,expected:403,body:{course_id:course.id,document_id:doc.id}});
 const otherCourse=await request('/courses',{method:'POST',token:t,expected:201,body:{title:'Document boundary test'}});
+// Assignment and role updates are enforced on the server, including existing access tokens.
+const newTeacher=await request('/auth/register',{method:'POST',expected:201,body:{email:`teacher-role-${Date.now()}@example.test`,password:'Test-only-Password-123',full_name:'Assigned teacher test',role:'admin'}});
+assert.equal(newTeacher.user.role,'student','Registration cannot choose a privileged role');checks++;
+await request(`/admin/courses/${otherCourse.id}/teacher`,{method:'PATCH',token:a,body:{teacher_id:newTeacher.user.id},expected:400});
+await request(`/users/${newTeacher.user.id}/role`,{method:'PATCH',token:a,body:{role:'teacher'}});
+const assigned=await request(`/admin/courses/${otherCourse.id}/teacher`,{method:'PATCH',token:a,body:{teacher_id:newTeacher.user.id}});
+assert.equal(assigned.teacher_id,newTeacher.user.id);checks++;
+await request(`/admin/courses/${otherCourse.id}/teacher`,{method:'PATCH',token:t,body:{teacher_id:teacher.user.id},expected:403});
+await request(`/courses/${otherCourse.id}/lessons`,{method:'POST',token:t,body:{title:'Unauthorized lesson',topic:'Roles',content:'Denied',order_no:1},expected:403});
+await request(`/courses/${course.id}/lessons`,{token:newTeacher.access_token,expected:403});
+const assignedDashboard=await request('/dashboard',{token:newTeacher.access_token});
+assert.equal(assignedDashboard.role,'teacher');assert.ok(assignedDashboard.courses.every(c=>c.teacher_id===newTeacher.user.id));checks++;
+await request(`/users/${newTeacher.user.id}/role`,{method:'PATCH',token:a,body:{role:'student'},expected:409});
+await request(`/admin/courses/${otherCourse.id}/teacher`,{method:'PATCH',token:a,body:{teacher_id:teacher.user.id}});
+await request(`/users/${newTeacher.user.id}/role`,{method:'PATCH',token:a,body:{role:'student'}});
+await request(`/courses/${otherCourse.id}/lessons`,{method:'POST',token:newTeacher.access_token,body:{title:'Former teacher denied',topic:'Roles',content:'Denied',order_no:1},expected:403});
+await request(`/courses/${course.id}/learning-path`,{token:t,expected:403});
+const adminCourses=await request('/admin/courses?q=Document%20boundary&limit=1',{token:a});
+assert.equal(adminCourses.items[0].id,otherCourse.id);checks++;
 await request(`/courses/${otherCourse.id}/enroll`,{method:'POST',token:s,expected:201});
 await request('/ai/practice-jobs',{method:'POST',token:s,expected:409,body:{course_id:otherCourse.id,document_id:doc.id}});
 const practice=await request('/ai/practice-jobs',{method:'POST',token:s,expected:202,body:{course_id:course.id,document_id:doc.id,count:2,topic:'AWS'}});
@@ -106,6 +139,21 @@ const answer=await request('/ai/chat',{method:'POST',token:s,body:{course_id:cou
 assert.ok(answer.sources.some(source=>source.document_id===doc.id));checks++;
 const download=await request(`/documents/${doc.id}/download`,{token:s});
 const content=await fetch(new URL(download.url,base));assert.equal(content.status,200);assert.ok((await content.text()).includes('Amazon S3'));checks++;
+// Preview serves original PDF bytes only after checking enrollment or course ownership.
+function samplePdf(){
+ const text='Cloud computing provides infrastructure, platforms and software as services.';
+ const stream=`BT /F1 14 Tf 30 120 Td (${text}) Tj ET`;
+ const objects=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>','<< /Type /Page /Parent 2 0 R /MediaBox [0 0 600 200] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>',`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'];
+ let pdf='%PDF-1.4\n';const offsets=[0];for(const [i,obj] of objects.entries()){offsets.push(pdf.length);pdf+=`${i+1} 0 obj\n${obj}\nendobj\n`;}
+ const xref=pdf.length;pdf+=`xref\n0 6\n0000000000 65535 f \n`+offsets.slice(1).map(n=>`${String(n).padStart(10,'0')} 00000 n \n`).join('')+`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;return pdf;
+}
+const originalPdf=samplePdf(),pdfForm=new FormData();pdfForm.append('file',new Blob([originalPdf],{type:'application/pdf'}),'preview-test.pdf');
+const pdfUploaded=await fetch(`${base}/courses/${course.id}/documents`,{method:'POST',headers:{Authorization:`Bearer ${t}`},body:pdfForm});assert.equal(pdfUploaded.status,202);checks++;
+const pdfDoc=await pdfUploaded.json();
+for(const token of [s,t,a]){const preview=await fetch(`${base}/documents/${pdfDoc.id}/preview`,{headers:{Authorization:`Bearer ${token}`}});assert.equal(preview.status,200);assert.equal(preview.headers.get('content-type'),'application/pdf');assert.equal(preview.headers.get('cache-control'),'private, no-store');assert.ok(preview.headers.get('content-disposition').startsWith('inline;'));assert.equal(await preview.text(),originalPdf);checks++;}
+await request(`/documents/${pdfDoc.id}/preview`,{expected:401});
+await request(`/documents/${pdfDoc.id}/preview`,{token:outsider.access_token,expected:403});
+await request(`/documents/${doc.id}/preview`,{token:s,expected:415});
 const essay=await request(`/courses/${course.id}/questions`,{method:'POST',token:t,expected:201,body:{type:'essay',topic:'AWS',content:'Bảo vệ dữ liệu như thế nào?',rubric:'S3 private, IAM Role, RDS private subnet',correct_answer:'S3 private, IAM Role',status:'approved'}});
 const essayExam=await request(`/courses/${course.id}/exams`,{method:'POST',token:t,expected:201,body:{title:'Tự luận',duration_min:10,open_at:new Date(Date.now()-60000).toISOString(),close_at:new Date(Date.now()+3600000).toISOString(),questions:[{question_id:essay.id,points:5}]}});
 const essayAttempt=await request(`/exams/${essayExam.id}/start`,{method:'POST',token:s,expected:201});

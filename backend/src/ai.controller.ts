@@ -31,6 +31,12 @@ export class AiController {
   const chunks=await db.query('SELECT content FROM document_chunks WHERE document_id=$1 ORDER BY chunk_index',[doc.id]);
   return {document_id:doc.id,filename:doc.filename,text:documentText(chunks.map((c:any)=>c.content))};
  }
+ @Get('documents/:id/preview') async preview(@Req() req:any,@Param('id') did:string,@Res({passthrough:true}) res:any){
+  const doc=await one(db,'SELECT course_id,filename,storage_key FROM documents WHERE id=$1',[id(did)]);if(!doc)fail(404,'Không tìm thấy tài liệu');
+  await accessCourse(req.user,doc.course_id);if(!doc.storage_key.toLowerCase().endsWith('.pdf'))fail(415,'Chỉ xem trước PDF bằng trình đọc này');
+  res.set({'Content-Type':'application/pdf','Content-Disposition':`inline; filename*=UTF-8''${encodeURIComponent(doc.filename)}`,'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'});
+  return new StreamableFile(await fileBuffer(doc.storage_key));
+ }
  @Post('courses/:id/documents') @HttpCode(202) @UseInterceptors(FileInterceptor('file',{storage:memoryStorage(),limits:{fileSize:10*1024*1024,files:1}}))
  @ApiConsumes('multipart/form-data') @ApiBody({schema:{type:'object',properties:{file:{type:'string',format:'binary'}}}})
  async upload(@Req() req:any,@Param('id') cid:string,@UploadedFile() file:Express.Multer.File){await accessCourse(req.user,cid,true);if(!file||file.size<4)fail(400,'Chọn tài liệu cần tải lên');const {filename,key}=await storeUpload(cid,file);const doc=await one(db,'INSERT INTO documents(course_id,filename,storage_key,mime_type) VALUES($1,$2,$3,$4) RETURNING id,course_id,filename,status,created_at',[cid,filename,key,file.mimetype]);try{const job=await createJob(req.user,'document',cid,{document_id:doc.id});return {...doc,job_id:job.id};}catch(error){await db.query(`UPDATE documents SET status='failed',error='Cannot queue document processing' WHERE id=$1`,[doc.id]);throw error;}}
