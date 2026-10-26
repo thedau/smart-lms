@@ -6,14 +6,16 @@ import { CourseDetail, CourseEditor, CourseCard } from './Courses';
 import { ExamPlayer, ResultsPage } from './Exams';
 import { AssistantPage, LearningPathPage } from './Learning';
 import { AccessDenied, AdminAI, AdminCourses, AdminDashboard, AdminUsers, Metric } from './Admin';
+import { AI_DIAGNOSTICS_ENABLED } from './features';
 
 const studentNav=[{path:'/',label:'Góc học tập',icon:LayoutDashboard},{path:'/my-courses',label:'Khóa học của tôi',icon:BookOpen},{path:'/courses',label:'Khám phá khóa học',icon:Search},{path:'/assistant',label:'Trợ lý học tập',icon:Sparkles},{path:'/learning-path',label:'Lộ trình học',icon:Route}];
 const teacherNav=[{path:'/',label:'Tổng quan giảng dạy',icon:LayoutDashboard},{path:'/my-courses',label:'Lớp tôi phụ trách',icon:BookOpen},{path:'/assistant',label:'Trợ lý giảng dạy',icon:Sparkles}];
-const adminNav=[{path:'/admin',label:'Dashboard quản trị',icon:LayoutDashboard},{path:'/admin/users',label:'Người dùng & phân quyền',icon:Users},{path:'/admin/courses',label:'Quản lý khóa học',icon:BookOpen},{path:'/admin/ai',label:'Chẩn đoán AI',icon:Sparkles}];
+const adminNav=[{path:'/admin',label:'Dashboard quản trị',icon:LayoutDashboard},{path:'/admin/users',label:'Người dùng & phân quyền',icon:Users},{path:'/admin/courses',label:'Quản lý khóa học',icon:BookOpen},...(AI_DIAGNOSTICS_ENABLED?[{path:'/admin/ai',label:'Chẩn đoán AI',icon:Sparkles}]:[])];
 export default function App() {
   const [user, setUser] = useState<User | null>(null), [booting, setBooting] = useState(hasSession()), [route, setRoute] = useState(location.hash.slice(1) || '/'), [mobile, setMobile] = useState(false), [toast, setToast] = useState<{message: string; error?: boolean} | null>(null);
   const notify = (message: string, error = false) => setToast({message, error});
   const reloadUser = () => api<User>('/me').then(setUser).catch(() => { clearTokens(); setUser(null); }).finally(() => setBooting(false));
+  useEffect(()=>{if(!AI_DIAGNOSTICS_ENABLED&&user?.role==='admin'&&route==='/admin/ai')go('/admin');},[user?.role,route]);
   useEffect(() => { if (hasSession()) reloadUser(); const handle = () => { setRoute(location.hash.slice(1) || '/'); setMobile(false); }; const expire = () => { setUser(null); notify('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.', true); }; window.addEventListener('hashchange', handle); window.addEventListener('session-expired', expire); return () => { window.removeEventListener('hashchange', handle); window.removeEventListener('session-expired', expire); }; }, []);
   useEffect(() => { if (!toast) return; const timer = window.setTimeout(() => setToast(null), 6000); return () => window.clearTimeout(timer); }, [toast]);
   const logout = async () => { try { await post('/auth/logout', { refresh_token: getRefreshToken() }); } catch { /* local session is cleared even when offline */ } clearTokens(); setUser(null); go('/'); };
@@ -22,7 +24,7 @@ export default function App() {
   if ((route.startsWith('/admin')||route==='/users')&&user?.role!=='admin' || (route==='/learning-path'||route.startsWith('/exams/'))&&user?.role!=='student') page=<AccessDenied/>;
   else if (route==='/admin/users'||route==='/users') page=<AdminUsers/>;
   else if (route==='/admin/courses') page=<AdminCourses/>;
-  else if (route==='/admin/ai') page=<AdminAI/>;
+  else if (route==='/admin/ai') page=AI_DIAGNOSTICS_ENABLED?<AdminAI/>:<AdminDashboard/>;
   else if (route==='/admin'||route==='/') page=user?.role==='admin'?<AdminDashboard/>:user?.role==='teacher'?<TeacherDashboard/>:<Dashboard/>;
   else if (route.startsWith('/courses/')) page = <CourseDetail key={route} id={route.split('/')[2]} />;
   else if (route.startsWith('/exams/')) page = <ExamPlayer key={route} id={route.split('/')[2]} />;

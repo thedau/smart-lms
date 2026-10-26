@@ -4,11 +4,11 @@
 
 | Vai trò | Chức năng |
 | --- | --- |
-| Quản trị viên | Thống kê toàn hệ thống; tìm và lọc người dùng; đổi vai trò; phân công giảng viên; quản lý mọi khóa học; chẩn đoán AI. |
+| Quản trị viên | Thống kê toàn hệ thống; tìm và lọc người dùng; đổi vai trò; phân công giảng viên; quản lý mọi khóa học. |
 | Giảng viên | Dashboard giảng dạy; tạo khóa học; quản lý bài giảng, tài liệu, ngân hàng câu hỏi, đề thi và chấm bài trong các lớp mình phụ trách. |
 | Sinh viên | Khám phá và đăng ký khóa học; đọc tài liệu; làm bài; xem kết quả và lộ trình cá nhân; hỏi đáp và tạo câu hỏi tự luyện AI. |
 
-Các trang quản trị nằm ở `#/admin/users`, `#/admin/courses` và `#/admin/ai`. Menu thay đổi theo vai trò. Backend kiểm tra quyền độc lập với giao diện; nhập URL hoặc gửi API trực tiếp không bỏ qua được kiểm tra này.
+Các trang quản trị nằm ở `#/admin/users` và `#/admin/courses`. Menu thay đổi theo vai trò. Backend kiểm tra quyền độc lập với giao diện; nhập URL hoặc gửi API trực tiếp không bỏ qua được kiểm tra này.
 
 Để giao lớp cho giảng viên:
 
@@ -17,6 +17,8 @@ Các trang quản trị nằm ở `#/admin/users`, `#/admin/courses` và `#/admi
 3. Admin vào **Quản lý khóa học → Phân công giảng viên**, chọn tài khoản và xác nhận.
 
 Không tự đổi vai trò của tài khoản admin đang đăng nhập. Nếu chuyển chủ khóa học thành Sinh viên, cần bàn giao các lớp trước. Thay đổi vai trò thu hồi refresh token; mỗi yêu cầu tiếp theo kiểm tra vai trò hiện tại trong database. Bàn giao lớp giữ nguyên tài liệu, bài giảng, đề thi, bài làm và lượt đăng ký.
+
+Chẩn đoán AI đang tạm ẩn bằng `AI_DIAGNOSTICS_ENABLED = false` trong `frontend/src/features.ts`. Menu, trang chẩn đoán, thông tin nhà cung cấp và lỗi AI trên dashboard không hiển thị; link cũ `#/admin/ai` chuyển về dashboard.
 
 # Xem trước PDF
 
