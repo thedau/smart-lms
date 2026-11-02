@@ -3,13 +3,14 @@ import { BookOpen, Check, LoaderCircle, RefreshCw, Sparkles } from 'lucide-react
 import { api, optionsOf, post, type Job, type Material, type Question } from './api';
 import { Badge, Empty, ErrorNotice, errorMessage, Field, Form, Loading, Modal, useData, useSession } from './ui';
 import './study.css';
+import './learning.css';
 const PdfPreview=lazy(()=>import('./PdfPreview'));
 
 export function DocumentStudy({ document, onClose }: { document: Material; onClose: () => void }) {
  const isPdf=/\.pdf$/i.test(document.filename),[view,setView]=useState(isPdf?'pdf':'text');
  return <Modal title={document.filename} wide className="document-reader-modal" onClose={onClose}>
   {isPdf&&<div className="reader-tabs" role="tablist" aria-label="Cách đọc tài liệu"><button role="tab" aria-selected={view==='pdf'} onClick={()=>setView('pdf')}>PDF gốc</button><button role="tab" aria-selected={view==='text'} onClick={()=>setView('text')}>Nội dung chữ</button></div>}
-  <div role="tabpanel">{view==='pdf'?<Suspense fallback={<Loading text="Đang tải trình xem PDF…"/>}><PdfPreview documentId={document.id} filename={document.filename}/></Suspense>:<DocumentText documentId={document.id}/>}</div>
+  <div role="tabpanel">{view==='pdf'?<Suspense fallback={<Loading text="Đang tải trình xem PDF…"/>}><PdfPreview key={document.id} documentId={document.id} filename={document.filename}/></Suspense>:<DocumentText documentId={document.id}/>}</div>
  </Modal>;
 }
 function DocumentText({documentId}:{documentId:string}){

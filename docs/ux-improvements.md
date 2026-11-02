@@ -20,7 +20,7 @@
 
 ## Các đợt tiếp theo
 
-1. Học tiếp đúng bài/trang PDF, liên kết trực tiếp từ lộ trình.
+1. Đã thực hiện đợt 2: [học tiếp đúng bài/trang PDF, liên kết từ lộ trình](learning-resume.md).
 2. Lịch sử chat và ngữ cảnh nhiều lượt, mở nguồn trích dẫn.
 3. Trạng thái lưu bài thi và đồng bộ đồng hồ.
 4. Thông báo lớp học, bảng điểm/xuất dữ liệu cho giảng viên.

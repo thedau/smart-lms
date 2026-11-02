@@ -1,5 +1,11 @@
 # Kết quả kiểm tra ngày 23/10/2026
 
+## Học tiếp và đường dẫn bài học ngày 02/11/2026
+
+- Thêm ghi nhớ bài/tài liệu của từng tài khoản trong trình duyệt, số trang PDF và deep link từ lộ trình. URL giữ tab/lesson/document; dữ liệu và quyền truy cập vẫn qua API.
+- 28 backend + 26 frontend tests đạt; frontend TypeScript/Vite build đạt. Browser QA trên database tạm xác nhận F5 giữ bài, PDF mở lại trang 7/14, Back/Forward và link lộ trình đến đúng bài. Xem [learning-resume.md](learning-resume.md).
+- Đợt 1 đã push ở `213ba76`; đã giữ endpoint Render mặc định và kiểm tra override `/api/v1` trong build deploy AWS để tránh chuyển traffic sớm. Chưa thực thi hạ tầng AWS.
+
 ## Đăng nhập và bản nháp form ngày 02/11/2026
 
 - Hoàn thành đợt cải thiện đầu: HTTP deadline/phục hồi phiên, trạng thái chờ và thử lại đăng nhập, bố cục mobile, tự lưu/khôi phục/bỏ nháp bài giảng và câu hỏi. Xem [ux-improvements.md](ux-improvements.md).

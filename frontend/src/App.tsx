@@ -13,7 +13,8 @@ const studentNav=[{path:'/',label:'Góc học tập',icon:LayoutDashboard},{path
 const teacherNav=[{path:'/',label:'Tổng quan giảng dạy',icon:LayoutDashboard},{path:'/my-courses',label:'Lớp tôi phụ trách',icon:BookOpen},{path:'/assistant',label:'Trợ lý giảng dạy',icon:Sparkles}];
 const adminNav=[{path:'/admin',label:'Dashboard quản trị',icon:LayoutDashboard},{path:'/admin/users',label:'Người dùng & phân quyền',icon:Users},{path:'/admin/courses',label:'Quản lý khóa học',icon:BookOpen},...(AI_DIAGNOSTICS_ENABLED?[{path:'/admin/ai',label:'Chẩn đoán AI',icon:Sparkles}]:[])];
 export default function App() {
-  const [user, setUser] = useState<User | null>(null), [booting, setBooting] = useState(hasSession()), [route, setRoute] = useState(location.hash.slice(1) || '/'), [mobile, setMobile] = useState(false), [toast, setToast] = useState<{message: string; error?: boolean} | null>(null);
+  const [user, setUser] = useState<User | null>(null), [booting, setBooting] = useState(hasSession()), [hashRoute, setRoute] = useState(location.hash.slice(1) || '/'), [mobile, setMobile] = useState(false), [toast, setToast] = useState<{message: string; error?: boolean} | null>(null);
+  const route = hashRoute.split('?')[0];
   const notify = (message: string, error = false) => setToast({message, error});
   const [bootError,setBootError] = useState('');
   const reloadUser = () => { setBootError(''); return api<User>('/me').then(setUser).catch(error => { if(hasSession()) { setBootError(error instanceof Error?error.message:'Chưa tải được tài khoản. Vui lòng thử lại.'); } else setUser(null); }).finally(() => setBooting(false)); };
@@ -28,7 +29,7 @@ export default function App() {
   else if (route==='/admin/courses') page=<AdminCourses/>;
   else if (route==='/admin/ai') page=AI_DIAGNOSTICS_ENABLED?<AdminAI/>:<AdminDashboard/>;
   else if (route==='/admin'||route==='/') page=user?.role==='admin'?<AdminDashboard/>:user?.role==='teacher'?<TeacherDashboard/>:<Dashboard/>;
-  else if (route.startsWith('/courses/')) page = <CourseDetail key={route} id={route.split('/')[2]} />;
+  else if (route.startsWith('/courses/')) page = <CourseDetail key={route} id={route.split('/')[2]} location={hashRoute} />;
   else if (route.startsWith('/exams/')) page = <ExamPlayer key={route} id={route.split('/')[2]} />;
   else if (route.startsWith('/results/')) page = <ResultsPage key={route} id={route.split('/')[2]} />;
   else if (route === '/courses' || route === '/my-courses') page = <CoursesPage key={route} mine={route === '/my-courses'} />;

@@ -39,6 +39,8 @@ Chỉ seed tài khoản mẫu khi bật `SEED_DEMO=true`. Không sử dụng tà
 
 Form bài giảng/câu hỏi tự giữ bản nháp trong sessionStorage của tab hiện tại, riêng theo tài khoản và form, tối đa 24 giờ. Nháp được xóa khi lưu thành công, bỏ thay đổi, đăng xuất hoặc hết phiên. Nếu trình duyệt chặn lưu trữ, form thông báo để người dùng giữ trang mở. Đăng nhập có thời hạn chờ/thử lại; lỗi mạng tạm thời không tự xóa phiên. Xem [cải thiện trải nghiệm](docs/ux-improvements.md).
 
+Sinh viên có thể học tiếp đúng bài hoặc tài liệu đã mở; PDF nhớ số trang trên cùng trình duyệt, theo tài khoản. URL giữ tab/bài/tài liệu để F5 và Back/Forward hoạt động; lộ trình dẫn thẳng tới bài được gợi ý. Vị trí đọc dùng localStorage, chưa đồng bộ thiết bị. Xem [học tiếp](docs/learning-resume.md).
+
 Chế độ local mặc định dùng **AI demo theo quy tắc**, không gọi LLM và không cần API key. Chế độ này phục vụ kiểm tra luồng. Để dùng AI thật, chạy backend với cấu hình provider `http` hoặc `bedrock` trong file env mẫu; thiết lập riêng embedding cùng số chiều vector. Runner `npm run dev` cố định demo để tránh phát sinh chi phí ngoài ý muốn; dùng quy trình Docker/backend riêng cho provider thật.
 
 Tệp để thử upload: [docs/sample-lesson.txt](docs/sample-lesson.txt).

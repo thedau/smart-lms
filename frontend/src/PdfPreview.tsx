@@ -3,28 +3,38 @@ import {ChevronLeft,ChevronRight,Download,Maximize,Minus,Plus} from 'lucide-reac
 import {getDocument,GlobalWorkerOptions,version,type PDFDocumentProxy,type RenderTask} from 'pdfjs-dist';
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import {apiBlob} from './api';
-import {ErrorNotice,errorMessage,Loading} from './ui';
+import {ErrorNotice,errorMessage,Loading,useSession} from './ui';
+import {clampPdfPage,learningStorage,readPdfPage,savePdfPage} from './learning-state';
 GlobalWorkerOptions.workerSrc=workerUrl;
 
 export default function PdfPreview({documentId,filename}:{documentId:string;filename:string}){
+ const {user}=useSession();
  const [pdf,setPdf]=useState<PDFDocumentProxy|null>(null),[url,setUrl]=useState(''),[page,setPage]=useState(1),[zoom,setZoom]=useState(1),[width,setWidth]=useState(0);
+ const [resumedPage,setResumedPage]=useState<number|null>(null),[storageError,setStorageError]=useState(false);
  const [loading,setLoading]=useState(true),[rendering,setRendering]=useState(false),[error,setError]=useState(''),[retry,setRetry]=useState(0);
  const canvas=useRef<HTMLCanvasElement>(null),container=useRef<HTMLDivElement>(null);
  useEffect(()=>{if(container.current)container.current.scrollTop=0;},[page,documentId]);
  useEffect(()=>{
   const controller=new AbortController();let active=true,objectUrl='',task:ReturnType<typeof getDocument>|undefined;
-  setLoading(true);setError('');setPdf(null);setUrl('');setPage(1);setZoom(1);
+  setLoading(true);setError('');setPdf(null);setUrl('');setPage(1);setZoom(1);setResumedPage(null);
   void (async()=>{
    try{
     const blob=await apiBlob(`/documents/${documentId}/preview`,controller.signal);
     if(!active)return;objectUrl=URL.createObjectURL(blob);setUrl(objectUrl);
     const base=`/pdfjs/${version}/`;
     task=getDocument({data:new Uint8Array(await blob.arrayBuffer()),cMapUrl:base+'cmaps/',cMapPacked:true,standardFontDataUrl:base+'standard_fonts/',wasmUrl:base+'wasm/',iccUrl:base+'iccs/'});
-    const loaded=await task.promise;if(active)setPdf(loaded);
+    const loaded=await task.promise;
+    if(active){
+     const remembered=readPdfPage(learningStorage(),user.id,documentId),target=clampPdfPage(remembered,loaded.numPages);
+     setPage(target);setResumedPage(remembered&&target>1?target:null);setPdf(loaded);
+    }
    }catch(e){if(active)setError(errorMessage(e));}finally{if(active)setLoading(false);}
   })();
   return()=>{active=false;controller.abort();if(objectUrl)URL.revokeObjectURL(objectUrl);void task?.destroy();};
- },[documentId,retry]);
+ },[documentId,retry,user.id]);
+ useEffect(()=>{
+  if(pdf)setStorageError(!savePdfPage(learningStorage(),user.id,documentId,page));
+ },[pdf,page,user.id,documentId]);
  useEffect(()=>{
   if(!container.current)return;
   const observer=new ResizeObserver(entries=>setWidth(Math.floor(entries[0].contentRect.width)));
@@ -49,6 +59,8 @@ export default function PdfPreview({documentId,filename}:{documentId:string;file
   return()=>{active=false;task?.cancel();};
  },[pdf,page,zoom,width]);
  return <section className="pdf-preview" aria-label="Trình xem PDF">
+  {resumedPage===page&&<p className="reading-resume" role="status">Đã mở lại trang {resumedPage} từ lần đọc trước trên trình duyệt này.</p>}
+  {storageError&&<p className="info-notice">Trình duyệt chưa lưu được số trang. Bạn vẫn có thể đọc tài liệu, nhưng lần sau có thể phải chọn lại trang.</p>}
   <div className="pdf-toolbar" role="group" aria-label="Điều khiển PDF">
    <div><button className="icon-button" aria-label="Trang trước" disabled={!pdf||page===1} onClick={()=>setPage(n=>n-1)}><ChevronLeft size={20}/></button>
     <label className="pdf-page-number">Trang <input aria-label="Số trang PDF" type="number" min={1} max={pdf?.numPages||1} value={page} disabled={!pdf} onChange={e=>{const n=Number(e.target.value);if(Number.isInteger(n)&&n>=1&&n<=(pdf?.numPages||1))setPage(n);}}/> / {pdf?.numPages||'—'}</label>
