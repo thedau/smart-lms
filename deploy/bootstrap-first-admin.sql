@@ -1,4 +1,4 @@
--- Run once as the Neon database owner in SQL Editor.
+-- Run once as the database owner on RDS (or the previous PostgreSQL host).
 -- Replace the email below with an EXISTING account you own.
 -- Does not create an account or password and refuses to run if an admin exists.
 BEGIN;

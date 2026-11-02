@@ -1,5 +1,28 @@
 # Kết quả kiểm tra ngày 23/10/2026
 
+## Đăng nhập và bản nháp form ngày 02/11/2026
+
+- Hoàn thành đợt cải thiện đầu: HTTP deadline/phục hồi phiên, trạng thái chờ và thử lại đăng nhập, bố cục mobile, tự lưu/khôi phục/bỏ nháp bài giảng và câu hỏi. Xem [ux-improvements.md](ux-improvements.md).
+- 28 backend + 19 frontend tests đạt; backend/frontend build đạt. Browser QA dùng database tạm trong bộ nhớ, xác nhận giữ nháp qua tải lại, xóa sau lưu/đăng xuất, và giữ dữ liệu khi chuyển loại câu hỏi.
+- Chưa push/deploy; website và dữ liệu production không thay đổi.
+
+## AWS preflight tại Sydney ngày 02/11/2026
+
+- AWS MCP đã xác minh STS/profile `smart-lms`; Free Plan ACTIVE còn 100 USD credit. Chi tiết tại [aws-preflight.md](aws-preflight.md).
+- Sửa template/env sang Sydney, chặn RDS khác Region và Bedrock profile liên vùng; tự sinh origin secret qua Secrets Manager, GitHub deploy role là tùy chọn mặc định tắt do OIDC bị SCP từ chối.
+- Backend/frontend build đạt; 28/28 unit test, 8/8 kiểm tra reindex tạm đạt. cfn-lint không lỗi/cảnh báo; ba quy tắc Guard về private RDS/private S3/mã hóa S3 đạt.
+- CloudFormation ValidateTemplate và change set preflight đạt, không VALIDATION_ERROR. Change set 33 tài nguyên chưa execute; stack ở REVIEW_IN_PROGRESS, chưa cấp phát máy/database/bucket ứng dụng.
+- Bedrock gọi thật bị chặn do project đang xác minh. Chưa chuyển dữ liệu hoặc traffic thật; origin HTTP cần hoàn thiện HTTPS trước bước đó. Chi phí cơ sở khoảng 48,04 USD/tháng chạy liên tục, chưa gồm AI/lưu lượng/các dịch vụ phụ.
+
+## Chuẩn bị chuyển toàn bộ backend sang AWS ngày 02/11/2026
+
+- AWS là profile production chính: EC2/NestJS, RDS/pgvector, S3, Bedrock và CloudWatch. Frontend mặc định gọi `/api/v1` cùng origin; hosting frontend riêng phải đặt `VITE_API_BASE` khi build. Chưa thay đổi website đang chạy.
+- Thêm kiểm tra cấu hình AWS offline trước release, sao chép file có SHA-256/conditional PUT và tạo lại embedding theo transaction. Các lệnh chuyển dữ liệu mặc định chỉ xem trước, không tự gọi model hoặc sao chép file. Chưa chạy `--apply` trên dữ liệu thật.
+- Backend/frontend build đạt; 27/27 unit test đạt; 8/8 kiểm tra reindex bằng PostgreSQL/pgvector tạm đạt, bao gồm lỗi model giữa chừng, sai chiều, vector lỗi và jobs đang hoạt động. Rollback giữ nguyên vector, nội dung và identity cũ.
+- Toàn luồng API đạt 152 kiểm tra bằng PGlite/pgvector cùng API trên cổng riêng và thư mục uploads tạm, không dùng database hoặc tài liệu hiện tại. Đây không phải kiểm thử tải RDS.
+- CloudFormation đạt cfn-lint 1.58.0; git diff không có lỗi whitespace. Chưa có AWS CLI/session cấu hình trên máy nên chưa tạo stack, chuyển Neon/Supabase thật hoặc kiểm chứng S3/RDS/Bedrock trên tài khoản đích. Docker daemon cũng chưa chạy; build container/release cần kiểm tra trên EC2.
+- Quy trình triển khai và chuyển dữ liệu: [aws-deployment.md](aws-deployment.md), [aws-migration.md](aws-migration.md).
+
 ## Thời gian chờ Gemini ngày 26/10/2026
 
 - Đã xác nhận thực tế: sau khi chủ dự án đổi EMBEDDING_MODEL_ID từ hash-v1 sang gemini-embedding-2, Bài 1 được xử lý lại thành Sẵn sàng và đọc được chữ trên website. Lần tạo 3 câu bằng Gemini thật chạm deadline 25 giây của adapter, chưa tạo câu nháp nào.

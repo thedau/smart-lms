@@ -9,6 +9,7 @@ ln -sfn "$shared/.env" "$release_dir/deploy/.env"
 ln -sfn "$shared/certs" "$release_dir/deploy/certs"
 cd "$release_dir/deploy"
 docker compose -f compose.aws.yml build backend
+docker compose -f compose.aws.yml run --rm --no-deps backend npm run config:check
 # Apply compatible, forward-only migrations before replacing the running app.
 docker compose -f compose.aws.yml run --rm --no-deps backend npm run migration:run:prod
 docker compose -f compose.aws.yml up -d --wait --wait-timeout 180

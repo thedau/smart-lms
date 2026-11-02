@@ -53,12 +53,18 @@ jobs:
           NODE_ENV: production
       - run: npm test
         working-directory: backend
+      - name: Test frontend request recovery and editor drafts
+        run: npm run test:frontend
       - run: npm run build
         working-directory: frontend
       - run: npm run migration:run:prod && npm run seed:prod
         working-directory: backend
       - name: Test embedding configuration recovery with PostgreSQL
         run: node scripts/embedding-state.integration.cjs
+      - name: Install isolated migration test runtime
+        run: npm ci
+      - name: Test AWS reindex transaction rollback with pgvector
+        run: node scripts/aws-migration.integration.mjs
       - name: Test first-admin bootstrap with PostgreSQL
         run: node scripts/bootstrap-admin.integration.cjs
       - name: Test full API with PostgreSQL
@@ -87,6 +93,8 @@ jobs:
         with: {node-version: '22'}
       - run: npm ci && npm run build
         working-directory: frontend
+        env:
+          VITE_API_BASE: /api/v1
       - uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: ${{ vars.LMS_DEPLOY_ROLE_ARN }}

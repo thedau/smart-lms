@@ -1,4 +1,6 @@
 import deployment from '../deployment.config.json';
+import { createHttpClient } from './http';
+import { clearEditorDrafts } from './draft-store';
 
 export type Role = 'admin' | 'teacher' | 'student';
 export interface User { id: string; email: string; full_name: string; role: Role; created_at?: string; }
@@ -12,41 +14,29 @@ export interface Submission { id: string; exam_id: string; student_id?: string; 
 export interface Job { id?: string; job_id?: string; status: string; error?: string; error_message?: string; result?: unknown; }
 
 const BASE = (import.meta.env.VITE_API_BASE?.trim() || (import.meta.env.PROD ? deployment.productionApiBase : '/api/v1')).replace(/\/+$/, '');
-let accessToken = sessionStorage.getItem('lms_access') || '';
-let refreshToken = sessionStorage.getItem('lms_refresh') || '';
-let refreshing: Promise<boolean> | null = null;
-export function setTokens(access: string, refresh: string) { accessToken = access; refreshToken = refresh; sessionStorage.setItem('lms_access', access); sessionStorage.setItem('lms_refresh', refresh); }
-export function clearTokens() { accessToken = ''; refreshToken = ''; sessionStorage.removeItem('lms_access'); sessionStorage.removeItem('lms_refresh'); }
+function storedToken(key: string) { try { return sessionStorage.getItem(key) || ''; } catch { return ''; } }
+let accessToken = storedToken('lms_access');
+let refreshToken = storedToken('lms_refresh');
+let sessionVersion = 0;
+function storeTokens(access: string, refresh: string) {
+  accessToken = access; refreshToken = refresh;
+  try { sessionStorage.setItem('lms_access', access); sessionStorage.setItem('lms_refresh', refresh); } catch { /* Keep this page usable with an in-memory session. */ }
+}
+export function setTokens(access: string, refresh: string) { sessionVersion++; storeTokens(access, refresh); }
+export function clearTokens() {
+  sessionVersion++; accessToken = ''; refreshToken = ''; clearEditorDrafts();
+  try { sessionStorage.removeItem('lms_access'); sessionStorage.removeItem('lms_refresh'); } catch { /* In-memory session is already cleared. */ }
+}
 export function hasSession() { return Boolean(accessToken); }
 export function getRefreshToken() { return refreshToken; }
 
-async function request(path: string, options: RequestInit = {}, retry = true): Promise<Response> {
-  const headers = new Headers(options.headers);
-  if (!(options.body instanceof FormData)) headers.set('Content-Type', 'application/json');
-  if (accessToken) headers.set('Authorization', `Bearer ${accessToken}`);
-  let response: Response;
-  try { response = await fetch(`${BASE}${path}`, { ...options, headers }); }
-  catch { throw new Error('Không kết nối được máy chủ. Vui lòng kiểm tra kết nối và thử lại.'); }
-  if (response.status === 401 && retry && refreshToken && !path.startsWith('/auth/')) {
-    if (!refreshing) refreshing = fetch(`${BASE}/auth/refresh`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ refresh_token: refreshToken }) }).then(async res => {
-      if (!res.ok) return false;
-      const data = await res.json(); setTokens(data.access_token, data.refresh_token); return true;
-    }).catch(() => false).finally(() => { refreshing = null; });
-    if (await refreshing) return request(path, options, false);
-    clearTokens(); window.dispatchEvent(new Event('session-expired'));
-  }
-  if (!response.ok) {
-    const data = await response.json().catch(() => null);
-    const message = data?.error?.message || data?.message || `Yêu cầu thất bại (${response.status}).`;
-    throw new Error(Array.isArray(message) ? message.join(' · ') : message);
-  }
-  return response;
-}
-export async function api<T = any>(path: string, options: RequestInit = {}): Promise<T> {
-  const response=await request(path,options);
-  return response.status===204 ? undefined as T : response.json();
-}
-export async function apiBlob(path:string,signal?:AbortSignal):Promise<Blob> { return (await request(path,{signal})).blob(); }
+const client = createHttpClient({
+  base: BASE, getTokens: () => ({ access: accessToken, refresh: refreshToken }), setTokens: storeTokens,
+  sessionId: () => sessionVersion,
+  expire: () => { clearTokens(); window.dispatchEvent(new Event('session-expired')); },
+});
+export const api = <T = any>(path: string, options: RequestInit = {}): Promise<T> => client.json<T>(path, options);
+export const apiBlob = (path: string, signal?: AbortSignal): Promise<Blob> => client.blob(path, signal);
 export const post = <T = any>(path: string, data?: unknown) => api<T>(path, { method: 'POST', body: data === undefined ? undefined : JSON.stringify(data) });
 export const put = <T = any>(path: string, data: unknown) => api<T>(path, { method: 'PUT', body: JSON.stringify(data) });
 export const patch = <T = any>(path: string, data: unknown) => api<T>(path, { method: 'PATCH', body: JSON.stringify(data) });

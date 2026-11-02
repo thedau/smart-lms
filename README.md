@@ -2,7 +2,9 @@
 
 Ứng dụng quản lý học tập tiếng Việt: React + Vite, NestJS + TypeORM, PostgreSQL + pgvector. Mã nguồn được tạo theo `docs/original-spec.md`, các điểm bổ sung tại [bản rà soát](docs/spec-review.md).
 
-Phương án hosting mới: [Cloudflare Pages + Render + Neon](docs/cloudflare-hosting.md), dùng [Supabase Storage cho tài liệu private](docs/supabase-storage.md) để tránh bước đăng ký thanh toán R2. Chỉ dùng Storage của Supabase; dữ liệu ứng dụng vẫn ở Neon, đăng nhập vẫn do NestJS quản lý. Cấu hình AWS và R2 vẫn có sẵn làm phương án tùy chọn.
+Phương án production đang chuẩn bị: **Amazon Web Services (AWS)** — NestJS trên EC2, PostgreSQL + pgvector trên RDS, tài liệu private trên S3, AI và embedding qua Amazon Bedrock, logs trên CloudWatch. Đăng nhập và phân quyền tiếp tục do NestJS quản lý. Xem [triển khai AWS](docs/aws-deployment.md) và [chuyển backend hiện tại sang AWS](docs/aws-migration.md).
+
+Website hiện tại tiếp tục dùng Cloudflare Pages + API Render cho đến khi chuyển traffic được xác nhận. Khi chuyển sang AWS, frontend có thể dùng S3 + CloudFront trong stack hoặc tiếp tục dùng Cloudflare Pages và gọi API AWS qua CloudFront. [Cloudflare Pages + Render + Neon](docs/cloudflare-hosting.md), [Supabase Storage](docs/supabase-storage.md) và Gemini được giữ làm tài liệu cho hệ thống cũ; profile AWS không phụ thuộc các dịch vụ này.
 
 Repository GitHub: `thedau/smart-lms`. Khi kết nối hosting: Cloudflare Pages dùng root `frontend`; Render dùng root `backend`, hoặc chọn Blueprint `render.yaml` ở root repo.
 
@@ -34,6 +36,8 @@ Chỉ seed tài khoản mẫu khi bật `SEED_DEMO=true`. Không sử dụng tà
 - Sinh viên đăng ký khóa học, đọc tài liệu, làm bài có thời hạn, xem điểm và lộ trình theo chủ đề.
 - Sinh câu hỏi theo tài liệu và chấm tự luận chạy dưới dạng job có trạng thái; chatbot trả nguồn truy xuất trong khóa học.
 - Giảng viên xem bài nộp và sửa điểm tự luận. Admin quản lý người dùng/vai trò.
+
+Form bài giảng/câu hỏi tự giữ bản nháp trong sessionStorage của tab hiện tại, riêng theo tài khoản và form, tối đa 24 giờ. Nháp được xóa khi lưu thành công, bỏ thay đổi, đăng xuất hoặc hết phiên. Nếu trình duyệt chặn lưu trữ, form thông báo để người dùng giữ trang mở. Đăng nhập có thời hạn chờ/thử lại; lỗi mạng tạm thời không tự xóa phiên. Xem [cải thiện trải nghiệm](docs/ux-improvements.md).
 
 Chế độ local mặc định dùng **AI demo theo quy tắc**, không gọi LLM và không cần API key. Chế độ này phục vụ kiểm tra luồng. Để dùng AI thật, chạy backend với cấu hình provider `http` hoặc `bedrock` trong file env mẫu; thiết lập riêng embedding cùng số chiều vector. Runner `npm run dev` cố định demo để tránh phát sinh chi phí ngoài ý muốn; dùng quy trình Docker/backend riêng cho provider thật.
 

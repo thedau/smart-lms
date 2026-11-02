@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import { readFileSync } from 'node:fs';
 import { readStorageSettings } from './object-storage';
+import { validateAwsProfile } from './aws-profile';
 const objectStorage = readStorageSettings();
 export const config = {
  port: Number(process.env.PORT || 3000), databaseUrl: process.env.DATABASE_URL || 'postgresql://lms:lms@localhost:5432/lms',
@@ -10,6 +11,7 @@ export const config = {
  storage:objectStorage.provider, objectStorage, uploadDir:process.env.UPLOAD_DIR || './uploads', bucket:objectStorage.bucket, region:process.env.AWS_REGION || 'ap-southeast-1', aiDailyLimit:Number(process.env.AI_DAILY_LIMIT_PER_USER || 30)
 };
 export function validateConfig() {
+ validateAwsProfile();
  for(const [name,value,min,max] of [['PORT',config.port,1,65535],['JWT_ACCESS_TTL_SECONDS',config.accessTtl,60,3600],['REFRESH_TTL_DAYS',config.refreshDays,1,30],['AI_DAILY_LIMIT_PER_USER',config.aiDailyLimit,1,10000]] as const){if(!Number.isInteger(value)||value<min||value>max)throw new Error(`Invalid ${name}`);}
  if(config.jwtSecret.length < 32) throw new Error('JWT_SECRET must contain at least 32 characters');
  if(!['demo','http','bedrock','gemini'].includes(config.llm) || !['demo','http','bedrock','gemini'].includes(config.embedding)) throw new Error('Unsupported AI provider');

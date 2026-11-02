@@ -1,24 +1,26 @@
 # Triển khai AWS
 
+Đây là phương án production chính. Chuyển dữ liệu từ Neon/Supabase/Gemini theo [aws-migration.md](aws-migration.md) trước khi đổi traffic. Profile `DEPLOYMENT_TARGET=aws` yêu cầu RDS TLS, S3, Bedrock và chặn seed demo; release chạy `config:check` trước migration.
+
 ## Trạng thái và điều kiện
 
-Mã nguồn đã có bản local. Template `deploy/aws-stack.yml` mô tả hạ tầng bằng CloudFormation; chưa tạo stack hay tài nguyên trên tài khoản AWS. Cần xác minh dịch vụ, loại instance và model được tài khoản cho phép, region có ít nhất hai AZ, và giá trước khi tạo stack. Không cam kết toàn bộ hạ tầng miễn phí. [AWS Free Tier FAQ](https://aws.amazon.com/free/free-tier-faqs/), [Pricing Calculator](https://calculator.aws/).
+Đã tạo change set xem trước `preflight-20261102-sydney` cho stack `smart-lms` ngày 02/11/2026; stack ở `REVIEW_IN_PROGRESS`, chưa thực thi hoặc cấp phát EC2/RDS/S3. Xem [kết quả preflight](aws-preflight.md). Cần kiểm chứng dịch vụ, loại instance và model thực tế trước khi chuyển traffic. Không cam kết toàn bộ hạ tầng miễn phí. [AWS Free Tier FAQ](https://aws.amazon.com/free/free-tier-faqs/), [Pricing Calculator](https://calculator.aws/).
 
-Template tạo EC2 t3.small, RDS db.t3.micro Single-AZ, EIP, hai S3 bucket private, CloudFront OAC, CloudWatch logs/alarms, SNS, Budget và hai IAM Role. RDS được mã hóa, không public, chỉ nhận kết nối từ EC2. Không có NAT Gateway hay ALB. CloudFront dùng HTTPS mặc định; kết nối CloudFront → EC2 dùng HTTP theo phương án tiết kiệm của đặc tả. Nếu cần mã hóa mọi chặng, thêm origin HTTPS với chứng chỉ hợp lệ trước khi đưa dữ liệu thực lên hệ thống.
+Template tạo EC2 t3.small, RDS PostgreSQL 17 db.t3.micro Single-AZ, EIP, hai S3 bucket private có versioning, CloudFront OAC, CloudWatch logs/alarms, SNS, Budget, origin secret và IAM role cho EC2. Deploy role GitHub là tùy chọn. RDS được mã hóa, không public, chỉ nhận kết nối từ EC2. Không có NAT Gateway hay ALB. CloudFront dùng HTTPS mặc định; kết nối CloudFront → EC2 dùng HTTP theo phương án tiết kiệm của đặc tả. Cần bổ sung origin HTTPS với chứng chỉ hợp lệ trước khi chuyển dữ liệu thực hoặc thông tin đăng nhập của người dùng qua hệ thống; hiện cấu hình chỉ đủ cho kiểm thử tổng hợp.
 
 ## 1. Chuẩn bị
 
 1. Bật MFA, dùng danh tính quản trị được cấp quyền thay cho root. Kiểm tra thời hạn credit thực tế trong tài khoản.
-2. Chọn region, ví dụ `ap-southeast-1`. Tra managed prefix list `com.amazonaws.global.cloudfront.origin-facing` bằng VPC Console. Prefix list có trọng số55 trong quota Security Group; cần quota đủ. [AWS prefix lists](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/LocationsOfEdgeServers.html).
-3. Trong IAM, tạo hoặc dùng OIDC provider `https://token.actions.githubusercontent.com`, audience `sts.amazonaws.com`. Ghi ARN để truyền vào stack. Không tạo trùng provider đã có.
-4. Bật model Bedrock và lấy ARN model/inference profile đúng region. Inference profile liên vùng có thể cần quyền trên các model đích; bổ sung ARN chính xác sau khi xem policy yêu cầu của model. Không cấp `bedrock:*` toàn tài khoản.
-5. Tạo chuỗi bí mật origin chỉ gồm chữ/số, ít nhất40 ký tự. Truyền qua Console field NoEcho, không đưa lên Git hoặc tham số command lưu lịch sử.
+2. Xác nhận selected Region ở **AWS Settings → View all projects → Overview → Additional Info → Region**. Dự án này dùng **Sydney `ap-southeast-2`**, đã xác nhận với chủ dự án và profile `smart-lms`. Template và kiểm tra cấu hình runtime từ chối Region khác. Tra managed prefix list `com.amazonaws.global.cloudfront.origin-facing` bằng VPC Console. Prefix list có trọng số55 trong quota Security Group; cần quota đủ. [AWS prefix lists](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/LocationsOfEdgeServers.html).
+3. Giữ `EnableGitHubDeploy=false` cho lần triển khai đầu bằng phiên AWS hiện tại. Chỉ bật khi project cho phép GitHub OIDC: tạo hoặc dùng provider `https://token.actions.githubusercontent.com`, audience `sts.amazonaws.com`, rồi truyền `GitHubOidcProviderArn`. Không tạo trùng provider hoặc thay đổi chính sách AWS quản lý để vượt lỗi từ chối. Khi tắt, stack không tạo deploy role và không xuất `DeployRoleArn`; CI kiểm thử vẫn hoạt động.
+4. Dùng model Bedrock gọi trực tiếp **trong Sydney**: mặc định `amazon.nova-lite-v1:0` và `amazon.titan-embed-text-v2:0`. Không dùng inference profile liên vùng. Việc model xuất hiện trong danh sách không chứng minh gọi được: cần gọi thử bằng văn bản tổng hợp. Project mới có thể đang xác minh và tạm bị chặn inference; đợi xác minh xong trước khi chuyển traffic. Không cấp `bedrock:*` toàn project.
+5. Stack tự sinh origin secret 64 ký tự trong Secrets Manager và đưa vào CloudFront qua dynamic reference. Output `OriginSecretArn` dùng để lấy secret cho `.env` EC2 bằng phiên quản trị; không đưa giá trị vào Git, lịch sử lệnh hoặc log. Không tự đổi secret khi backend chưa được cập nhật cùng giá trị.
 
 ## 2. Tạo stack
 
 Upload `deploy/aws-stack.yml` vào CloudFormation Console, điền các parameters. Xem change set và ước tính giá rồi mới Execute. Cần chấp nhận tạo IAM resources. Giữ tên stack ngắn để tên CloudFront Function không vượt giới hạn64 ký tự.
 
-Outputs gồm URL, bucket frontend/tài liệu, EC2 ID, RDS endpoint/secret ARN, CloudFront ID, deploy role ARN, log group. Xác nhận email SNS để nhận alarm.
+Outputs gồm URL, bucket frontend/tài liệu, EC2 ID, RDS endpoint/secret ARN, origin secret ARN, CloudFront ID, log group; deploy role ARN chỉ có khi bật GitHub deployment. Xác nhận email SNS để nhận alarm.
 
 EIP giữ origin ổn định khi stop/start EC2. CloudFront origin lấy public DNS của instance sau khi gắn EIP. Nếu thay EIP, kiểm tra lại origin trong Console.
 
@@ -65,7 +67,7 @@ Tạo repository variables:
 
 Workflow upload backend/deploy source vào prefix private `deploy-artifacts/` trong bucket tài liệu, gửi SSM command để giải nén release theo commit SHA, build image, chạy migration và đợi health check. Chỉ sau đó đồng bộ frontend lên S3 và invalidation CloudFront. Source artifact không nằm trong bucket frontend.
 
-Trước lần chạy đầu, file shared `.env` và CA phải sẵn sàng. Runtime không tự seed tài khoản demo. Nếu cần seed để trình bày trên môi trường kín, bật `SEED_DEMO=true` riêng cho lệnh seed, sau đó gỡ tài khoản mẫu trước khi mở công khai.
+Trước lần chạy đầu, file shared `.env` và CA phải sẵn sàng. Profile AWS chặn `SEED_DEMO=true`. Giữ tài khoản cũ khi restore database; với database mới, dùng quy trình bootstrap admin có kiểm soát trong `deploy/bootstrap-first-admin.sql`.
 
 ## 5. Kiểm tra và giám sát
 

@@ -22,7 +22,7 @@ export async function ensureEmbeddingState(sql: Sql, provider: string, model: st
    (SELECT count(*)::int FROM document_chunks) AS chunks,
    (SELECT count(*)::int FROM ai_jobs WHERE status IN ('pending','running')) AS active_jobs`);
   if (!sameDimensions || counts.chunks > 0 || counts.active_jobs > 0) {
-   throw new Error(`Embedding configuration mismatch: database=${stored} (${values.embedding_dimensions} dimensions); requested=${desired} (${dimensions} dimensions); chunks=${counts.chunks}; active_jobs=${counts.active_jobs}. Restore the database provider/model/dimensions in Render, or reindex existing documents before switching. No vectors were changed.`);
+   throw new Error(`Embedding configuration mismatch: database=${stored} (${values.embedding_dimensions} dimensions); requested=${desired} (${dimensions} dimensions); chunks=${counts.chunks}; active_jobs=${counts.active_jobs}. Restore the database provider/model/dimensions, or run embeddings:reindex with API/workers stopped before switching. No vectors were changed.`);
   }
  }
  // With no vectors and no queued/running work, only metadata needs to change.

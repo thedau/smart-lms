@@ -1,0 +1,16 @@
+.editor-fields{border:0;padding:0;margin:0;min-width:0;display:grid;gap:20px}
+.draft-policy,.draft-status,.draft-notice{font-size:.875rem;line-height:1.6;margin:0 0 14px}
+.draft-policy{color:var(--muted,#657369)}
+.draft-status{color:#235940}
+.draft-notice{background:#f4f3df;color:#4b502b;border-radius:9px;padding:12px 14px}
+.draft-confirm{padding:18px;background:#f8f5e9;border:1px solid #ddd4ac;border-radius:10px;line-height:1.6}
+.draft-confirm p{margin:7px 0 14px}
+.draft-confirm .button-group{flex-wrap:wrap;gap:10px}
+.form-waiting{display:flex;gap:10px;align-items:flex-start;font-size:.875rem;line-height:1.6;color:#4b6254;margin:0}
+.form-retry{margin-top:12px}
+.auth-form-content .button.form-retry{background:#fff;color:#31513e;border-color:#b9cbbb;justify-content:center}
+.auth-form-content .button.form-retry:hover{background:#eef4ec}
+.password-input{position:relative;display:block}
+.password-input input{padding-right:48px!important;width:100%}
+.password-input button{position:absolute;right:6px;top:50%;transform:translateY(-50%)}
+@media(max-width:600px){.draft-confirm .button{width:100%;justify-content:center}.editor-fields{gap:16px}.auth-story{min-height:0!important;padding:18px 25px!important}.auth-story .auth-copy{display:none}.auth-form-side{padding-top:24px!important}}

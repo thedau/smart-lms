@@ -4,13 +4,13 @@ import { ObjectStorage, readStorageSettings } from './object-storage';
 
 async function checkStorage() {
   if (process.argv.includes('--help')) {
-    console.log('storage:check: upload, read, signed download, then delete one newly created healthchecks/<uuid>.txt object. Configure STORAGE_PROVIDER=supabase with SUPABASE_* variables (or r2/R2_*, s3/AWS) in backend/.env or the host environment. Secrets and signed URLs are never printed.');
+    console.log('storage:check: upload, read, signed download, then delete one newly created courses/healthchecks/<uuid>.txt object. Configure STORAGE_PROVIDER=s3 with S3_DOCS_BUCKET/AWS_REGION (or a previous remote provider) in backend/.env or the host environment. Secrets and signed URLs are never printed.');
     return;
   }
   const settings = readStorageSettings();
   if (settings.provider === 'local') throw new Error('Set STORAGE_PROVIDER=supabase, r2 or s3 before running the remote storage check');
   const storage = new ObjectStorage(settings);
-  const key = `healthchecks/${randomUUID()}.txt`;
+  const key = `courses/healthchecks/${randomUUID()}.txt`;
   const payload = Buffer.from(`Smart LMS storage check ${randomUUID()}`, 'utf8');
   let uploaded = false;
   try {

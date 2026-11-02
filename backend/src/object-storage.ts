@@ -70,10 +70,11 @@ export class ObjectStorage {
   constructor(private readonly settings: StorageSettings, client?: S3Client) {
     this.client = client || new S3Client(storageClientOptions(settings));
   }
-  async put(key: string, body: Buffer, contentType: string, filename: string): Promise<void> {
+  async put(key: string, body: Buffer, contentType: string, filename: string, ifAbsent = false): Promise<void> {
     await this.client.send(new PutObjectCommand({
       Bucket: this.settings.bucket, Key: key, Body: body, ContentType: contentType,
       ContentDisposition: disposition(filename), CacheControl: 'private, no-store',
+      ...(ifAbsent ? { IfNoneMatch: '*' } : {}),
       // Only AWS S3 accepts this SSE header; R2 and Supabase manage encryption themselves.
       ...(this.settings.provider === 's3' ? { ServerSideEncryption: 'AES256' as const } : {}),
     }), { abortSignal: AbortSignal.timeout(30_000) });
