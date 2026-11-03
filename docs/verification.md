@@ -1,5 +1,11 @@
 # Kết quả kiểm tra ngày 23/10/2026
 
+## Lịch sử chat và ngữ cảnh nhiều lượt ngày 03/11/2026
+
+- Lịch sử riêng theo người dùng/khóa học, phân trang bằng UUID cursor, liên kết hội thoại, ngữ cảnh nhiều lượt có giới hạn và mở tài liệu từ trích dẫn. Migration bổ sung provider/index, giữ dữ liệu cũ. Xem [chat-history.md](chat-history.md).
+- 31 backend + 29 frontend tests đạt; 11 kiểm tra SQL lịch sử riêng đạt. Bộ API tổng thể đạt 183 kiểm tra trên database PGlite/pgvector tạm. HTTP provider giả lập riêng đạt 22 kiểm tra gồm ngữ cảnh thật trong prompt, không gọi model thêm khi gửi trùng, chặn đồng thời, thử lại sau lỗi và enrollment bị thu hồi trong lúc chờ.
+- Browser QA xác nhận tạo chat/hỏi tiếp, tải lại giữ đúng URL/nội dung, mở tài liệu nguồn và đổi khóa học khi đang xử lý không lẫn câu trả lời. Provider giả lập phục vụ kiểm tra luồng, chưa xác nhận chất lượng mô hình thật. Không triển khai AWS trong đợt này.
+
 ## Học tiếp và đường dẫn bài học ngày 02/11/2026
 
 - Thêm ghi nhớ bài/tài liệu của từng tài khoản trong trình duyệt, số trang PDF và deep link từ lộ trình. URL giữ tab/lesson/document; dữ liệu và quyền truy cập vẫn qua API.
@@ -10,7 +16,7 @@
 
 - Hoàn thành đợt cải thiện đầu: HTTP deadline/phục hồi phiên, trạng thái chờ và thử lại đăng nhập, bố cục mobile, tự lưu/khôi phục/bỏ nháp bài giảng và câu hỏi. Xem [ux-improvements.md](ux-improvements.md).
 - 28 backend + 19 frontend tests đạt; backend/frontend build đạt. Browser QA dùng database tạm trong bộ nhớ, xác nhận giữ nháp qua tải lại, xóa sau lưu/đăng xuất, và giữ dữ liệu khi chuyển loại câu hỏi.
-- Chưa push/deploy; website và dữ liệu production không thay đổi.
+- Đợt 1 đã push ở `213ba76`, đợt 2 ở `7da2672`; kiểm thử dùng dữ liệu local, không thực thi triển khai AWS.
 
 ## AWS preflight tại Sydney ngày 02/11/2026
 

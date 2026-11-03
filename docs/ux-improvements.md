@@ -16,12 +16,12 @@
 - `npm run build`: backend TypeScript và frontend TypeScript/Vite đạt.
 - Trình duyệt trên database PGlite/pgvector tạm trong bộ nhớ: đăng nhập; đăng nhập sai rồi thử lại; giữ nháp bài giảng qua đóng form/tải lại; lưu lên API rồi mở form mới trống; khôi phục loại câu hỏi/rubric; giữ phương án khi đổi loại; bỏ nháp; đăng xuất rồi đăng nhập lại không còn nháp cũ.
 - Đã xem giao diện đăng nhập ở viewport điện thoại 390×844; không tràn ngang. Ảnh kiểm tra nằm trong `.data/ux-draft-restored.png` và `.data/ux-login-mobile.png` (không commit).
-- CI chạy thêm frontend tests. Chưa push hoặc deploy thay đổi này; không thao tác database/website production hoặc tài nguyên AWS.
+- CI chạy thêm frontend tests. Đợt 1 đã push ở `213ba76`; không thực thi triển khai AWS trong đợt này.
 
 ## Các đợt tiếp theo
 
 1. Đã thực hiện đợt 2: [học tiếp đúng bài/trang PDF, liên kết từ lộ trình](learning-resume.md).
-2. Lịch sử chat và ngữ cảnh nhiều lượt, mở nguồn trích dẫn.
+2. Đã thực hiện đợt 3: [lịch sử chat, ngữ cảnh nhiều lượt và mở nguồn trích dẫn](chat-history.md).
 3. Trạng thái lưu bài thi và đồng bộ đồng hồ.
 4. Thông báo lớp học, bảng điểm/xuất dữ liệu cho giảng viên.
 5. Lớp riêng bằng mã mời, ghi chú và sổ câu sai.

@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {PGlite} from '@electric-sql/pglite';
+const require=createRequire(import.meta.url);
+const {listChatSessions,readChatMessages}=require('../backend/dist/chat-history.js');
+const database=await PGlite.create();
+const sql={query:async(text,params)=>(await database.query(text,params)).rows};
+const user='11111111-1111-4111-8111-111111111111',other='22222222-2222-4222-8222-222222222222',course='33333333-3333-4333-8333-333333333333',otherCourse='44444444-4444-4444-8444-444444444444';
+const ids=Array.from({length:5},(_,index)=>`55555555-5555-4555-8555-${String(index+1).padStart(12,'0')}`);
+const messages=Array.from({length:4},(_,index)=>`66666666-6666-4666-8666-${String(index+1).padStart(12,'0')}`);
+let checks=0;
+try{
+ await database.exec(`CREATE TABLE chat_sessions(id uuid PRIMARY KEY,user_id uuid,course_id uuid,created_at timestamptz DEFAULT now());
+  CREATE TABLE chat_messages(id uuid PRIMARY KEY,session_id uuid,role text,content text,sources jsonb DEFAULT '[]',provider text,created_at timestamptz);
+  CREATE TABLE ai_jobs(user_id uuid,type text,status text,payload jsonb,started_at timestamptz);`);
+ for(const [index,id] of ids.entries())await sql.query("INSERT INTO chat_sessions(id,user_id,course_id,created_at) VALUES($1,$2,$3,'2026-01-01T00:00:00Z'::timestamptz+$4*interval '1 day')",[id,index===3?other:user,index===4?otherCourse:course,index]);
+ for(const [index,id] of messages.entries())await sql.query("INSERT INTO chat_messages(id,session_id,role,content,provider,created_at) VALUES($1,$2,$3,$4,$5,$6)",[id,ids[0],index%2?'assistant':'user','turn '+index,index%2?'demo':null,index<2?'2026-06-01T00:00:00.123456Z':'2026-06-01T00:00:00.123457Z']);
+ const latest=await readChatMessages(sql,ids[0],1);assert.deepEqual(latest.items.map(message=>message.id),[messages[3]]);checks++;
+ const previous=await readChatMessages(sql,ids[0],1,latest.next_cursor);assert.deepEqual(previous.items.map(message=>message.id),[messages[2]]);checks++;
+ const oldest=await readChatMessages(sql,ids[0],2,previous.next_cursor);assert.deepEqual(oldest.items.map(message=>message.id),messages.slice(0,2));assert.equal(oldest.next_cursor,null);checks++;
+ assert.deepEqual((await readChatMessages(sql,ids[0],40)).items.map(message=>message.role),['user','assistant','user','assistant']);checks++;
+ await assert.rejects(readChatMessages(sql,ids[1],1,messages[0]));checks++;
+ const first=await listChatSessions(sql,user,course,1);assert.equal(first.items.length,1);assert.equal(first.items[0].id,ids[0]);checks++;
+ const second=await listChatSessions(sql,user,course,1,first.next_cursor);assert.equal(second.items[0].id,ids[2]);checks++;
+ const third=await listChatSessions(sql,user,course,1,second.next_cursor);assert.equal(third.items[0].id,ids[1]);assert.equal(third.next_cursor,null);checks++;
+ assert.ok(!(await listChatSessions(sql,user,course,20)).items.some(session=>[ids[3],ids[4]].includes(session.id)));checks++;
+ await sql.query("INSERT INTO ai_jobs VALUES($1,'chat','running',$2,now())",[user,JSON.stringify({session_id:ids[1]})]);
+ const active=await listChatSessions(sql,user,course,20);assert.equal(active.items[0].id,ids[1]);assert.equal(active.items[0].active,true);checks++;
+ await sql.query("UPDATE ai_jobs SET started_at=now()-interval '11 minutes'");assert.equal((await listChatSessions(sql,user,course,20)).items.find(session=>session.id===ids[1]).active,false);checks++;
+ console.log(`PASS: ${checks} isolated chat history pagination and ownership checks`);
+}finally{await database.close();}

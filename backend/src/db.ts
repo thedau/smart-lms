@@ -37,7 +37,17 @@ export class DraftAnswers1792713600001 implements MigrationInterface {
  async up(r:QueryRunner){await r.query("ALTER TABLE submissions ADD COLUMN draft_answers jsonb NOT NULL DEFAULT '[]'");}
  async down():Promise<void>{throw new Error('Restore a reviewed backup rather than dropping saved answers');}
 }
-export const db = new DataSource({type:'postgres',url:config.databaseUrl,ssl:config.ssl,synchronize:false,migrations:[InitialSchema1792713600000,DraftAnswers1792713600001],extra:{max:Number(process.env.DB_POOL_SIZE || 15),statement_timeout:30000,connectionTimeoutMillis:10000}});
+export class ChatHistory1793606400000 implements MigrationInterface {
+ async up(r:QueryRunner){
+  await r.query('ALTER TABLE chat_messages ADD COLUMN provider text');
+  await r.query('CREATE INDEX idx_chat_messages_session_order ON chat_messages(session_id,created_at,id)');
+  await r.query('CREATE INDEX idx_chat_sessions_owner_course ON chat_sessions(user_id,course_id,created_at,id)');
+  await r.query("CREATE INDEX idx_chat_jobs_session ON ai_jobs(user_id,(payload->>'session_id'),started_at) WHERE type='chat'");
+  await r.query("CREATE INDEX idx_chat_jobs_request ON ai_jobs(user_id,(payload->>'request_id')) WHERE type='chat'");
+ }
+ async down():Promise<void>{throw new Error('Restore a reviewed backup rather than dropping chat history metadata');}
+}
+export const db = new DataSource({type:'postgres',url:config.databaseUrl,ssl:config.ssl,synchronize:false,migrations:[InitialSchema1792713600000,DraftAnswers1792713600001,ChatHistory1793606400000],extra:{max:Number(process.env.DB_POOL_SIZE || 15),statement_timeout:30000,connectionTimeoutMillis:10000}});
 export type Sql=Pick<EntityManager,'query'>;
 export const one=async(sql:Sql,query:string,params:unknown[]=[]):Promise<any> => (await sql.query(query,params))[0];
 export async function connect() {

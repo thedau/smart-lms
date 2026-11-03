@@ -4,7 +4,8 @@ import { api, clearTokens, enrolled, getRefreshToken, hasSession, patch, post, s
 import { Badge, Empty, ErrorNotice, Field, Form, go, LinkButton, Loading, PageHeading, roleLabels, SessionContext, SubmitButton, ToastContext, useData, useSession, useToast, datetime } from './ui';
 import { CourseDetail, CourseEditor, CourseCard } from './Courses';
 import { ExamPlayer, ResultsPage } from './Exams';
-import { AssistantPage, LearningPathPage } from './Learning';
+import { LearningPathPage } from './Learning';
+import { AssistantPage } from './ChatPage';
 import { AccessDenied, AdminAI, AdminCourses, AdminDashboard, AdminUsers, Metric } from './Admin';
 import { AI_DIAGNOSTICS_ENABLED } from './features';
 import { AuthPage } from './AuthPage';
@@ -33,7 +34,7 @@ export default function App() {
   else if (route.startsWith('/exams/')) page = <ExamPlayer key={route} id={route.split('/')[2]} />;
   else if (route.startsWith('/results/')) page = <ResultsPage key={route} id={route.split('/')[2]} />;
   else if (route === '/courses' || route === '/my-courses') page = <CoursesPage key={route} mine={route === '/my-courses'} />;
-  else if (route === '/assistant') page = <AssistantPage />;
+  else if (route === '/assistant') page = <AssistantPage location={hashRoute} />;
   else if (route === '/learning-path') page = <LearningPathPage />;
   else if (route === '/profile') page = <ProfilePage />;
   else page = <Empty title="Không tìm thấy trang" action={<LinkButton to="/">Về tổng quan</LinkButton>}/>;

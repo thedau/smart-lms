@@ -137,6 +137,34 @@ assert.deepEqual(afterPractice,beforePractice,'Private practice does not change 
 await request(`/courses/${course.id}/questions`,{token:s,expected:403});
 const answer=await request('/ai/chat',{method:'POST',token:s,body:{course_id:course.id,message:'Amazon S3 bucket private là gì?'}});
 assert.ok(answer.sources.some(source=>source.document_id===doc.id));checks++;
+
+// Chat histories are private even to other course members and administrators.
+const sessions=await request(`/courses/${course.id}/chat-sessions`,{token:s});
+assert.ok(sessions.items.some(session=>session.id===answer.session_id));checks++;
+assert.ok(!(await request(`/courses/${course.id}/chat-sessions`,{token:t})).items.some(session=>session.id===answer.session_id));checks++;
+await request(`/courses/${course.id}/chat-sessions`,{token:outsider.access_token,expected:403});
+await request(`/courses/${course.id}/chat-sessions?limit=101`,{token:s,expected:400});
+const history=await request(`/ai/chat-sessions/${answer.session_id}/messages?course_id=${course.id}`,{token:s});
+assert.deepEqual(history.items.map(message=>message.role),['user','assistant']);assert.equal(history.items[1].provider,'demo');checks++;
+for(const token of [t,a,outsider.access_token])await request(`/ai/chat-sessions/${answer.session_id}/messages`,{token,expected:404});
+await request(`/ai/chat-sessions/${answer.session_id}/messages?course_id=${otherCourse.id}`,{token:s,expected:404});
+const oneMessage=await request(`/ai/chat-sessions/${answer.session_id}/messages?limit=1`,{token:s});
+assert.equal(oneMessage.items[0].role,'assistant');assert.ok(oneMessage.next_cursor);checks++;
+const olderMessage=await request(`/ai/chat-sessions/${answer.session_id}/messages?limit=1&before=${oneMessage.next_cursor}`,{token:s});
+assert.equal(olderMessage.items[0].role,'user');assert.equal(olderMessage.next_cursor,null);checks++;
+await request('/ai/chat',{method:'POST',token:t,expected:403,body:{course_id:course.id,session_id:answer.session_id,message:'Read another user chat'}});
+await request('/ai/chat',{method:'POST',token:s,expected:403,body:{course_id:otherCourse.id,session_id:answer.session_id,message:'Mix course context'}});
+const turnId=crypto.randomUUID(),followup={course_id:course.id,session_id:answer.session_id,message:'Giải thích ví dụ về ý trên.',request_id:turnId};
+const followupAnswer=await request('/ai/chat',{method:'POST',token:s,body:followup});
+const repeatedChat=await request('/ai/chat',{method:'POST',token:s,body:followup});
+assert.deepEqual(repeatedChat,followupAnswer);checks++;
+const continued=await request(`/ai/chat-sessions/${answer.session_id}/messages`,{token:s});assert.equal(continued.items.length,4);checks++;
+await request('/ai/chat',{method:'POST',token:s,expected:409,body:{...followup,message:'Different content with the same request ID'}});
+await request(`/courses/${course.id}/enroll`,{method:'DELETE',token:s});
+await request(`/ai/chat-sessions/${answer.session_id}/messages`,{token:s,expected:403});
+await request(`/courses/${course.id}/chat-sessions`,{token:s,expected:403});
+await request(`/courses/${course.id}/enroll`,{method:'POST',token:s,expected:201});
+
 const download=await request(`/documents/${doc.id}/download`,{token:s});
 const content=await fetch(new URL(download.url,base));assert.equal(content.status,200);assert.ok((await content.text()).includes('Amazon S3'));checks++;
 // Preview serves original PDF bytes only after checking enrollment or course ownership.

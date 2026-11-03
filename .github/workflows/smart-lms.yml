@@ -53,7 +53,7 @@ jobs:
           NODE_ENV: production
       - run: npm test
         working-directory: backend
-      - name: Test frontend request recovery and editor drafts
+      - name: Test frontend recovery, drafts and learning navigation
         run: npm run test:frontend
       - run: npm run build
         working-directory: frontend
@@ -65,6 +65,10 @@ jobs:
         run: npm ci
       - name: Test AWS reindex transaction rollback with pgvector
         run: node scripts/aws-migration.integration.mjs
+      - name: Test chat history pagination and ownership
+        run: node scripts/chat-history.integration.mjs
+      - name: Test multi-turn chat and recovery with local provider
+        run: node scripts/chat-provider.integration.mjs
       - name: Test first-admin bootstrap with PostgreSQL
         run: node scripts/bootstrap-admin.integration.cjs
       - name: Test full API with PostgreSQL
