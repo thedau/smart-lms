@@ -69,6 +69,8 @@ jobs:
         run: node scripts/chat-history.integration.mjs
       - name: Test exam draft revisions and deadline checks
         run: node scripts/exam-draft.integration.mjs
+      - name: Test classroom gradebook and announcement state
+        run: node scripts/classroom.integration.mjs
       - name: Test multi-turn chat and recovery with local provider
         run: node scripts/chat-provider.integration.mjs
       - name: Test first-admin bootstrap with PostgreSQL

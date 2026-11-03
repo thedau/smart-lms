@@ -45,6 +45,8 @@ Trợ lý có lịch sử riêng theo tài khoản và khóa học, lưu trên m
 
 Bài thi hiển thị trạng thái lưu đã được máy chủ xác nhận, giữ bản chưa lưu trong tab và kiểm tra phiên bản để ngăn hai tab ghi đè đáp án. Đồng hồ đồng bộ máy chủ; khi hết hạn, máy chủ chỉ chấm bản đã lưu trước hạn. Xem [lưu bài thi và phục hồi](docs/exam-recovery.md).
 
+Giảng viên có bảng điểm theo từng bài kiểm tra, lọc sinh viên/trạng thái, xem người chưa làm và xuất CSV đầy đủ kết quả lọc. Thông báo lớp có nháp, sửa/lưu trữ/khôi phục và trạng thái đã đọc theo tài khoản; sinh viên thấy số chưa đọc trên thẻ khóa học. Xem [công cụ quản lý lớp](docs/classroom-tools.md).
+
 Chế độ local mặc định dùng **AI demo theo quy tắc**, không gọi LLM và không cần API key. Chế độ này phục vụ kiểm tra luồng. Để dùng AI thật, chạy backend với cấu hình provider `http` hoặc `bedrock` trong file env mẫu; thiết lập riêng embedding cùng số chiều vector. Runner `npm run dev` cố định demo để tránh phát sinh chi phí ngoài ý muốn; dùng quy trình Docker/backend riêng cho provider thật.
 
 Tệp để thử upload: [docs/sample-lesson.txt](docs/sample-lesson.txt).

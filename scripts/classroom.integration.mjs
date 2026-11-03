@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {PGlite} from '@electric-sql/pglite';
+const require=createRequire(import.meta.url),{readGradebook}=require('../backend/dist/gradebook.js'),{readAnnouncements}=require('../backend/dist/announcements.js'),{Classroom1793664000001}=require('../backend/dist/db.js');
+const database=await PGlite.create(),sql={query:async(text,params)=>(await database.query(text,params)).rows};
+const uuid=n=>`11111111-1111-4111-8111-${String(n).padStart(12,'0')}`,course=uuid(20),otherCourse=uuid(21),exam=uuid(30),closedExam=uuid(31),teacher=uuid(1),now=new Date('2026-11-03T00:00:00Z');
+let checks=0;
+try{
+ await database.exec(`CREATE TABLE users(id uuid PRIMARY KEY,full_name text,email text,role text);CREATE TABLE courses(id uuid PRIMARY KEY,teacher_id uuid);
+ CREATE TABLE enrollments(course_id uuid,student_id uuid);CREATE TABLE exams(id uuid PRIMARY KEY,course_id uuid,title text,close_at timestamptz);
+ CREATE TABLE exam_questions(exam_id uuid,points float);CREATE TABLE submissions(id uuid PRIMARY KEY,exam_id uuid,student_id uuid,status text,deadline_at timestamptz,submitted_at timestamptz,total_score float,max_score float);`);
+ await new Classroom1793664000001().up({query:text=>database.exec(text)});
+ for(let index=1;index<=9;index++)await sql.query('INSERT INTO users VALUES($1,$2,$3,$4)',[uuid(index),index===2?'An_100%':`Sinh viên ${index}`,`u${index}@example.test`,index===1?'teacher':'student']);
+ await sql.query('INSERT INTO courses VALUES($1,$2),($3,$2)',[course,teacher,otherCourse]);
+ for(let index=2;index<=7;index++)await sql.query('INSERT INTO enrollments VALUES($1,$2)',[course,uuid(index)]);
+ await sql.query('INSERT INTO enrollments VALUES($1,$2)',[otherCourse,uuid(9)]);
+ await sql.query("INSERT INTO exams VALUES($1,$2,'Bài thi',$3),($4,$2,'Bài đã đóng',$5)",[exam,course,'2026-12-01T00:00:00Z',closedExam,'2026-11-01T00:00:00Z']);
+ await sql.query('INSERT INTO exam_questions VALUES($1,5),($2,5)',[exam,closedExam]);
+ for(const [student,state,deadline,score] of [[3,'in_progress','2026-11-04',0],[4,'in_progress','2026-11-02',0],[5,'submitted','2026-11-02',2.5],[6,'graded','2026-11-02',4.75],[8,'graded','2026-11-02',1]])await sql.query('INSERT INTO submissions VALUES($1,$2,$3,$4,$5,$6,$7,5)',[uuid(40+student),exam,uuid(student),state,deadline,state==='in_progress'?null:'2026-11-02',score]);
+ const filter={exam_id:exam,q:'',status:'all',page:1,limit:25},page=await readGradebook(sql,course,filter,now);
+ assert.equal(page.total,7);assert.equal(page.summary.graded,2);assert.equal(page.summary.pending,1);assert.equal(page.summary.not_started,2);assert.equal(page.summary.average_percent,57.5);checks++;
+ assert.ok(!page.items.some(row=>row.student_id===uuid(9)));assert.equal(page.items.find(row=>row.student_id===uuid(8)).enrolled,false);checks++;
+ const empty=page.items.find(row=>row.student_id===uuid(2));assert.equal(empty.state,'not_started');assert.equal(empty.score,null);assert.equal(empty.max_score,5);checks++;
+ assert.equal(page.items.find(row=>row.student_id===uuid(4)).state,'expired');assert.equal(page.items.find(row=>row.student_id===uuid(4)).score,null);checks++;
+ const pending=await readGradebook(sql,course,{...filter,status:'submitted'},now);assert.equal(pending.total,1);assert.equal(pending.items[0].score,2.5);assert.equal(pending.summary.average_percent,57.5);checks++;
+ const literal=await readGradebook(sql,course,{...filter,q:'_100%'},now);assert.equal(literal.total,1);assert.equal(literal.items[0].student_id,uuid(2));checks++;
+ const seen=[];for(let page=1;page<=4;page++)seen.push(...(await readGradebook(sql,course,{...filter,page,limit:2},now)).items.map(row=>row.student_id));assert.equal(new Set(seen).size,7);assert.equal(seen.length,7);checks++;
+ const closed=await readGradebook(sql,course,{...filter,exam_id:closedExam,status:'missing'},now);assert.equal(closed.total,6);checks++;
+ const ann=uuid(60);await sql.query('INSERT INTO course_announcements(id,course_id,author_id,title,body,request_id) VALUES($1,$2,$3,$4,$5,$6)',[ann,course,teacher,'Lịch học','Thông báo thử',uuid(61)]);
+ const student={id:uuid(2),role:'student'};
+ const unread=await readAnnouncements(sql,student,course,1,10);assert.equal(unread.unread_count,1);assert.equal(unread.items[0].is_read,false);checks++;
+ await sql.query('INSERT INTO announcement_reads VALUES($1,$2,1,now())',[ann,student.id]);assert.equal((await readAnnouncements(sql,student,course,1,10)).unread_count,0);assert.equal((await readAnnouncements(sql,{id:uuid(3),role:'student'},course,1,10)).unread_count,1);checks++;
+ await sql.query('UPDATE course_announcements SET revision=2 WHERE id=$1',[ann]);assert.equal((await readAnnouncements(sql,student,course,1,10)).unread_count,1);checks++;
+ await assert.rejects(readAnnouncements(sql,{id:uuid(9),role:'student'},course,1,10));await assert.rejects(readAnnouncements(sql,student,course,1,10,true));checks++;
+ await sql.query('UPDATE course_announcements SET archived_at=now() WHERE id=$1',[ann]);assert.equal((await readAnnouncements(sql,student,course,1,10)).total,0);assert.equal((await readAnnouncements(sql,{id:teacher,role:'teacher'},course,1,10,true)).total,1);checks++;
+ console.log(`PASS: ${checks} isolated classroom roster, score, pagination and announcement checks`);
+}finally{await database.close();}

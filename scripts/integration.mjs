@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
+import {testClassroom} from './classroom-api.integration.mjs';
 const base = process.env.TEST_API_URL || 'http://127.0.0.1:3000/api/v1';
 let checks = 0;
 let requestCount=0,windowStarted=performance.now();
-async function request(path, { token, method = 'GET', body, expected = 200 } = {}) {
+async function request(path, { token, method = 'GET', body, expected = 200,format='json' } = {}) {
   // Exercise the normal API rate limit without retrying mutations after a 429.
   if(requestCount>=100){await new Promise(resolve=>setTimeout(resolve,Math.max(0,61000-(performance.now()-windowStarted))));requestCount=0;windowStarted=performance.now();}
   requestCount++;
   const response = await fetch(base + path, { method, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
-  const data = await response.json();
+  const data = format==='csv'?{text:await response.text(),type:response.headers.get('content-type')||'',disposition:response.headers.get('content-disposition')||'',cache:response.headers.get('cache-control')||''}:await response.json();
   assert.equal(response.status, expected, `${method} ${path}: ${JSON.stringify(data)}`);
   checks++;
   return data;
@@ -207,6 +208,8 @@ await request(`/answers/${essaySubmission.answers[0].id}/grade`,{method:'PATCH',
 const marked=await request(`/answers/${essaySubmission.answers[0].id}/grade`,{method:'PATCH',token:t,body:{score:4,feedback:'Giảng viên xác nhận'}});assert.equal(Number(marked.total_score),4);checks++;
 const again=await request('/ai/grade-jobs',{method:'POST',token:t,expected:202,body:{submission_id:essayAttempt.id}});await jobDone(again.job_id);
 const preserved=await request(`/submissions/${essayAttempt.id}`,{token:s});assert.equal(preserved.answers[0].graded_by,'teacher');assert.equal(Number(preserved.total_score),4);checks++;
+const classroomAssertions=await testClassroom({request,course,otherCourse,exam,essay,teacher,student,admin,outsider});
+checks+=classroomAssertions;
 // The server accepts the last saved draft and ignores answers received after close_at.
 const timed=await request(`/courses/${course.id}/exams`,{method:'POST',token:t,expected:201,body:{title:'Hạn server',duration_min:1,open_at:new Date(Date.now()-60000).toISOString(),close_at:new Date(Date.now()+3000).toISOString(),questions:[{question_id:q.id,points:10}]}});
 const timedAttempt=await request(`/exams/${timed.id}/start`,{method:'POST',token:s,expected:201});

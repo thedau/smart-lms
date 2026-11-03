@@ -51,7 +51,21 @@ export class ExamDraftVersion1793664000000 implements MigrationInterface {
  async up(r:QueryRunner){await r.query('ALTER TABLE submissions ADD COLUMN draft_version integer NOT NULL DEFAULT 0, ADD COLUMN draft_saved_at timestamptz');}
  async down():Promise<void>{throw new Error('Restore a reviewed backup rather than removing exam draft revisions');}
 }
-export const db = new DataSource({type:'postgres',url:config.databaseUrl,ssl:config.ssl,synchronize:false,migrations:[InitialSchema1792713600000,DraftAnswers1792713600001,ChatHistory1793606400000,ExamDraftVersion1793664000000],extra:{max:Number(process.env.DB_POOL_SIZE || 15),statement_timeout:30000,connectionTimeoutMillis:10000}});
+export class Classroom1793664000001 implements MigrationInterface {
+ async up(r:QueryRunner){await r.query(`CREATE TABLE course_announcements (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),course_id uuid NOT NULL REFERENCES courses(id) ON DELETE CASCADE,
+  author_id uuid NOT NULL REFERENCES users(id),title text NOT NULL,body text NOT NULL,revision integer NOT NULL DEFAULT 1 CHECK(revision>0),
+  request_id uuid NOT NULL,created_at timestamptz NOT NULL DEFAULT now(),updated_at timestamptz NOT NULL DEFAULT now(),archived_at timestamptz,
+  UNIQUE(author_id,request_id));
+ CREATE INDEX idx_announcements_course_order ON course_announcements(course_id,updated_at DESC,id DESC);
+ CREATE TABLE announcement_reads(announcement_id uuid NOT NULL REFERENCES course_announcements(id) ON DELETE CASCADE,
+  user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,revision integer NOT NULL CHECK(revision>0),read_at timestamptz NOT NULL,
+  PRIMARY KEY(announcement_id,user_id));
+ CREATE INDEX idx_announcement_reads_user ON announcement_reads(user_id,announcement_id);
+ CREATE INDEX idx_submissions_exam_roster ON submissions(exam_id,student_id);`);}
+ async down():Promise<void>{throw new Error('Restore a reviewed backup rather than deleting classroom announcements');}
+}
+export const db = new DataSource({type:'postgres',url:config.databaseUrl,ssl:config.ssl,synchronize:false,migrations:[InitialSchema1792713600000,DraftAnswers1792713600001,ChatHistory1793606400000,ExamDraftVersion1793664000000,Classroom1793664000001],extra:{max:Number(process.env.DB_POOL_SIZE || 15),statement_timeout:30000,connectionTimeoutMillis:10000}});
 export type Sql=Pick<EntityManager,'query'>;
 export const one=async(sql:Sql,query:string,params:unknown[]=[]):Promise<any> => (await sql.query(query,params))[0];
 export async function connect() {

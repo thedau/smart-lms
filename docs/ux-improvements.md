@@ -23,5 +23,5 @@
 1. Đã thực hiện đợt 2: [học tiếp đúng bài/trang PDF, liên kết từ lộ trình](learning-resume.md).
 2. Đã thực hiện đợt 3: [lịch sử chat, ngữ cảnh nhiều lượt và mở nguồn trích dẫn](chat-history.md).
 3. Đã thực hiện đợt 4: [trạng thái lưu bài thi, chống ghi đè và đồng bộ đồng hồ](exam-recovery.md).
-4. Thông báo lớp học, bảng điểm/xuất dữ liệu cho giảng viên.
+4. Đã thực hiện đợt 5: [thông báo lớp học, bảng điểm và xuất CSV](classroom-tools.md).
 5. Lớp riêng bằng mã mời, ghi chú và sổ câu sai.

@@ -2,7 +2,7 @@ type LearningStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 export type CourseBookmark = { tab:'lessons'; lessonId:string } | { tab:'documents'; documentId:string };
 export type CourseLocation = { tab:string; lessonId?:string; documentId?:string };
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const tabs = new Set(['lessons','documents','exams','practice','questions','submissions']);
+const tabs = new Set(['lessons','documents','exams','practice','questions','submissions','announcements']);
 const key = (userId:string, context:string) => `lms_learning:${encodeURIComponent(userId)}:${context}`;
 
 export function learningStorage(): LearningStorage | undefined {

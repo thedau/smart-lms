@@ -1,5 +1,12 @@
 # Kết quả kiểm tra ngày 23/10/2026
 
+## Bảng điểm và thông báo lớp ngày 03/11/2026
+
+- Thêm bảng điểm theo bài kiểm tra, phân trang/lọc, giữ lịch sử người đã rời lớp và xuất đủ CSV theo bộ lọc; chỉ chủ lớp/admin được xem. Thông báo lớp có nháp, revision, trạng thái đọc riêng và lưu trữ/khôi phục. Xem [classroom-tools.md](classroom-tools.md).
+- 36 backend + 42 frontend tests, 13 kiểm tra SQL lớp riêng và 265 kiểm tra API tổng thể đạt trên PGlite/pgvector tạm. Build hai ứng dụng đạt. CSV giữ UTF-8, escape dữ liệu và chặn công thức từ tên/email/tiêu đề.
+- Browser QA lớp mẫu 28 người xác nhận phân trang 25+3, CSV từ trang 2 vẫn đủ 28 dòng, điểm tạm/điểm chính thức và số thập phân. Hai tài khoản mẫu xác nhận đăng/khôi phục nháp, đọc, sửa, lưu trữ/khôi phục và số chưa đọc cập nhật.
+- Migration bổ sung bảng/index, không reset điểm/bài làm. Phần AI giữ nguyên; chưa thực thi triển khai AWS.
+
 ## Lưu bài thi và đồng hồ máy chủ ngày 03/11/2026
 
 - Thêm trạng thái lưu đã xác nhận, save tuần tự có phiên bản và xử lý xung đột hai tab; đồng hồ monotonic theo thời gian máy chủ, kiểm tra lại khi hết hạn/kết nối lại. Migration giữ bài thi cũ. Xem [exam-recovery.md](exam-recovery.md).
