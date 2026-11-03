@@ -1,5 +1,12 @@
 # Kết quả kiểm tra ngày 23/10/2026
 
+## Lưu bài thi và đồng hồ máy chủ ngày 03/11/2026
+
+- Thêm trạng thái lưu đã xác nhận, save tuần tự có phiên bản và xử lý xung đột hai tab; đồng hồ monotonic theo thời gian máy chủ, kiểm tra lại khi hết hạn/kết nối lại. Migration giữ bài thi cũ. Xem [exam-recovery.md](exam-recovery.md).
+- 33 backend + 39 frontend tests đạt; build hai ứng dụng đạt; 8 kiểm tra SQL draft riêng và 188 kiểm tra API tổng thể đạt trên PGlite/pgvector tạm. Không tăng giới hạn rate limit của ứng dụng; suite chờ giữa các nhóm request.
+- Browser QA xác nhận lưu chậm không mất bản mới, đối chiếu mất ACK, xung đột hai tab với hai cách giải quyết, tải lại giữ bản đã lưu, nộp câu tự luận mới sửa và hết hạn khi mất mạng. Khi kết nối lại sau hạn, máy chủ chấm A đã lưu, không dùng B chỉ còn ở trình duyệt.
+- Không thay đổi tính năng AI, gọi model thật hoặc triển khai AWS trong đợt này.
+
 ## Lịch sử chat và ngữ cảnh nhiều lượt ngày 03/11/2026
 
 - Lịch sử riêng theo người dùng/khóa học, phân trang bằng UUID cursor, liên kết hội thoại, ngữ cảnh nhiều lượt có giới hạn và mở tài liệu từ trích dẫn. Migration bổ sung provider/index, giữ dữ liệu cũ. Xem [chat-history.md](chat-history.md).

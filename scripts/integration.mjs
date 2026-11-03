@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
 const base = process.env.TEST_API_URL || 'http://127.0.0.1:3000/api/v1';
 let checks = 0;
+let requestCount=0,windowStarted=performance.now();
 async function request(path, { token, method = 'GET', body, expected = 200 } = {}) {
+  // Exercise the normal API rate limit without retrying mutations after a 429.
+  if(requestCount>=100){await new Promise(resolve=>setTimeout(resolve,Math.max(0,61000-(performance.now()-windowStarted))));requestCount=0;windowStarted=performance.now();}
+  requestCount++;
   const response = await fetch(base + path, { method, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
   const data = await response.json();
   assert.equal(response.status, expected, `${method} ${path}: ${JSON.stringify(data)}`);
@@ -46,7 +50,18 @@ const exam = await request(`/courses/${course.id}/exams`, { method: 'POST', toke
 const attempt = await request(`/exams/${exam.id}/start`, { method: 'POST', token: s, expected: 201 });
 assert.ok(!JSON.stringify(attempt).includes('correct_answer'), 'Không lộ đáp án trước nộp'); checks++;
 await request(`/questions/${q.id}`, {method:'PATCH',token:t,body:{correct_answer:'B'}});
-const submitted = await request(`/submissions/${attempt.id}/submit`, { method: 'POST', token: s, body: { answers: [{ question_id: q.id, answer_text: 'A' }] }, expected: 201 });
+assert.equal(attempt.draft_version,0);assert.ok(Number.isFinite(Date.parse(attempt.server_now)));checks++;
+const draftBody={expected_version:0,answers:[{question_id:q.id,answer_text:'B'}]};
+await request(`/submissions/${attempt.id}/answers`,{method:'PATCH',token:s,expected:409,body:{answers:draftBody.answers}});
+const savedDraft=await request(`/submissions/${attempt.id}/answers`,{method:'PATCH',token:s,body:draftBody});
+assert.equal(savedDraft.draft_version,1);assert.ok(savedDraft.draft_saved_at);checks++;
+await request(`/submissions/${attempt.id}/answers`,{method:'PATCH',token:s,expected:409,body:draftBody});
+const competing=await Promise.all(['A','B'].map(answer_text=>fetch(`${base}/submissions/${attempt.id}/answers`,{method:'PATCH',headers:{Authorization:`Bearer ${s}`,'Content-Type':'application/json'},body:JSON.stringify({expected_version:1,answers:[{question_id:q.id,answer_text}]})})));
+assert.deepEqual(competing.map(response=>response.status).sort(),[200,409]);checks++;
+const winner=competing.findIndex(response=>response.status===200),draftAfterRace=await request(`/submissions/${attempt.id}`,{token:s});
+assert.equal(draftAfterRace.draft_version,2);assert.equal(draftAfterRace.draft_answers[0].answer_text,['A','B'][winner]);checks++;
+await request(`/submissions/${attempt.id}/submit`,{method:'POST',token:s,expected:409,body:{expected_version:1,answers:draftBody.answers}});
+const submitted = await request(`/submissions/${attempt.id}/submit`, { method: 'POST', token: s, body: { expected_version:2,answers: [{ question_id: q.id, answer_text: 'A' }] }, expected: 201 });
 assert.equal(Number(submitted.total_score), 10); checks++;
 const repeated = await request(`/submissions/${attempt.id}/submit`, { method: 'POST', token: s, body: { answers: [{ question_id: q.id, answer_text: 'B' }] }, expected: 201 });
 assert.equal(Number(repeated.total_score), 10, 'Nộp lại không đổi điểm'); checks++;
@@ -185,7 +200,7 @@ await request(`/documents/${doc.id}/preview`,{token:s,expected:415});
 const essay=await request(`/courses/${course.id}/questions`,{method:'POST',token:t,expected:201,body:{type:'essay',topic:'AWS',content:'Bảo vệ dữ liệu như thế nào?',rubric:'S3 private, IAM Role, RDS private subnet',correct_answer:'S3 private, IAM Role',status:'approved'}});
 const essayExam=await request(`/courses/${course.id}/exams`,{method:'POST',token:t,expected:201,body:{title:'Tự luận',duration_min:10,open_at:new Date(Date.now()-60000).toISOString(),close_at:new Date(Date.now()+3600000).toISOString(),questions:[{question_id:essay.id,points:5}]}});
 const essayAttempt=await request(`/exams/${essayExam.id}/start`,{method:'POST',token:s,expected:201});
-const essaySubmission=await request(`/submissions/${essayAttempt.id}/submit`,{method:'POST',token:s,expected:201,body:{answers:[{question_id:essay.id,answer_text:'Dùng S3 private và IAM Role, RDS private subnet.'}]}});
+const essaySubmission=await request(`/submissions/${essayAttempt.id}/submit`,{method:'POST',token:s,expected:201,body:{expected_version:essayAttempt.draft_version,answers:[{question_id:essay.id,answer_text:'Dùng S3 private và IAM Role, RDS private subnet.'}]}});
 const grade=await request('/ai/grade-jobs',{method:'POST',token:t,expected:202,body:{submission_id:essayAttempt.id}});await jobDone(grade.job_id);
 const suggested=await request(`/submissions/${essayAttempt.id}`,{token:t});assert.ok(suggested.answers[0].ai_suggestion);assert.equal(suggested.answers[0].score,null);checks++;
 await request(`/answers/${essaySubmission.answers[0].id}/grade`,{method:'PATCH',token:s,body:{score:5},expected:403});
@@ -195,7 +210,7 @@ const preserved=await request(`/submissions/${essayAttempt.id}`,{token:s});asser
 // The server accepts the last saved draft and ignores answers received after close_at.
 const timed=await request(`/courses/${course.id}/exams`,{method:'POST',token:t,expected:201,body:{title:'Hạn server',duration_min:1,open_at:new Date(Date.now()-60000).toISOString(),close_at:new Date(Date.now()+3000).toISOString(),questions:[{question_id:q.id,points:10}]}});
 const timedAttempt=await request(`/exams/${timed.id}/start`,{method:'POST',token:s,expected:201});
-await request(`/submissions/${timedAttempt.id}/answers`,{method:'PATCH',token:s,body:{answers:[{question_id:q.id,answer_text:'B'}]}});
+await request(`/submissions/${timedAttempt.id}/answers`,{method:'PATCH',token:s,body:{expected_version:timedAttempt.draft_version,answers:[{question_id:q.id,answer_text:'B'}]}});
 await new Promise(resolve=>setTimeout(resolve,3200));
 const late=await request(`/submissions/${timedAttempt.id}/submit`,{method:'POST',token:s,expected:201,body:{answers:[{question_id:q.id,answer_text:'A'}]}});assert.equal(Number(late.total_score),10);checks++;
 await request(`/submissions/${timedAttempt.id}/answers`,{method:'PATCH',token:s,expected:409,body:{answers:[]}});

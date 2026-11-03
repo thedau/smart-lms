@@ -1,0 +1,13 @@
+.exam-save-status{display:flex;align-items:flex-start;gap:12px;padding:18px 22px;margin-bottom:22px;border-left:4px solid #8ba078}
+.exam-save-status>svg{flex-shrink:0;margin-top:2px;color:#547344}
+.exam-save-status>div:first-of-type{flex:1;min-width:0}
+.exam-save-status strong{font-size:.9375rem}
+.exam-save-status p{margin:5px 0 0;font-size:.8125rem;line-height:1.65;color:#566359}
+.exam-save-status.error,.exam-save-status.conflict{border-left-color:#b27333;background:#fffcf5}
+.exam-save-status.error>svg,.exam-save-status.conflict>svg{color:#a26b2e}
+.exam-conflict-actions{display:flex;gap:8px;flex-wrap:wrap;max-width:330px}
+.exam-clock-note{display:grid;gap:6px;margin:0 0 12px;font-size:.8125rem;color:#5b6a60}
+.exam-clock-note .text-button{justify-self:start}
+.exam-expiry-note{font-size:.8125rem;color:#875d32;line-height:1.6}
+.exam-storage-notice{margin-bottom:16px}
+@media(max-width:650px){.exam-save-status{padding:16px;flex-wrap:wrap}.exam-save-status>div:first-of-type{flex-basis:calc(100% - 36px)}.exam-conflict-actions{margin-left:33px;max-width:100%}.exam-save-status>.button{margin-left:33px}.timer-panel>.exam-clock-note,.timer-panel>.error-notice,.timer-panel>.exam-expiry-note{grid-column:1/-1}}

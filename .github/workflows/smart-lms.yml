@@ -53,7 +53,7 @@ jobs:
           NODE_ENV: production
       - run: npm test
         working-directory: backend
-      - name: Test frontend recovery, drafts and learning navigation
+      - name: Test frontend recovery, drafts, learning navigation and exam saving
         run: npm run test:frontend
       - run: npm run build
         working-directory: frontend
@@ -67,6 +67,8 @@ jobs:
         run: node scripts/aws-migration.integration.mjs
       - name: Test chat history pagination and ownership
         run: node scripts/chat-history.integration.mjs
+      - name: Test exam draft revisions and deadline checks
+        run: node scripts/exam-draft.integration.mjs
       - name: Test multi-turn chat and recovery with local provider
         run: node scripts/chat-provider.integration.mjs
       - name: Test first-admin bootstrap with PostgreSQL

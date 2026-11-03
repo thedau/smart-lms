@@ -43,6 +43,8 @@ Sinh viên có thể học tiếp đúng bài hoặc tài liệu đã mở; PDF 
 
 Trợ lý có lịch sử riêng theo tài khoản và khóa học, lưu trên máy chủ. Có thể mở lại hội thoại, hỏi tiếp theo ngữ cảnh và mở tài liệu từ trích dẫn để đối chiếu. Gửi lại cùng lần gửi không tạo câu trả lời trùng; đổi khóa học khi đang chờ không đưa câu trả lời sang hội thoại khác. Xem [lịch sử chat](docs/chat-history.md).
 
+Bài thi hiển thị trạng thái lưu đã được máy chủ xác nhận, giữ bản chưa lưu trong tab và kiểm tra phiên bản để ngăn hai tab ghi đè đáp án. Đồng hồ đồng bộ máy chủ; khi hết hạn, máy chủ chỉ chấm bản đã lưu trước hạn. Xem [lưu bài thi và phục hồi](docs/exam-recovery.md).
+
 Chế độ local mặc định dùng **AI demo theo quy tắc**, không gọi LLM và không cần API key. Chế độ này phục vụ kiểm tra luồng. Để dùng AI thật, chạy backend với cấu hình provider `http` hoặc `bedrock` trong file env mẫu; thiết lập riêng embedding cùng số chiều vector. Runner `npm run dev` cố định demo để tránh phát sinh chi phí ngoài ý muốn; dùng quy trình Docker/backend riêng cho provider thật.
 
 Tệp để thử upload: [docs/sample-lesson.txt](docs/sample-lesson.txt).
