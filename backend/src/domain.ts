@@ -1,7 +1,7 @@
 import {z} from 'zod';
 import {title,text} from './security';
 export const lessonSchema=z.object({title,topic:z.string().trim().min(1).max(120),content:z.string().max(100000).default(''),order_no:z.number().int().min(0).max(10000).default(0)});
-export const courseSchema=z.object({title,description:z.string().max(10000).default('')});
+export const courseSchema=z.object({title,description:z.string().max(10000).default(''),visibility:z.enum(['public','private']).default('public'),enrollment_open:z.boolean().default(true)});
 export const questionSchema=z.object({type:z.enum(['mcq','essay']),topic:z.string().trim().min(1).max(120),content:text,options:z.record(z.string(),z.string().max(3000)).default({}),correct_answer:z.string().max(10000).default(''),rubric:z.string().max(10000).default(''),explanation:z.string().max(10000).default(''),status:z.enum(['draft','approved']).default('draft'),document_id:z.uuid().nullable().optional()}).superRefine((q,c)=>{
  if(q.type==='mcq'&&(Object.keys(q.options).sort().join('')!=='ABCD'||!['A','B','C','D'].includes(q.correct_answer)||Object.values(q.options).some(v=>!v.trim())))c.addIssue({code:'custom',message:'Câu trắc nghiệm cần đủ A, B, C, D và một đáp án đúng A-D'});
  if(q.type==='essay'&&!q.rubric.trim())c.addIssue({code:'custom',message:'Câu tự luận cần rubric chấm điểm'});

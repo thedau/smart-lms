@@ -65,7 +65,23 @@ export class Classroom1793664000001 implements MigrationInterface {
  CREATE INDEX idx_submissions_exam_roster ON submissions(exam_id,student_id);`);}
  async down():Promise<void>{throw new Error('Restore a reviewed backup rather than deleting classroom announcements');}
 }
-export const db = new DataSource({type:'postgres',url:config.databaseUrl,ssl:config.ssl,synchronize:false,migrations:[InitialSchema1792713600000,DraftAnswers1792713600001,ChatHistory1793606400000,ExamDraftVersion1793664000000,Classroom1793664000001],extra:{max:Number(process.env.DB_POOL_SIZE || 15),statement_timeout:30000,connectionTimeoutMillis:10000}});
+export class PersonalStudy1793836800000 implements MigrationInterface {
+ async up(r:QueryRunner){await r.query(`ALTER TABLE courses ADD COLUMN visibility text NOT NULL DEFAULT 'public' CHECK(visibility IN ('public','private')),
+  ADD COLUMN enrollment_open boolean NOT NULL DEFAULT true,ADD COLUMN access_version integer NOT NULL DEFAULT 0,
+  ADD COLUMN invite_hash text,ADD COLUMN invite_version integer NOT NULL DEFAULT 0;
+ CREATE UNIQUE INDEX idx_course_invite_hash ON courses(invite_hash) WHERE invite_hash IS NOT NULL;
+ CREATE TABLE study_notes(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  course_id uuid NOT NULL REFERENCES courses(id) ON DELETE CASCADE,lesson_id uuid REFERENCES lessons(id) ON DELETE SET NULL,
+  document_id uuid REFERENCES documents(id) ON DELETE SET NULL,source_kind text NOT NULL CHECK(source_kind IN ('course','lesson','document')),source_label text NOT NULL,
+  title text NOT NULL,body text NOT NULL,revision integer NOT NULL DEFAULT 1,request_id uuid NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),updated_at timestamptz NOT NULL DEFAULT now(),archived_at timestamptz,
+  CHECK(lesson_id IS NULL OR document_id IS NULL),UNIQUE(user_id,request_id));
+ CREATE INDEX idx_notes_owner_course ON study_notes(user_id,course_id,updated_at DESC,id DESC);
+ CREATE TABLE wrong_answer_reviews(answer_id uuid NOT NULL REFERENCES answers(id) ON DELETE CASCADE,user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  reviewed_at timestamptz NOT NULL,PRIMARY KEY(answer_id,user_id));`);}
+ async down():Promise<void>{throw new Error('Restore a reviewed backup rather than deleting private study data');}
+}
+export const db = new DataSource({type:'postgres',url:config.databaseUrl,ssl:config.ssl,synchronize:false,migrations:[InitialSchema1792713600000,DraftAnswers1792713600001,ChatHistory1793606400000,ExamDraftVersion1793664000000,Classroom1793664000001,PersonalStudy1793836800000],extra:{max:Number(process.env.DB_POOL_SIZE || 15),statement_timeout:30000,connectionTimeoutMillis:10000}});
 export type Sql=Pick<EntityManager,'query'>;
 export const one=async(sql:Sql,query:string,params:unknown[]=[]):Promise<any> => (await sql.query(query,params))[0];
 export async function connect() {

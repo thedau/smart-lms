@@ -41,9 +41,9 @@ export class AdminController {
    // Share the target-user lock with role updates: a student cannot become an owner through a race.
    const teacher=await one(tx,'SELECT id,role FROM users WHERE id=$1 FOR UPDATE',[teacher_id]);
    if(!teacher||teacher.role!=='teacher')fail(400,'Chỉ phân công cho tài khoản có vai trò Giảng viên');
-   const course=await one(tx,'SELECT id FROM courses WHERE id=$1 FOR UPDATE',[id(cid)]);if(!course)fail(404,'Không tìm thấy khóa học');
-   await tx.query('UPDATE courses SET teacher_id=$1 WHERE id=$2',[teacher_id,cid]);
-   return one(tx,'SELECT * FROM courses WHERE id=$1',[cid]);
+   const course=await one(tx,'SELECT id,teacher_id FROM courses WHERE id=$1 FOR UPDATE',[id(cid)]);if(!course)fail(404,'Không tìm thấy khóa học');
+   if(course.teacher_id!==teacher_id)await tx.query('UPDATE courses SET teacher_id=$1,invite_hash=NULL,invite_version=invite_version+1,access_version=access_version+1 WHERE id=$2',[teacher_id,cid]);
+   return one(tx,'SELECT id,teacher_id,title,description,created_at,visibility,enrollment_open FROM courses WHERE id=$1',[cid]);
   });
  }
 }

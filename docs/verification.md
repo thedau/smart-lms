@@ -1,4 +1,12 @@
-# Kết quả kiểm tra ngày 23/10/2026
+# Nhật ký kết quả kiểm tra
+
+## Lớp riêng và ôn tập cá nhân ngày 05/11/2026
+
+- Hoàn thành đợt 6: lớp riêng/mã mời, mở/đóng đăng ký và quản lý thành viên; ghi chú riêng có nháp, nguồn, revision và lưu trữ/khôi phục; sổ câu sai dùng snapshot bài đã nộp, đánh dấu ôn riêng và giữ nguyên điểm gốc. Xem [personal-study.md](personal-study.md).
+- Build backend TypeScript và frontend TypeScript/Vite đạt. `npm test` đạt 38 backend + 44 frontend tests; 12 kiểm tra SQL riêng và **358 kiểm tra API + database tổng thể** đạt trên PGlite/pgvector tạm. Không tăng giới hạn yêu cầu của API.
+- Kiểm tra API xác nhận khách/người ngoài không thấy lớp riêng, mã bị vô hiệu khi đổi/tắt hoặc chuyển giáo viên phụ trách, chủ cũ mất quyền quản lý, payload khóa học không lộ hash, cài đặt từ tab cũ bị từ chối. Ghi chú cách ly theo tài khoản kể cả với giảng viên/admin; nguồn khác lớp bị từ chối; gỡ thành viên chặn truy cập và đăng ký lại giữ nội dung.
+- Browser QA hai tài khoản xác nhận tham gia bằng mã, nháp ghi chú phục hồi đúng nguồn, mở bài/tài liệu, lưu trữ/khôi phục, mã cũ bị từ chối sau đổi mã và ghi chú còn sau khi vào lại lớp. Sổ câu sai hiển thị đề đã chốt dù ngân hàng đã sửa, trạng thái đã ôn còn sau F5; ôn lại đúng vẫn giữ bài gốc 0/10. Ảnh local `.data/ux-personal-notes.png`, `.data/ux-wrong-book.png`, không commit.
+- Migration `PersonalStudy1793836800000` cần chạy trước backend mới; lớp cũ mặc định công khai/mở đăng ký, giữ bài làm và điểm. Kiểm tra local dùng dữ liệu mẫu, chưa kiểm thử tải hay phát hành lên production. Không đổi tính năng AI, gọi model thật hoặc thực thi triển khai AWS.
 
 ## Bảng điểm và thông báo lớp ngày 03/11/2026
 

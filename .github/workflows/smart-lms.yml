@@ -71,6 +71,8 @@ jobs:
         run: node scripts/exam-draft.integration.mjs
       - name: Test classroom gradebook and announcement state
         run: node scripts/classroom.integration.mjs
+      - name: Test private classes and personal study data
+        run: node scripts/personal-study.integration.mjs
       - name: Test multi-turn chat and recovery with local provider
         run: node scripts/chat-provider.integration.mjs
       - name: Test first-admin bootstrap with PostgreSQL

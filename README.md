@@ -47,6 +47,8 @@ Bài thi hiển thị trạng thái lưu đã được máy chủ xác nhận, g
 
 Giảng viên có bảng điểm theo từng bài kiểm tra, lọc sinh viên/trạng thái, xem người chưa làm và xuất CSV đầy đủ kết quả lọc. Thông báo lớp có nháp, sửa/lưu trữ/khôi phục và trạng thái đã đọc theo tài khoản; sinh viên thấy số chưa đọc trên thẻ khóa học. Xem [công cụ quản lý lớp](docs/classroom-tools.md).
 
+Lớp riêng chỉ hiện với thành viên và người quản lý; sinh viên tham gia bằng mã mời do giảng viên tạo. Có thể đóng đăng ký, đổi/tắt mã và gỡ thành viên. Sinh viên có ghi chú riêng theo bài/tài liệu, lưu trữ/khôi phục và sổ câu trắc nghiệm sai để thử lại mà không đổi điểm gốc. Xem [lớp riêng và ôn tập cá nhân](docs/personal-study.md).
+
 Chế độ local mặc định dùng **AI demo theo quy tắc**, không gọi LLM và không cần API key. Chế độ này phục vụ kiểm tra luồng. Để dùng AI thật, chạy backend với cấu hình provider `http` hoặc `bedrock` trong file env mẫu; thiết lập riêng embedding cùng số chiều vector. Runner `npm run dev` cố định demo để tránh phát sinh chi phí ngoài ý muốn; dùng quy trình Docker/backend riêng cho provider thật.
 
 Tệp để thử upload: [docs/sample-lesson.txt](docs/sample-lesson.txt).

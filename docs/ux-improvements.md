@@ -24,4 +24,4 @@
 2. Đã thực hiện đợt 3: [lịch sử chat, ngữ cảnh nhiều lượt và mở nguồn trích dẫn](chat-history.md).
 3. Đã thực hiện đợt 4: [trạng thái lưu bài thi, chống ghi đè và đồng bộ đồng hồ](exam-recovery.md).
 4. Đã thực hiện đợt 5: [thông báo lớp học, bảng điểm và xuất CSV](classroom-tools.md).
-5. Lớp riêng bằng mã mời, ghi chú và sổ câu sai.
+5. Đã thực hiện đợt 6: [lớp riêng bằng mã mời, ghi chú cá nhân và sổ câu sai](personal-study.md).

@@ -5,7 +5,7 @@ import { clearExamDrafts } from './exam-state';
 
 export type Role = 'admin' | 'teacher' | 'student';
 export interface User { id: string; email: string; full_name: string; role: Role; created_at?: string; }
-export interface Course { id: string; title: string; description: string; teacher_id: string; teacher?: User; teacher_name?: string; enrolled?: boolean; is_enrolled?: boolean; lesson_count?: number; student_count?: number; enrollment_count?: number; completed_lessons?: number; unread_announcements?: number; }
+export interface Course { id: string; title: string; description: string; teacher_id: string; teacher?: User; teacher_name?: string; enrolled?: boolean; is_enrolled?: boolean; lesson_count?: number; student_count?: number; enrollment_count?: number; completed_lessons?: number; unread_announcements?: number; visibility?: 'public'|'private'; enrollment_open?: boolean; }
 export interface Lesson { id: string; title: string; content: string; topic: string; order_no: number; completed?: boolean; }
 export interface Material { id: string; filename: string; mime_type?: string; status: string; error?: string; error_message?: string; created_at: string; }
 export interface Question { id: string; type: 'mcq' | 'essay'; topic: string; content: string; options?: Record<string, string> | string[]; correct_answer?: string; rubric?: string; explanation?: string; status?: string; ai_generated?: boolean; points?: number; }
