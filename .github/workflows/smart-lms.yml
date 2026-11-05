@@ -73,6 +73,8 @@ jobs:
         run: node scripts/classroom.integration.mjs
       - name: Test private classes and personal study data
         run: node scripts/personal-study.integration.mjs
+      - name: Test schedule access and personal deadlines
+        run: node scripts/schedule.integration.mjs
       - name: Test multi-turn chat and recovery with local provider
         run: node scripts/chat-provider.integration.mjs
       - name: Test first-admin bootstrap with PostgreSQL

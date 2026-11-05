@@ -1,5 +1,12 @@
 # Nhật ký kết quả kiểm tra
 
+## Lịch bài kiểm tra ngày 05/11/2026
+
+- Hoàn thành đợt 7: lịch tổng hợp theo quyền, lọc ngày/lớp/trạng thái, URL giữ bộ lọc và phân trang, deadline cá nhân theo máy chủ, mở nhanh bài/kết quả và xuất đủ lịch `.ics`. Xem [exam-schedule.md](exam-schedule.md).
+- Build hai ứng dụng đạt; 40 backend + 47 frontend tests, 12 kiểm tra SQL lịch riêng và **394 kiểm tra API + database tổng thể** đạt trên PGlite/pgvector tạm. API giữ nguyên giới hạn yêu cầu, không tự nộp bài khi đọc lịch.
+- Browser QA xác nhận F5/Back, bộ lọc, chọn nhanh ngày, cảnh báo khoảng ngày sai, mở trang chuẩn bị rồi bắt đầu bài mẫu, hiển thị deadline sớm hơn giờ đóng, tải tệp và DTEND đúng hạn cá nhân. Viewport 390×844 không tràn ngang; ảnh local `.data/ux-schedule.png` và `.data/ux-schedule-mobile.png`, không commit.
+- Tệp tải qua trình duyệt được kiểm tra nội dung; chưa xác nhận nhập trên ứng dụng lịch bên ngoài. Không thêm migration, thay đổi phần AI, gọi model thật hoặc thực thi triển khai AWS. Chưa phát hành đợt này lên production hoặc kiểm thử tải.
+
 ## Lớp riêng và ôn tập cá nhân ngày 05/11/2026
 
 - Hoàn thành đợt 6: lớp riêng/mã mời, mở/đóng đăng ký và quản lý thành viên; ghi chú riêng có nháp, nguồn, revision và lưu trữ/khôi phục; sổ câu sai dùng snapshot bài đã nộp, đánh dấu ôn riêng và giữ nguyên điểm gốc. Xem [personal-study.md](personal-study.md).

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowDownRight, ArrowRight, BookOpen, Check, ChevronRight, CircleHelp, Cloud, GraduationCap, LayoutDashboard, LogOut, Menu, MessageCircle, Route, Search, Settings, ShieldCheck, Sparkles, Target, Trophy, Users, X } from 'lucide-react';
+import { ArrowDownRight, ArrowRight, BookOpen, Check, ChevronRight, CircleHelp, CalendarDays, Cloud, GraduationCap, LayoutDashboard, LogOut, Menu, MessageCircle, Route, Search, Settings, ShieldCheck, Sparkles, Target, Trophy, Users, X } from 'lucide-react';
 import { api, clearTokens, enrolled, getRefreshToken, hasSession, patch, post, setTokens, type Course, type User } from './api';
 import { Badge, Empty, ErrorNotice, Field, Form, go, LinkButton, Loading, PageHeading, roleLabels, SessionContext, SubmitButton, ToastContext, useData, useSession, useToast, datetime } from './ui';
 import { CourseDetail, CourseEditor, CourseCard } from './Courses';
@@ -10,10 +10,11 @@ import { AssistantPage } from './ChatPage';
 import { AccessDenied, AdminAI, AdminCourses, AdminDashboard, AdminUsers, Metric } from './Admin';
 import { AI_DIAGNOSTICS_ENABLED } from './features';
 import { AuthPage } from './AuthPage';
+import {SchedulePage} from './Schedule';
 
-const studentNav=[{path:'/',label:'Góc học tập',icon:LayoutDashboard},{path:'/my-courses',label:'Khóa học của tôi',icon:BookOpen},{path:'/courses',label:'Khám phá khóa học',icon:Search},{path:'/assistant',label:'Trợ lý học tập',icon:Sparkles},{path:'/learning-path',label:'Lộ trình học',icon:Route}];
-const teacherNav=[{path:'/',label:'Tổng quan giảng dạy',icon:LayoutDashboard},{path:'/my-courses',label:'Lớp tôi phụ trách',icon:BookOpen},{path:'/assistant',label:'Trợ lý giảng dạy',icon:Sparkles}];
-const adminNav=[{path:'/admin',label:'Dashboard quản trị',icon:LayoutDashboard},{path:'/admin/users',label:'Người dùng & phân quyền',icon:Users},{path:'/admin/courses',label:'Quản lý khóa học',icon:BookOpen},...(AI_DIAGNOSTICS_ENABLED?[{path:'/admin/ai',label:'Chẩn đoán AI',icon:Sparkles}]:[])];
+const studentNav=[{path:'/',label:'Góc học tập',icon:LayoutDashboard},{path:'/my-courses',label:'Khóa học của tôi',icon:BookOpen},{path:'/courses',label:'Khám phá khóa học',icon:Search},{path:'/schedule',label:'Lịch bài kiểm tra',icon:CalendarDays},{path:'/assistant',label:'Trợ lý học tập',icon:Sparkles},{path:'/learning-path',label:'Lộ trình học',icon:Route}];
+const teacherNav=[{path:'/',label:'Tổng quan giảng dạy',icon:LayoutDashboard},{path:'/my-courses',label:'Lớp tôi phụ trách',icon:BookOpen},{path:'/schedule',label:'Lịch bài kiểm tra',icon:CalendarDays},{path:'/assistant',label:'Trợ lý giảng dạy',icon:Sparkles}];
+const adminNav=[{path:'/admin',label:'Dashboard quản trị',icon:LayoutDashboard},{path:'/admin/users',label:'Người dùng & phân quyền',icon:Users},{path:'/admin/courses',label:'Quản lý khóa học',icon:BookOpen},{path:'/schedule',label:'Lịch bài kiểm tra',icon:CalendarDays},...(AI_DIAGNOSTICS_ENABLED?[{path:'/admin/ai',label:'Chẩn đoán AI',icon:Sparkles}]:[])];
 export default function App() {
   const [user, setUser] = useState<User | null>(null), [booting, setBooting] = useState(hasSession()), [hashRoute, setRoute] = useState(location.hash.slice(1) || '/'), [mobile, setMobile] = useState(false), [toast, setToast] = useState<{message: string; error?: boolean} | null>(null);
   const route = hashRoute.split('?')[0];
@@ -35,6 +36,7 @@ export default function App() {
   else if (route.startsWith('/exams/')) page = <ExamPlayer key={route} id={route.split('/')[2]} />;
   else if (route.startsWith('/results/')) page = <ResultsPage key={route} id={route.split('/')[2]} />;
   else if (route === '/courses' || route === '/my-courses') page = <CoursesPage key={route} mine={route === '/my-courses'} />;
+  else if (route === '/schedule') page = <SchedulePage location={hashRoute}/>;
   else if (route === '/assistant') page = <AssistantPage location={hashRoute} />;
   else if (route === '/learning-path') page = <LearningPathPage />;
   else if (route === '/profile') page = <ProfilePage />;

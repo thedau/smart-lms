@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {testClassroom} from './classroom-api.integration.mjs';
 import {testPersonalStudy} from './personal-study-api.integration.mjs';
+import {testSchedule} from './schedule-api.integration.mjs';
 const base = process.env.TEST_API_URL || 'http://127.0.0.1:3000/api/v1';
 let checks = 0;
 let requestCount=0,windowStarted=performance.now();
@@ -213,6 +214,8 @@ const classroomAssertions=await testClassroom({request,course,otherCourse,exam,e
 checks+=classroomAssertions;
 const personalAssertions=await testPersonalStudy({request,teacher,student,admin,outsider,course,otherCourse,doc,exam});
 checks+=personalAssertions;
+const scheduleAssertions=await testSchedule({request,teacher,student,admin,outsider});
+checks+=scheduleAssertions;
 // The server accepts the last saved draft and ignores answers received after close_at.
 const timed=await request(`/courses/${course.id}/exams`,{method:'POST',token:t,expected:201,body:{title:'Hạn server',duration_min:1,open_at:new Date(Date.now()-60000).toISOString(),close_at:new Date(Date.now()+3000).toISOString(),questions:[{question_id:q.id,points:10}]}});
 const timedAttempt=await request(`/exams/${timed.id}/start`,{method:'POST',token:s,expected:201});

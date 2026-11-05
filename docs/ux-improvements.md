@@ -25,3 +25,4 @@
 3. Đã thực hiện đợt 4: [trạng thái lưu bài thi, chống ghi đè và đồng bộ đồng hồ](exam-recovery.md).
 4. Đã thực hiện đợt 5: [thông báo lớp học, bảng điểm và xuất CSV](classroom-tools.md).
 5. Đã thực hiện đợt 6: [lớp riêng bằng mã mời, ghi chú cá nhân và sổ câu sai](personal-study.md).
+6. Đã thực hiện đợt 7: [lịch bài kiểm tra, hạn cá nhân và xuất lịch](exam-schedule.md).
