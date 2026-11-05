@@ -77,6 +77,8 @@ jobs:
         run: node scripts/schedule.integration.mjs
       - name: Test question import transaction and export
         run: node scripts/question-transfer.integration.mjs
+      - name: Test class learning progress and official score summaries
+        run: node scripts/course-progress.integration.mjs
       - name: Test multi-turn chat and recovery with local provider
         run: node scripts/chat-provider.integration.mjs
       - name: Test first-admin bootstrap with PostgreSQL

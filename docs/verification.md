@@ -1,5 +1,12 @@
 # Nhật ký kết quả kiểm tra
 
+## Tiến độ học tập của lớp ngày 05/11/2026
+
+- Hoàn thành đợt 9: tổng hợp bài giảng đã đánh dấu, tình trạng bài kiểm tra, trung bình điểm chính thức, tìm/lọc/sắp xếp, chi tiết bài giảng theo sinh viên và CSV đủ kết quả lọc. Xem [course-progress.md](course-progress.md).
+- Build hai ứng dụng đạt; **46 backend + 53 frontend tests**, **14 kiểm tra SQL riêng** và **465 kiểm tra API + database tổng thể** đạt. Báo cáo chỉ đọc, không tự nộp bài quá hạn; quyền quản lý lớp được kiểm tra trên cả danh sách, chi tiết và xuất tệp.
+- Browser QA lớp mẫu 28 người/3 bài xác nhận trang 25+3, tỷ lệ và điểm có số thập phân, điểm chờ chấm không thành điểm 0, F5/Back, chi tiết đã/chưa hoàn thành và mở đúng bài. CSV tải từ trang 2 có đủ 28 dòng. Viewport 390×844 đã sửa tràn ngang; chỉ vùng bảng cuộn riêng, nhãn trạng thái không đè cột khác.
+- Ảnh `.data/ux-course-progress.png`, `.data/ux-progress-detail.png`, `.data/ux-progress-mobile.png` và CSV trong `.data`, không commit. Không thêm migration, đổi phần AI, gọi model thật hoặc thực thi triển khai AWS. Chưa phát hành lên production hay kiểm thử tải.
+
 ## Nhập/xuất ngân hàng câu hỏi ngày 05/11/2026
 
 - Hoàn thành đợt 8: tải mẫu JSON, kiểm tra và xem trước theo câu, xác nhận nhập toàn bộ thành bản nháp, biên nhận chống gửi trùng và xuất theo trạng thái/loại/chủ đề. Xem [question-transfer.md](question-transfer.md).

@@ -27,3 +27,4 @@
 5. Đã thực hiện đợt 6: [lớp riêng bằng mã mời, ghi chú cá nhân và sổ câu sai](personal-study.md).
 6. Đã thực hiện đợt 7: [lịch bài kiểm tra, hạn cá nhân và xuất lịch](exam-schedule.md).
 7. Đã thực hiện đợt 8: [nhập/xuất ngân hàng câu hỏi và xem trước tệp](question-transfer.md).
+8. Đã thực hiện đợt 9: [tiến độ bài giảng của lớp, chi tiết từng sinh viên và CSV](course-progress.md).

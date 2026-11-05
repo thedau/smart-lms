@@ -6,6 +6,7 @@ import {Announcements} from './Announcements';
 import {CourseAccess} from './StudyAccess';
 import {PersonalNotes,WrongBook} from './PersonalStudy';
 import {QuestionTransfer} from './QuestionTransfer';
+import {CourseProgress} from './CourseProgress';
 import { DocumentStudy, StudentPractice } from './Study';
 import { LessonEditor, QuestionEditor } from './ContentEditors';
 import { ArrowLeft, ArrowRight, Bell, BookOpen, Check, ChevronDown, ChevronRight, ClipboardCheck, Clock, Cloud, Download, FileText, Layers, LoaderCircle, MoreHorizontal, Pencil, Plus, RefreshCw, Sparkles, Trash2, Upload, Users } from 'lucide-react';
@@ -27,7 +28,7 @@ export function CourseDetail({id,location}:{id:string;location:string}) {
   if(error)return <ErrorNotice message={error} retry={reload}/>;
   if(!course)return null;
   const manage=user.role==='admin'||user.role==='teacher'&&course.teacher_id===user.id,canAccess=manage||enrolled(course);
-  const tabs=[{id:'announcements',label:`Thông báo lớp${user.role==='student'&&course.unread_announcements?` (${course.unread_announcements})`:''}`,icon:Bell},{id:'lessons',label:'Bài giảng',icon:BookOpen},{id:'documents',label:'Tài liệu',icon:FileText},{id:'exams',label:'Bài kiểm tra',icon:ClipboardCheck},...(user.role==='student'?[{id:'notes',label:'Ghi chú của tôi',icon:Pencil},{id:'wrong',label:'Sổ câu sai',icon:Check},{id:'practice',label:'Ôn tập AI',icon:Sparkles}]:[]),...(manage?[{id:'questions',label:'Ngân hàng câu hỏi',icon:Layers},{id:'members',label:'Thành viên & quyền vào lớp',icon:Users},{id:'submissions',label:'Bảng điểm & chấm bài',icon:Check}]:[])];
+  const tabs=[{id:'announcements',label:`Thông báo lớp${user.role==='student'&&course.unread_announcements?` (${course.unread_announcements})`:''}`,icon:Bell},{id:'lessons',label:'Bài giảng',icon:BookOpen},{id:'documents',label:'Tài liệu',icon:FileText},{id:'exams',label:'Bài kiểm tra',icon:ClipboardCheck},...(user.role==='student'?[{id:'notes',label:'Ghi chú của tôi',icon:Pencil},{id:'wrong',label:'Sổ câu sai',icon:Check},{id:'practice',label:'Ôn tập AI',icon:Sparkles}]:[]),...(manage?[{id:'questions',label:'Ngân hàng câu hỏi',icon:Layers},{id:'members',label:'Thành viên & quyền vào lớp',icon:Users},{id:'progress',label:'Tiến độ học tập',icon:BookOpen},{id:'submissions',label:'Bảng điểm & chấm bài',icon:Check}]:[])];
   const tab=tabs.some(item=>item.id===requested.tab)?requested.tab:'lessons';
   const selectTab=(tabId:string)=>go(courseUrl(id,{tab:tabId}));
   const changeEnrollment=async()=>{if(enrolled(course)&&!confirm('Hủy đăng ký khóa học? Bạn sẽ mất quyền truy cập bài giảng và tài liệu.'))return;setBusy(true);try{if(enrolled(course))await remove(`/courses/${id}/enroll`);else await post(`/courses/${id}/enroll`);if(enrolled(course)&&course.visibility==='private')go('/my-courses');else reload();toast(enrolled(course)?'Đã hủy đăng ký khóa học.':'Đăng ký thành công. Chúc bạn học tốt!');}catch(e){toast(errorMessage(e),true);}finally{setBusy(false);}};
@@ -43,7 +44,7 @@ export function CourseDetail({id,location}:{id:string;location:string}) {
         {tab==='announcements'?<Announcements key={id} courseId={id} manage={manage} onChanged={reload}/>:tab==='lessons'?<Lessons courseId={id} manage={manage} requestedId={requested.lessonId} onSelect={lessonId=>go(courseUrl(id,{tab:'lessons',lessonId}))}/>
           :tab==='documents'?<Documents courseId={id} manage={manage} documentId={requested.documentId} onDocumentChange={documentId=>go(courseUrl(id,{tab:'documents',documentId}))} onPractice={user.role==='student'?documentId=>{setPracticeDocument(documentId);selectTab('practice');}:undefined}/>
           :tab==='practice'?<StudentPractice key={id+practiceDocument} courseId={id} initialDocumentId={practiceDocument}/>
-          :tab==='notes'?<PersonalNotes key={id} courseId={id}/>:tab==='wrong'?<WrongBook key={id} courseId={id}/>:tab==='members'?<CourseAccess key={id} courseId={id} onChanged={reload}/>:tab==='questions'?<Questions courseId={id}/>:tab==='exams'?<Exams courseId={id} manage={manage}/>:<Gradebook key={id} courseId={id}/>}
+          :tab==='notes'?<PersonalNotes key={id} courseId={id}/>:tab==='wrong'?<WrongBook key={id} courseId={id}/>:tab==='progress'?<CourseProgress key={id} courseId={id} location={location}/>:tab==='members'?<CourseAccess key={id} courseId={id} onChanged={reload}/>:tab==='questions'?<Questions courseId={id}/>:tab==='exams'?<Exams courseId={id} manage={manage}/>:<Gradebook key={id} courseId={id}/>}
       </div>
     </>:<div className="panel"><Empty title="Một hành trình kiến thức đang chờ bạn" action={user.role==='student'?<button className="button primary" onClick={changeEnrollment} disabled={busy||course.enrollment_open===false}>{course.enrollment_open===false?'Đã đóng đăng ký':'Đăng ký khóa học'} <ArrowRight size={17}/></button>:undefined}>Đăng ký để xem bài giảng, tải tài liệu và tham gia các bài kiểm tra.</Empty></div>}
     {edit&&<CourseEditor course={course} onClose={()=>setEdit(false)} onSaved={()=>{setEdit(false);reload();toast('Đã lưu khóa học.');}}/>}

@@ -53,6 +53,8 @@ Trang “Lịch bài kiểm tra” tổng hợp lịch trong các lớp có quy�
 
 Giảng viên/admin có thể nhập nhiều câu hỏi từ tệp JSON: tải mẫu, xem lỗi theo câu, xem trước rồi xác nhận tạo bản nháp. Có xuất theo trạng thái/loại/chủ đề để tái sử dụng giữa các lớp; gửi lại cùng lần nhập không tạo trùng. Xem [nhập/xuất câu hỏi](docs/question-transfer.md) và [tệp mẫu](docs/sample-questions.json).
 
+Tab “Tiến độ học tập” cho chủ lớp/admin tổng hợp bài giảng đã hoàn thành của thành viên hiện tại, bài kiểm tra đã nộp/chờ chấm và điểm trung bình bài đã chấm. Có tìm kiếm, lọc/sắp xếp, xem từng bài giảng của sinh viên và xuất CSV đủ kết quả lọc. Xem [theo dõi tiến độ lớp](docs/course-progress.md).
+
 Chế độ local mặc định dùng **AI demo theo quy tắc**, không gọi LLM và không cần API key. Chế độ này phục vụ kiểm tra luồng. Để dùng AI thật, chạy backend với cấu hình provider `http` hoặc `bedrock` trong file env mẫu; thiết lập riêng embedding cùng số chiều vector. Runner `npm run dev` cố định demo để tránh phát sinh chi phí ngoài ý muốn; dùng quy trình Docker/backend riêng cho provider thật.
 
 Tệp để thử upload: [docs/sample-lesson.txt](docs/sample-lesson.txt).
