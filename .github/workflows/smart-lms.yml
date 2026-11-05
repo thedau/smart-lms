@@ -79,6 +79,8 @@ jobs:
         run: node scripts/question-transfer.integration.mjs
       - name: Test class learning progress and official score summaries
         run: node scripts/course-progress.integration.mjs
+      - name: Test exam authoring receipts and revision locks
+        run: node scripts/exam-authoring.integration.mjs
       - name: Test multi-turn chat and recovery with local provider
         run: node scripts/chat-provider.integration.mjs
       - name: Test first-admin bootstrap with PostgreSQL

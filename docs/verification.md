@@ -1,5 +1,12 @@
 # Nhật ký kết quả kiểm tra
 
+## Soạn, sửa và tạo bản sao bài kiểm tra ngày 05/11/2026
+
+- Hoàn thành đợt 10: form đề có nháp, tìm câu/đổi thứ tự/điểm, xem trước; sửa cấu hình khi chưa có lượt làm; tạo bản sao với lịch mới; đối chiếu phiên bản và chống gửi lặp lần tạo. Xem [exam-authoring.md](exam-authoring.md).
+- Build hai ứng dụng đạt; **48 backend + 57 frontend tests**, **14 kiểm tra SQL riêng** và **502 kiểm tra API + database tổng thể** đạt. Có kiểm tra rollback giữa chừng, giữ snapshot/deadline và hai request sửa/bắt đầu đồng thời chỉ một thành công. Không tăng giới hạn yêu cầu API.
+- Browser QA xác nhận khóa sửa đề có lượt làm, bản sao không mang bài làm, nháp giữ lịch/thứ tự/điểm qua F5, xem trước MCQ/tự luận, lưu rồi sửa bản mới và cập nhật lịch tổng hợp. Viewport 390×844 không tràn ngang. Ảnh local `.data/ux-exam-authoring-preview.png`, `.data/ux-exam-authoring-mobile.png`, `.data/ux-exam-authoring-saved.png`, không commit.
+- Migration `ExamAuthoring1793836800002` cần chạy trước backend mới; giữ dữ liệu cũ. Câu hỏi vẫn theo ngân hàng hiện tại cho lượt bắt đầu mới; snapshot lượt cũ được giữ. Chưa phát hành production, kiểm thử tải hoặc thực thi triển khai AWS; giữ nguyên AI và không gọi model thật.
+
 ## Tiến độ học tập của lớp ngày 05/11/2026
 
 - Hoàn thành đợt 9: tổng hợp bài giảng đã đánh dấu, tình trạng bài kiểm tra, trung bình điểm chính thức, tìm/lọc/sắp xếp, chi tiết bài giảng theo sinh viên và CSV đủ kết quả lọc. Xem [course-progress.md](course-progress.md).

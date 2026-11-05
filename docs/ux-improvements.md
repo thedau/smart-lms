@@ -28,3 +28,4 @@
 6. Đã thực hiện đợt 7: [lịch bài kiểm tra, hạn cá nhân và xuất lịch](exam-schedule.md).
 7. Đã thực hiện đợt 8: [nhập/xuất ngân hàng câu hỏi và xem trước tệp](question-transfer.md).
 8. Đã thực hiện đợt 9: [tiến độ bài giảng của lớp, chi tiết từng sinh viên và CSV](course-progress.md).
+9. Đã thực hiện đợt 10: [nháp trình soạn đề, xem trước, sửa cấu hình và tạo bản sao](exam-authoring.md).

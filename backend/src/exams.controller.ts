@@ -5,14 +5,13 @@ import {db,one,Sql} from './db';
 import {accessCourse,fail,id,parse,requireRole,User} from './security';
 import {calculateDeadline,examSchema,scoreMcq,submissionSchema,visibleQuestions} from './domain';
 import {checkDraftVersion,lockExamDraft,saveExamDraft} from './exam-draft';
+import {createAuthoredExam,examFields,managedExam,updateAuthoredExam} from './exam-authoring';
 @ApiTags('Exams') @ApiBearerAuth() @Controller()
 export class ExamsController {
- @Get('courses/:id/exams') async list(@Req() req:any,@Param('id') cid:string){await accessCourse(req.user,cid);return db.query(`SELECT e.*,(SELECT count(*)::int FROM exam_questions q WHERE q.exam_id=e.id) AS question_count,(SELECT sum(points)::float FROM exam_questions q WHERE q.exam_id=e.id) AS total_points,s.id AS submission_id,s.status AS submission_status FROM exams e LEFT JOIN submissions s ON s.exam_id=e.id AND s.student_id=$2 WHERE e.course_id=$1 ORDER BY e.created_at DESC`,[cid,req.user.id]);}
- @Post('courses/:id/exams') async create(@Req() req:any,@Param('id') cid:string,@Body() body:unknown){await accessCourse(req.user,cid,true);const v=parse(examSchema,body);return db.transaction(async tx=>{
-  const questions=await tx.query(`SELECT * FROM questions WHERE id=ANY($1::uuid[]) AND course_id=$2 AND status='approved' FOR SHARE`,[v.questions.map(q=>q.question_id),cid]);if(questions.length!==v.questions.length)fail(400,'Mọi câu hỏi phải được duyệt và thuộc khóa học');
-  const exam=await one(tx,'INSERT INTO exams(course_id,title,duration_min,open_at,close_at) VALUES($1,$2,$3,$4,$5) RETURNING *',[cid,v.title,v.duration_min,v.open_at,v.close_at]);
-  for(const [index,q] of v.questions.entries())await tx.query('INSERT INTO exam_questions(exam_id,question_id,points,order_no) VALUES($1,$2,$3,$4)',[exam.id,q.question_id,q.points,index]);return {...exam,question_count:v.questions.length,total_points:v.questions.reduce((s,q)=>s+q.points,0)};
- });}
+ @Get('courses/:id/exams') async list(@Req() req:any,@Param('id') cid:string){const course=await accessCourse(req.user,cid),manage=req.user.role==='admin'||req.user.role==='teacher'&&course.teacher_id===req.user.id;return db.query(`SELECT ${examFields},(SELECT count(*)::int FROM exam_questions q WHERE q.exam_id=e.id) AS question_count,(SELECT sum(points)::float FROM exam_questions q WHERE q.exam_id=e.id) AS total_points,s.id AS submission_id,s.status AS submission_status,CASE WHEN $3::boolean THEN EXISTS(SELECT 1 FROM submissions all_s WHERE all_s.exam_id=e.id) ELSE false END AS has_submissions FROM exams e LEFT JOIN submissions s ON s.exam_id=e.id AND s.student_id=$2 WHERE e.course_id=$1 ORDER BY e.created_at DESC,e.id`,[cid,req.user.id,manage]);}
+ @Post('courses/:id/exams') create(@Req() req:any,@Param('id') cid:string,@Body() body:unknown){const data=parse(examSchema,body),receipt=parse(z.object({request_id:z.uuid().optional()}),body);return db.transaction(tx=>createAuthoredExam(tx,req.user,cid,data,receipt.request_id));}
+ @Get('exams/:id/manage') manage(@Req() req:any,@Param('id') eid:string){return db.transaction('REPEATABLE READ',tx=>managedExam(tx,req.user,eid));}
+ @Patch('exams/:id') edit(@Req() req:any,@Param('id') eid:string,@Body() body:unknown){const data=parse(examSchema,body),version=parse(z.object({expected_revision:z.number().int().min(0).max(2147483646)}),body);return db.transaction(tx=>updateAuthoredExam(tx,req.user,eid,data,version.expected_revision));}
  @Post('exams/:id/start') async start(@Req() req:any,@Param('id') eid:string){requireRole(req.user,'student');id(eid);const sid=await db.transaction(async tx=>{
   const exam=await one(tx,'SELECT * FROM exams WHERE id=$1 FOR UPDATE',[eid]);if(!exam)fail(404,'Không tìm thấy bài kiểm tra');await accessCourse(req.user,exam.course_id,false,tx);
   const existing=await one(tx,'SELECT id FROM submissions WHERE exam_id=$1 AND student_id=$2',[eid,req.user.id]);if(existing)return existing.id;

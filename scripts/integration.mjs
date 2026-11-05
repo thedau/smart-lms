@@ -4,6 +4,7 @@ import {testPersonalStudy} from './personal-study-api.integration.mjs';
 import {testSchedule} from './schedule-api.integration.mjs';
 import {testQuestionTransfer} from './question-transfer-api.integration.mjs';
 import {testCourseProgress} from './course-progress-api.integration.mjs';
+import {testExamAuthoring} from './exam-authoring-api.integration.mjs';
 const base = process.env.TEST_API_URL || 'http://127.0.0.1:3000/api/v1';
 let checks = 0;
 let requestCount=0,windowStarted=performance.now();
@@ -222,6 +223,10 @@ const transferAssertions=await testQuestionTransfer({request,teacher,student,adm
 checks+=transferAssertions;
 const progressAssertions=await testCourseProgress({request,teacher,student,admin,outsider,course,otherCourse});
 checks+=progressAssertions;
+const authoringAssertions=await testExamAuthoring({request,teacher,student,admin,outsider});
+checks+=authoringAssertions;
+// Keep the short deadline scenario inside one rate-limit window.
+if(requestCount>90){await new Promise(resolve=>setTimeout(resolve,Math.max(0,61000-(performance.now()-windowStarted))));requestCount=0;windowStarted=performance.now();}
 // The server accepts the last saved draft and ignores answers received after close_at.
 const timed=await request(`/courses/${course.id}/exams`,{method:'POST',token:t,expected:201,body:{title:'Hạn server',duration_min:1,open_at:new Date(Date.now()-60000).toISOString(),close_at:new Date(Date.now()+3000).toISOString(),questions:[{question_id:q.id,points:10}]}});
 const timedAttempt=await request(`/exams/${timed.id}/start`,{method:'POST',token:s,expected:201});

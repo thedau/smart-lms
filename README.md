@@ -55,6 +55,8 @@ Giảng viên/admin có thể nhập nhiều câu hỏi từ tệp JSON: tải m
 
 Tab “Tiến độ học tập” cho chủ lớp/admin tổng hợp bài giảng đã hoàn thành của thành viên hiện tại, bài kiểm tra đã nộp/chờ chấm và điểm trung bình bài đã chấm. Có tìm kiếm, lọc/sắp xếp, xem từng bài giảng của sinh viên và xuất CSV đủ kết quả lọc. Xem [theo dõi tiến độ lớp](docs/course-progress.md).
 
+Trình soạn bài kiểm tra giữ nháp theo tài khoản/tab, tìm câu đã duyệt, đổi thứ tự/điểm và xem trước đề. Chủ lớp/admin sửa cấu hình đề khi chưa có lượt làm; đề đã có lượt làm có thể tạo bản sao với lịch mới. Gửi lại cùng lần tạo không nhân đôi đề; hai tab sửa được đối chiếu phiên bản. Xem [soạn và tái sử dụng bài kiểm tra](docs/exam-authoring.md).
+
 Chế độ local mặc định dùng **AI demo theo quy tắc**, không gọi LLM và không cần API key. Chế độ này phục vụ kiểm tra luồng. Để dùng AI thật, chạy backend với cấu hình provider `http` hoặc `bedrock` trong file env mẫu; thiết lập riêng embedding cùng số chiều vector. Runner `npm run dev` cố định demo để tránh phát sinh chi phí ngoài ý muốn; dùng quy trình Docker/backend riêng cho provider thật.
 
 Tệp để thử upload: [docs/sample-lesson.txt](docs/sample-lesson.txt).
