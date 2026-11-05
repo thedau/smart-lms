@@ -51,6 +51,8 @@ Lớp riêng chỉ hiện với thành viên và người quản lý; sinh viên
 
 Trang “Lịch bài kiểm tra” tổng hợp lịch trong các lớp có quyền truy cập, lọc theo ngày/lớp/trạng thái, hiển thị hạn cá nhân của bài đang làm và mở nhanh bài hoặc kết quả. Có thể xuất toàn bộ kết quả lọc thành tệp `.ics` để nhập vào lịch cá nhân. Xem [lịch bài kiểm tra](docs/exam-schedule.md).
 
+Giảng viên/admin có thể nhập nhiều câu hỏi từ tệp JSON: tải mẫu, xem lỗi theo câu, xem trước rồi xác nhận tạo bản nháp. Có xuất theo trạng thái/loại/chủ đề để tái sử dụng giữa các lớp; gửi lại cùng lần nhập không tạo trùng. Xem [nhập/xuất câu hỏi](docs/question-transfer.md) và [tệp mẫu](docs/sample-questions.json).
+
 Chế độ local mặc định dùng **AI demo theo quy tắc**, không gọi LLM và không cần API key. Chế độ này phục vụ kiểm tra luồng. Để dùng AI thật, chạy backend với cấu hình provider `http` hoặc `bedrock` trong file env mẫu; thiết lập riêng embedding cùng số chiều vector. Runner `npm run dev` cố định demo để tránh phát sinh chi phí ngoài ý muốn; dùng quy trình Docker/backend riêng cho provider thật.
 
 Tệp để thử upload: [docs/sample-lesson.txt](docs/sample-lesson.txt).

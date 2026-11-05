@@ -17,8 +17,9 @@ import {AdminController} from './admin.controller';
 import {ClassroomController} from './classroom.controller';
 import {StudyToolsController} from './study-tools.controller';
 import {ScheduleController} from './schedule.controller';
+import {QuestionTransferController} from './question-transfer.controller';
 import {JobWorker} from './jobs';
-@Module({controllers:[CoreController,ExamsController,AiController,AdminController,ClassroomController,StudyToolsController,ScheduleController],providers:[JobWorker,{provide:APP_GUARD,useClass:AuthGuard}]})
+@Module({controllers:[CoreController,ExamsController,AiController,AdminController,ClassroomController,StudyToolsController,ScheduleController,QuestionTransferController],providers:[JobWorker,{provide:APP_GUARD,useClass:AuthGuard}]})
 class AppModule{}
 async function bootstrap(){
  validateConfig();await connect();

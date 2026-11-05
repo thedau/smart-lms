@@ -81,7 +81,12 @@ export class PersonalStudy1793836800000 implements MigrationInterface {
   reviewed_at timestamptz NOT NULL,PRIMARY KEY(answer_id,user_id));`);}
  async down():Promise<void>{throw new Error('Restore a reviewed backup rather than deleting private study data');}
 }
-export const db = new DataSource({type:'postgres',url:config.databaseUrl,ssl:config.ssl,synchronize:false,migrations:[InitialSchema1792713600000,DraftAnswers1792713600001,ChatHistory1793606400000,ExamDraftVersion1793664000000,Classroom1793664000001,PersonalStudy1793836800000],extra:{max:Number(process.env.DB_POOL_SIZE || 15),statement_timeout:30000,connectionTimeoutMillis:10000}});
+export class QuestionImports1793836800001 implements MigrationInterface {
+ async up(r:QueryRunner){await r.query(`CREATE TABLE question_imports(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  course_id uuid NOT NULL REFERENCES courses(id) ON DELETE CASCADE,request_id uuid NOT NULL,digest text NOT NULL,question_ids jsonb NOT NULL DEFAULT '[]',created_at timestamptz NOT NULL DEFAULT now(),UNIQUE(user_id,request_id));`);}
+ async down():Promise<void>{throw new Error('Restore a reviewed backup rather than deleting question import receipts');}
+}
+export const db = new DataSource({type:'postgres',url:config.databaseUrl,ssl:config.ssl,synchronize:false,migrations:[InitialSchema1792713600000,DraftAnswers1792713600001,ChatHistory1793606400000,ExamDraftVersion1793664000000,Classroom1793664000001,PersonalStudy1793836800000,QuestionImports1793836800001],extra:{max:Number(process.env.DB_POOL_SIZE || 15),statement_timeout:30000,connectionTimeoutMillis:10000}});
 export type Sql=Pick<EntityManager,'query'>;
 export const one=async(sql:Sql,query:string,params:unknown[]=[]):Promise<any> => (await sql.query(query,params))[0];
 export async function connect() {

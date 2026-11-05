@@ -1,0 +1,25 @@
+{
+  "format": "smart-lms-questions",
+  "version": 1,
+  "questions": [
+    {
+      "type": "mcq",
+      "topic": "Cơ sở dữ liệu",
+      "content": "Giao dịch có tính nguyên tử nghĩa là gì?",
+      "options": {
+        "A": "Mọi thay đổi cùng thành công hoặc cùng hoàn tác",
+        "B": "Luôn bỏ qua lỗi",
+        "C": "Chỉ lưu một cột",
+        "D": "Không cần kiểm tra dữ liệu"
+      },
+      "correct_answer": "A",
+      "explanation": "Giao dịch được xử lý như một đơn vị thống nhất."
+    },
+    {
+      "type": "essay",
+      "topic": "Cơ sở dữ liệu",
+      "content": "Nêu một ví dụ cần dùng giao dịch.",
+      "rubric": "Nêu tình huống, các thao tác liên quan và cách hoàn tác khi lỗi."
+    }
+  ]
+}

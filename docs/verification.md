@@ -1,5 +1,13 @@
 # Nhật ký kết quả kiểm tra
 
+## Nhập/xuất ngân hàng câu hỏi ngày 05/11/2026
+
+- Hoàn thành đợt 8: tải mẫu JSON, kiểm tra và xem trước theo câu, xác nhận nhập toàn bộ thành bản nháp, biên nhận chống gửi trùng và xuất theo trạng thái/loại/chủ đề. Xem [question-transfer.md](question-transfer.md).
+- Build hai ứng dụng đạt; **44 backend + 50 frontend tests**, 12 kiểm tra SQL nhập/xuất riêng và **423 kiểm tra API + database tổng thể** đạt. Lỗi giả lập sau khi INSERT được rollback cả câu hỏi lẫn biên nhận; không tăng giới hạn yêu cầu hoặc dung lượng body chung của ứng dụng.
+- Bản build cuối chạy thêm 9 kiểm tra API tập trung cho NUL/Unicode lỗi, nhập hợp lệ, gửi lại biên nhận và xuất tệp; đều đạt. Đã chạy lại unit và SQL riêng sau thay đổi kiểm tra văn bản.
+- Browser QA xác nhận tệp lỗi không thêm câu, preview đáp án/rubric, F5 khôi phục mã lần nhập, nhập hai bản nháp còn sau tải lại, xuất theo chủ đề và đọc lại tệp hợp lệ. Viewport 390×844 không tràn ngang. Ảnh `.data/ux-question-preview.png`, `.data/ux-question-imported.png` và `.data/ux-question-transfer-mobile.png`, không commit.
+- Migration `QuestionImports1793836800001` cần chạy trước backend mới; giữ câu hỏi, bài làm và điểm cũ. Chưa phát hành lên production hoặc kiểm thử tải. Giữ nguyên AI, không gọi model thật và chưa thực thi triển khai AWS.
+
 ## Lịch bài kiểm tra ngày 05/11/2026
 
 - Hoàn thành đợt 7: lịch tổng hợp theo quyền, lọc ngày/lớp/trạng thái, URL giữ bộ lọc và phân trang, deadline cá nhân theo máy chủ, mở nhanh bài/kết quả và xuất đủ lịch `.ics`. Xem [exam-schedule.md](exam-schedule.md).
