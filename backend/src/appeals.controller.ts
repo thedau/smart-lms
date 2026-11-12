@@ -10,7 +10,7 @@ import {recalculate} from './exams.controller';
 const targetSchema=z.object({answer_id:z.uuid().optional(),assignment_submission_id:z.uuid().optional()}).refine(v=>Boolean(v.answer_id)!==Boolean(v.assignment_submission_id),'Chọn đúng một câu trả lời hoặc bài tập');
 export async function appealTarget(sql:Sql,target:{answer_id?:string;assignment_submission_id?:string}){
  const now=new Date((await one(sql,'SELECT clock_timestamp() AS now')).now);
- if(target.answer_id){const a=await one(sql,`SELECT a.*,s.student_id,s.snapshot,s.submitted_at,e.id AS exam_id,e.course_id,e.title,e.close_at,e.feedback_policy,e.feedback_released_at,
+ if(target.answer_id){const a=await one(sql,`SELECT a.*,s.student_id,s.snapshot,s.submitted_at,e.id AS exam_id,e.course_id,e.title,GREATEST(e.close_at,COALESCE((SELECT max(x.close_at) FROM exam_extensions x WHERE x.exam_id=e.id AND x.active),e.close_at)) AS close_at,e.feedback_policy,e.feedback_released_at,
  (SELECT max(created_at) FROM grade_events ge WHERE ge.answer_id=a.id) AS graded_at FROM answers a JOIN submissions s ON s.id=a.submission_id JOIN exams e ON e.id=s.exam_id WHERE a.id=$1`,[target.answer_id]);if(!a)fail(404,'Không tìm thấy câu trả lời');const q=a.snapshot.find((q:any)=>q.id===a.question_id);if(!q)fail(409,'Không khôi phục được câu hỏi');
   const released=reviewAvailable(a,now),base=Math.max(new Date(a.graded_at||a.submitted_at).getTime(),a.feedback_policy==='after_close'?new Date(a.close_at).getTime():a.feedback_policy==='manual'?new Date(a.feedback_released_at||0).getTime():0);
   return {...a,kind:'exam',max_score:q.points,grade_revision:a.grade_revision,deadline:new Date(base+7*86400000),released,now,path:`/results/${a.submission_id}`};

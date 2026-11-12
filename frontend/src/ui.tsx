@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { cloneElement,isValidElement,useId,createContext, useContext, useEffect, useRef, useState, type ReactElement,type FormEvent, type ReactNode } from 'react';
 import { AlertCircle, ArrowRight, BookOpen, Check, LoaderCircle, X } from 'lucide-react';
 import { api, type User } from './api';
 
@@ -22,7 +22,7 @@ export function ErrorNotice({ message, retry }: { message: string; retry?: () =>
 export function Empty({ title = 'Chưa có nội dung', children, action }: { title?: string; children?: ReactNode; action?: ReactNode }) { return <div className="empty-state"><span className="empty-icon"><BookOpen size={28} /></span><h3>{title}</h3><p>{children || 'Nội dung mới sẽ xuất hiện ở đây.'}</p>{action}</div>; }
 export function PageHeading({ eyebrow, title, children, action }: { eyebrow?: string; title: string; children?: ReactNode; action?: ReactNode }) { return <div className="page-heading"><div>{eyebrow && <div className="eyebrow">{eyebrow}</div>}<h1>{title}</h1>{children && <p>{children}</p>}</div>{action}</div>; }
 export function Badge({ children, tone = '' }: { children: ReactNode; tone?: string }) { return <span className={`badge ${tone}`}>{children}</span>; }
-export function Field({ label, children, hint }: { label: string; children: ReactNode; hint?: string }) { return <label className="field"><span>{label}</span>{children}{hint && <small>{hint}</small>}</label>; }
+export function Field({ label, children, hint }: { label: string; children: ReactNode; hint?: string }) { const name=useId();const control=isValidElement<any>(children)&&typeof children.type==='string'&&['input','textarea','select'].includes(children.type)&&!(children as ReactElement<any>).props['aria-label']&&!(children as ReactElement<any>).props['aria-labelledby']?cloneElement(children as ReactElement<any>,{'aria-labelledby':name,...(hint?{'aria-describedby':name+'-hint'}:{})}):children;return <label className="field"><span id={name}>{label}</span>{control}{hint && <small id={name+'-hint'}>{hint}</small>}</label>; }
 export function SubmitButton({ busy, children = 'Lưu thay đổi' }: { busy: boolean; children?: ReactNode }) { return <button className="button primary" type="submit" disabled={busy}>{busy ? <LoaderCircle size={17} className="spin" /> : <Check size={17} />}{children}</button>; }
 export function Modal({ title, children, onClose, wide = false, className = '' }: { title: string; children: ReactNode; onClose: () => void; wide?: boolean; className?:string }) {
   const ref = useRef<HTMLDivElement>(null);

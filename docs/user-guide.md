@@ -51,3 +51,7 @@ Các tài khoản mẫu chỉ dành cho môi trường riêng. Không trình bà
 ## Sáu chức năng giảng dạy mới
 
 Hướng dẫn đầy đủ về công bố điểm, bài tập nộp tệp, thông báo tập trung, tổng kết theo trọng số, hỏi đáp bài giảng và yêu cầu xem lại điểm: [teaching-workflows.md](teaching-workflows.md). Đề mới mặc định xem kết quả sau khi đóng; đề cũ giữ cách xem trước đây.
+
+## Công việc và công cụ lớp học
+
+Xem [course-workflows.md](course-workflows.md) để sử dụng Việc cần làm, lịch chung, tiêu chí chấm, gia hạn, gói bài nộp, nhận xét mẫu và sao chép lớp.

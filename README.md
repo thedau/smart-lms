@@ -103,3 +103,7 @@ Kết quả đã kiểm tra và những phần chưa xác nhận được ghi t�
 ### Luồng giảng dạy bổ sung
 
 Công bố đáp án theo lịch/thủ công; bài tập PDF/DOCX/TXT có lịch sử nộp và chấm; thông báo tập trung; điểm tổng kết theo trọng số; hỏi đáp gắn bài giảng; yêu cầu xem lại điểm. Xem [hướng dẫn sử dụng](docs/teaching-workflows.md). Các kiểm tra tích hợp mới chạy bằng `npm run test:teaching` sau khi build.
+
+### Công việc và công cụ lớp học
+
+Việc cần làm theo vai trò; lịch chung bài thi/bài tập; chấm bài tập theo tiêu chí; gia hạn riêng; lọc/tải nhiều bài nộp và nhận xét mẫu; sao chép nội dung sang lớp mới. Xem [hướng dẫn](docs/course-workflows.md).

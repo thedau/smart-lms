@@ -48,4 +48,6 @@ Giảng viên mở tab **Xem lại điểm**, đối chiếu bài gốc, điểm
 
 Chạy bản dựng trước khi chạy các kiểm tra tích hợp: `npm run build`, `npm test`, `npm run test:teaching`, `npm run test:readiness`. Bộ API đầy đủ có kiểm tra gửi đồng thời trên PostgreSQL; `npm run test:ui` kiểm tra các thao tác trên giao diện. Kiểm tra giao diện dùng môi trường dữ liệu riêng, không ghi vào dữ liệu học tập local đang sử dụng.
 
-Sao lưu cần gồm database và toàn bộ thư mục uploads, bao gồm tệp của các lần nộp cũ. Diễn tập khôi phục kiểm tra cả 37 bảng và byte tài liệu/bài nộp. Tại máy Windows, diễn tập PostgreSQL dùng dữ liệu vector dạng mảng do chưa cài pgvector; CI kiểm tra pgvector thật. Email thật, kiểm tra máy chủ vận hành và nơi lưu sao lưu định kỳ vẫn tạm hoãn theo yêu cầu. Không triển khai AWS trong đợt này.
+Sao lưu cần gồm database và toàn bộ thư mục uploads, bao gồm tệp của các lần nộp cũ. Diễn tập khôi phục kiểm tra cả 42 bảng và byte tài liệu/bài nộp. Tại máy Windows, diễn tập PostgreSQL dùng dữ liệu vector dạng mảng do chưa cài pgvector; CI kiểm tra pgvector thật. Email thật, kiểm tra máy chủ vận hành và nơi lưu sao lưu định kỳ vẫn tạm hoãn theo yêu cầu. Không triển khai AWS trong đợt này.
+
+Các công cụ bổ sung (lịch chung, tiêu chí chấm, gia hạn, ZIP và sao chép lớp): [course-workflows.md](course-workflows.md).

@@ -37,7 +37,7 @@ const client = createHttpClient({
   expire: () => { clearTokens(); window.dispatchEvent(new Event('session-expired')); },
 });
 export const api = <T = any>(path: string, options: RequestInit = {}): Promise<T> => client.json<T>(path, options);
-export const apiBlob = (path: string, signal?: AbortSignal): Promise<Blob> => client.blob(path, signal);
+export const apiBlob = (path: string, signal?: AbortSignal, options?:RequestInit): Promise<Blob> => client.blob(path, signal,options);
 export const post = <T = any>(path: string, data?: unknown) => api<T>(path, { method: 'POST', body: data === undefined ? undefined : JSON.stringify(data) });
 export const put = <T = any>(path: string, data: unknown) => api<T>(path, { method: 'PUT', body: JSON.stringify(data) });
 export const patch = <T = any>(path: string, data: unknown) => api<T>(path, { method: 'PATCH', body: JSON.stringify(data) });

@@ -1,3 +1,4 @@
+import {testWorkflows} from './workflows-api.integration.mjs';
 import {testTeaching} from './teaching-api.integration.mjs';
 import {testReadiness} from './readiness-api.integration.mjs';
 import assert from 'node:assert/strict';
@@ -243,4 +244,5 @@ assert.ok(rotated.access_token); checks++;
 await request('/auth/refresh', { method: 'POST', body: { refresh_token: student.refresh_token }, expected: 401 });
 checks+=await testReadiness({request,teacher,student,outsider,base});
 checks+=await testTeaching({request,teacher,student,outsider,base});
+checks+=await testWorkflows({request,teacher,student,outsider,base});
 console.log(`PASS ${checks} integration checks (API + database). Course test: ${course.id}`);

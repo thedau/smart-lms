@@ -14,7 +14,7 @@ export class ReviewNotificationsController {
    if(v.policy!=='manual'&&v.release)fail(400,'Chỉ công bố thủ công khi đã chọn chế độ thủ công');
    await tx.query('UPDATE exams SET feedback_policy=$1,feedback_released_at=CASE WHEN $2 THEN COALESCE(feedback_released_at,clock_timestamp()) ELSE NULL END,revision=revision+1 WHERE id=$3',[v.policy,v.release,eid]);
    const updated=await one(tx,'SELECT id,revision,feedback_policy,feedback_released_at FROM exams WHERE id=$1',[eid]);
-   const now=new Date((await one(tx,'SELECT clock_timestamp() AS now')).now);
+   const now=new Date((await one(tx,'SELECT clock_timestamp() AS now')).now),extended=await one(tx,'SELECT max(close_at) AS close_at FROM exam_extensions WHERE exam_id=$1 AND active',[eid]);exam.close_at=new Date(Math.max(new Date(exam.close_at).getTime(),new Date(extended?.close_at||0).getTime()));
    if(!reviewAvailable(exam,now)&&reviewAvailable({...exam,...updated},now))await notifyCourse(tx,exam.course_id,req.user.id,`exam:${eid}:feedback:${updated.revision}`,'Đã công bố kết quả bài kiểm tra',coursePath(exam.course_id,'exams'));
    return updated;
   });

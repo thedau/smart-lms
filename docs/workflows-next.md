@@ -3,10 +3,12 @@
 - [x] Trang Việc cần làm theo vai trò, gắn trang tổng quan.
 - [x] Lịch chung bài thi/bài tập, xuất ICS và nhắc hạn trong web.
 - [x] Tiêu chí chấm bài tập có điểm riêng, tự cộng tổng và lưu lịch sử/phúc khảo.
-- [ ] Gia hạn riêng từng sinh viên, có lý do và lịch sử.
-- [ ] Lọc và tải nhiều bài nộp, nhận xét mẫu.
-- [ ] Sao chép nội dung giảng dạy sang lớp mới.
+- [x] Gia hạn riêng từng sinh viên, có lý do và lịch sử.
+- [x] Lọc và tải nhiều bài nộp, nhận xét mẫu.
+- [x] Sao chép nội dung giảng dạy sang lớp mới.
 
-Nhóm 1–3 đã build và đạt 24 kiểm tra mới, 125 kiểm tra hồi quy luồng giảng dạy cùng unit tests. Tiêu chí cấu trúc áp dụng cho bài tập; tiêu chí được giữ nguyên khi đã có bài nộp. Lịch và công việc chỉ lấy lớp có quyền và còn hoạt động; nhắc hạn trong web trước 24 giờ có chống lặp. Nhắc hạn chạy khi dịch vụ ứng dụng đang hoạt động, không gửi email.
+Đã build cả hai nhóm và đạt 68 kiểm tra mới, 125 kiểm tra hồi quy, 48 kiểm tra readiness cùng 109 unit tests. Hai hành trình giao diện mới đã đạt riêng lẻ. Kiểm tra HTTP mới đạt 29 yêu cầu và 23 đối chiếu, gồm gia hạn/chấm/sửa mẫu/sao chép đồng thời. Diễn tập PostgreSQL 18 khôi phục đúng 42 bảng, hai khung nhìn hạn và byte tệp (50 kiểm tra; vector Windows là mảng thử nghiệm). Đang chạy lại toàn bộ giao diện/API và CI trước khi chốt bằng chứng cuối cùng. Tiêu chí cấu trúc áp dụng cho bài tập; tiêu chí được giữ nguyên khi đã có bài nộp. Lịch và công việc chỉ lấy lớp có quyền và còn hoạt động; nhắc hạn trong web trước 24 giờ có chống lặp. Nhắc hạn chạy khi dịch vụ ứng dụng đang hoạt động, không gửi email.
 
 Chưa thay đổi AI hoặc triển khai AWS. Các bước email thật, vận hành và nghiệm thu người dùng thật đã tạm hoãn vẫn giữ nguyên.
+
+Hướng dẫn đầy đủ: [course-workflows.md](course-workflows.md).

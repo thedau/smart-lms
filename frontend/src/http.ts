@@ -23,6 +23,7 @@ export class RequestTimeoutError extends Error {
 }
 
 export function requestTimeout(path: string, body?: BodyInit | null) {
+  if(path.endsWith('/submissions.zip')||/^\/courses\/[^/]+\/copy$/.test(path))return 180_000;
   if (path === '/auth/refresh') return 15_000;
   if (path === '/ai/chat') return 120_000;
   if (body instanceof FormData || /\/preview$/.test(path)) return 90_000;
@@ -129,6 +130,6 @@ export function createHttpClient(settings: ClientOptions) {
       try { return await response.json(); }
       catch (error) { if (error instanceof SyntaxError) throw new Error('Phản hồi máy chủ không hợp lệ. Vui lòng thử lại sau.'); throw error; }
     }),
-    blob: (path: string, signal?: AbortSignal) => request(path, { signal }, response => response.blob()),
+    blob: (path: string, signal?: AbortSignal, options:RequestInit={}) => request(path, { ...options,signal }, response => response.blob()),
   };
 }
