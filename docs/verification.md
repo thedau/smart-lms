@@ -1,3 +1,11 @@
+# Cập nhật bảo mật và nghiệm thu — 12/11/2026
+
+Backend audit trước cập nhật có ba cảnh báo moderate; sau override phạm vi TypeORM → glob 14.0.2 → minimatch 11.0.1, audit toàn backend và runtime đều báo 0. Build đạt; 106 unit tests (gồm tương thích glob/TypeORM) và ba hành trình giao diện desktop/mobile đạt cục bộ. Đang chờ CI bản mới.
+
+Đã mở rộng kiểm thử lớp riêng do giảng viên tạo trên giao diện, upload/xử lý tài liệu, hai sinh viên tham gia qua mã mời, hoàn thành bài học, ghi chú riêng và thu hồi mọi phiên. Chỉ dùng dữ liệu thử; chưa nghiệm thu bởi người dùng thật. Email/máy chủ/nơi sao lưu vận hành tạm gác theo yêu cầu.
+
+Xem [thư viện](security-dependencies.md) và [biên bản nghiệm thu](acceptance.md). Các kết quả bên dưới được giữ theo thời điểm; ba cảnh báo moderate trong ghi nhận trước đã được xử lý ở đợt này.
+
 # Kiểm chứng hiện hành — 12/11/2026
 
 Đợt hiện tại chuyển toàn bộ runtime sang Node.js/PostgreSQL trực tiếp; CI tự cài PostgreSQL 17 và pgvector trên runner Linux, triển khai chuẩn bị bằng systemd/nginx. Chưa thực thi triển khai AWS hoặc chuyển traffic.

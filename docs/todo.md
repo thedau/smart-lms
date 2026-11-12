@@ -14,3 +14,13 @@ Phạm vi: hoàn thiện chức năng, giữ nguyên AI và chưa triển khai A
 - [x] Hướng dẫn theo vai trò, demo và vận hành trực tiếp.
 
 Đã hoàn tất kiểm tra mã nguồn và CI: [kết quả chạy](https://github.com/thedau/smart-lms/actions/runs/43152077044). Chưa kích hoạt SMTP thật, chưa triển khai hoặc đổi traffic AWS. Các kết quả cũ trong verification.md có thời điểm riêng; không thay thế kiểm tra bản mới.
+
+## Đợt tiếp theo — bảo mật và nghiệm thu
+
+- [x] Xử lý ba cảnh báo moderate: backend audit hiện báo 0; giữ TypeORM, cập nhật phụ thuộc đã vá và bổ sung kiểm tra tương thích.
+- [x] Nghiệm thu tự động lớp riêng, tài liệu, hai sinh viên, ghi chú riêng, bài thi, chấm điểm và thu hồi phiên: ba hành trình trình duyệt đạt cục bộ.
+- [ ] Xác nhận CI cho đợt cập nhật thư viện và nghiệm thu mới.
+- [ ] Nghiệm thu có giảng viên/sinh viên thật và dữ liệu đã ẩn danh: cần phiên xác nhận thực tế.
+- Tạm hoãn theo yêu cầu: email thật, kiểm tra máy chủ vận hành và cấu hình nơi lưu bản sao định kỳ.
+
+Chi tiết: [thư viện](security-dependencies.md), [nghiệm thu](acceptance.md). Chưa coi các bước tạm hoãn là đã hoàn thành.

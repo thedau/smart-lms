@@ -39,6 +39,9 @@ jobs:
         working-directory: backend
         env:
           NODE_ENV: production
+      - name: Reject moderate or higher runtime dependency advisories
+        run: npm audit --omit=dev --audit-level=moderate
+        working-directory: backend
       - run: npm ci
         working-directory: frontend
       - name: Build with production environment
