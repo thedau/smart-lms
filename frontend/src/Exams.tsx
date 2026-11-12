@@ -8,7 +8,7 @@ import { Badge, datetime, Empty, ErrorNotice, errorMessage, Field, Form, go, Loa
 
 export {ExamPlayer} from './ExamPlayer';
 export function ResultsPage({id}:{id:string}) {
-  const {user}=useSession(),{data,loading,error,reload}=useData<Submission>(`/submissions/${id}`),[grading,setGrading]=useState<{answer:Answer;question?:Question}|null>(null),[job,setJob]=useState<Job|null>(null),[aiBusy,setAiBusy]=useState(false),toast=useToast(),manage=user.role!=='student';
+  const {user}=useSession(),{data,loading,error,reload}=useData<Submission>(`/submissions/${id}`),[grading,setGrading]=useState<{answer:Answer;question?:Question}|null>(null),[job,setJob]=useState<Job|null>(null),[aiBusy,setAiBusy]=useState(false),toast=useToast(),manage=user.role==='admin'||user.role==='teacher'&&data?.teacher_id===user.id;
   useEffect(()=>{if(!job?.job_id||['done','failed'].includes(job.status))return;const t=setInterval(async()=>{try{const result=await api<Job>(`/ai/jobs/${job.job_id}`);setJob({...result,job_id:job.job_id});if(result.status==='done'){reload();toast('Đã cập nhật điểm gợi ý. Hãy xem lại trước khi xác nhận.');}else if(result.status==='failed')toast(result.error||result.error_message||'Chấm điểm thất bại.',true);}catch(e){clearInterval(t);toast(errorMessage(e),true);}},2000);return()=>clearInterval(t);},[job?.job_id,job?.status]);
   const aiGrade=async()=>{setAiBusy(true);try{setJob(await post('/ai/grade-jobs',{submission_id:id}));}catch(e){toast(errorMessage(e),true);}finally{setAiBusy(false);}};
   if(loading&&!data)return <Loading/>;if(error)return <ErrorNotice message={error} retry={reload}/>;if(!data)return null;

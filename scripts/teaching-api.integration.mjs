@@ -26,7 +26,7 @@ export async function testTeaching({request,teacher,student,outsider,base}){
  await request(`/assignment-submissions/${sid}`,{token:o,expected:403});await request(`/assignments/${a.id}/mine`,{token:s,method:'PATCH',expected:409,body:{text_answer:'Edit after grading',expected_revision:3}});
  const appealBody={assignment_submission_id:sid,reason:'Please compare the rubric with submitted evidence.',expected_grade_revision:1};
  concurrent=await race('/grade-appeals','POST',[appealBody,appealBody],s);check(concurrent.some(r=>r.status===201));check(concurrent.every(r=>[201,409].includes(r.status)));const appealId=concurrent.find(r=>r.status===201).body.id;
- eq((await request(`/courses/${cid}/appeals`,{token:s})).total,1);await request(`/grade-appeals/${appealId}`,{token:o,expected:404});
+ eq((await request(`/courses/${cid}/appeals`,{token:s})).total,1);await request(`/grade-appeals/${appealId}`,{token:o,expected:403});
  concurrent=await race(`/grade-appeals/${appealId}/decision`,'POST',[9,10].map(score=>({status:'accepted',score,feedback:'Reviewed rubric',decision:'Recognized the evidence after careful review.',expected_revision:0,expected_grade_revision:1})));eq(concurrent.map(r=>r.status).sort(),[201,409]);mine=await request(`/assignments/${a.id}/mine`,{token:s});eq(mine.grade_history.length,2);eq(mine.submission.grade_revision,2);
  await request(`/courses/${cid}/grade-scheme`,{token:t,method:'POST',expected:400,body:{expected_revision:0,pass_score:50,items:[{kind:'assignment',id:a.id,weight:99.99}]}});
  await request(`/courses/${cid}/grade-scheme`,{token:t,method:'POST',expected:201,body:{expected_revision:0,pass_score:50,items:[{kind:'assignment',id:a.id,weight:60},{kind:'exam',id:exam.id,weight:40}]}});
