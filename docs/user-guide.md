@@ -1,5 +1,13 @@
 # Hướng dẫn theo vai trò
 
+## Điều hướng và thao tác trên điện thoại
+
+Trong lớp, các mục được nhóm thành **Học tập**, **Bài tập & kết quả** và **Quản lý lớp** tùy quyền. Trên máy tính dùng danh sách bên trái; phím mũi tên chuyển mục, Home/End về đầu/cuối. Trên điện thoại chọn mục ở ô **Nội dung lớp học**, giữ ngay dưới thanh đầu trang khi cuộn.
+
+Nút **Mở menu** mở điều hướng chính; **Đóng menu** hoặc Escape để trở lại nội dung. Dùng Tab từ đầu trang để đến liên kết **Đến nội dung chính**. Các hộp thoại giữ bàn phím bên trong, quay về vị trí mở khi đóng và chặn thao tác đóng lúc đang gửi dữ liệu.
+
+Giảng viên dùng **Tuỳ chọn lớp** để sao chép, lưu trữ/khôi phục hoặc xóa lớp theo các điều kiện hiện có. Trong danh sách bài nộp, tìm bằng tên/email, lọc trạng thái và chọn từng bài hoặc tất cả bài đã nộp trên trang. Bộ đếm giữ các bài đã chọn qua nhiều trang; nút tải gói chỉ bật khi có lựa chọn. **Xóa bộ lọc** không bỏ các lựa chọn; **Bỏ chọn tất cả** xóa lựa chọn. Giới hạn tải vẫn là 100 bài/100 MB.
+
 ## Sinh viên
 
 1. Đăng ký hoặc đăng nhập. Chọn Khám phá khóa học để vào lớp công khai; lớp riêng cần mã mời của giảng viên.

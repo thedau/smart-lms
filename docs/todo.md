@@ -46,3 +46,13 @@ Chi tiết và bằng chứng bản cuối: [teaching-todo.md](teaching-todo.md)
 - [x] Sao chép nội dung lớp thành lớp riêng mới, giữ dữ liệu học viên ở lớp gốc.
 
 Hướng dẫn và bằng chứng: [course-workflows.md](course-workflows.md), [workflows-next.md](workflows-next.md), [verification.md](verification.md).
+
+## Cải thiện UI/UX — 12/11/2026
+
+- [x] Phân nhóm điều hướng trong lớp, bộ chọn mục trên điện thoại và điều hướng bằng bàn phím.
+- [x] Menu lớp gọn hơn; giữ nguyên quyền và các điều kiện bảo vệ dữ liệu.
+- [x] Menu điện thoại và hộp thoại quản lý tiêu điểm, khóa nền, trạng thái đang gửi và thông báo lỗi.
+- [x] Làm rõ việc cần làm, trạng thái tải/lỗi và bố cục danh sách bài nộp.
+- [x] Chọn bài theo trang, đếm lựa chọn, bỏ chọn và chỉ bật tải khi đã chọn.
+
+Hướng dẫn thao tác: [user-guide.md](user-guide.md). Kết quả kiểm tra được ghi trong [verification.md](verification.md).

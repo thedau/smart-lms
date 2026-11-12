@@ -1,3 +1,13 @@
+# Cải thiện UI/UX — 12/11/2026
+
+Điều hướng lớp được nhóm theo học tập, bài tập/kết quả và quản lý; desktop dùng danh sách bên trái, điện thoại dùng bộ chọn cố định. Menu lớp gom sao chép/lưu trữ/xóa. Khu vực việc cần làm có phân cấp rõ hơn và phản hồi tải/lỗi. Danh sách bài nộp có bộ lọc, chọn trên trang, bộ đếm xuyên trang và nút tải chỉ bật khi đã chọn.
+
+Các hộp thoại được đưa ra ngoài lớp nội dung ẩn của menu, giữ bàn phím trong vùng tương tác, khóa nền và quay về vị trí mở khi đóng. Biểu mẫu khóa điều khiển khi gửi, ngăn đóng hộp thoại trong lúc lưu và đưa bàn phím đến thông báo lỗi. Điều hướng điện thoại có nút đóng, Escape và liên kết đến nội dung chính; thanh đầu trang và đồng hồ thi được bố trí để không che nhau.
+
+Đã đạt cục bộ: build, 109 unit tests và hành trình UX mới kiểm tra menu/hộp thoại/bộ lọc/chọn bài, giữ hộp thoại khi mạng chậm, cùng bốn độ rộng 390/768/1024/1440 px. Đã xem ảnh desktop và điện thoại. Kiểm tra trình duyệt dùng Microsoft Edge trên Windows; CI dùng Chromium trên Linux. Đây là kiểm tra tự động và xem ảnh, chưa thay thế nghiệm thu người dùng thật hoặc đánh giá toàn bộ WCAG.
+
+Hướng dẫn: [user-guide.md](user-guide.md). Các kết quả kiểm tra đầy đủ của bản mới sẽ được bổ sung sau khi hoàn tất.
+
 # Việc cần làm và công cụ lớp học — kiểm chứng 12/11/2026
 
 Bản `794ff0e` hoàn thiện nhóm 1–3 (công việc theo vai trò, lịch chung/nhắc hạn và tiêu chí chấm bài tập), sau đó nhóm 4–6 (gia hạn riêng có lịch sử, lọc/tải bài nộp và nhận xét mẫu, sao chép nội dung vào lớp riêng mới).
