@@ -2,6 +2,10 @@
 set -euo pipefail
 # Dedicated native PostgreSQL cluster on the ephemeral CI runner.
 test -n "${RUNNER_TEMP:?Run this only on a disposable CI runner}"
+sudo install -d /usr/share/postgresql-common/pgdg
+sudo curl --fail --silent --show-error https://www.postgresql.org/media/keys/ACCC4CF8.asc -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc
+codename="$(. /etc/os-release; printf '%s' "$VERSION_CODENAME")"
+printf 'deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt %s-pgdg main\n' "$codename" | sudo tee /etc/apt/sources.list.d/lms-pgdg.list >/dev/null
 sudo apt-get update -qq
 sudo apt-get install -y postgresql-17 postgresql-server-dev-17 build-essential
 pg_bin=/usr/lib/postgresql/17/bin
