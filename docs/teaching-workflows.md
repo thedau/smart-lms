@@ -14,9 +14,9 @@ Giảng viên mở **Bài tập → Giao bài tập**, đặt yêu cầu, điể
 
 Sinh viên mở bài tập, lưu nội dung và/hoặc tải tệp rồi bấm **Nộp bài tập** và xác nhận. Lưu nháp hoặc tải tệp chưa phải nộp bài. Mỗi bài có tối đa năm tệp PDF, DOCX hoặc TXT, tối đa 10 MB mỗi tệp; không nhận ZIP hoặc mã thực thi. Tệp được kiểm tra định dạng cơ bản và chỉ tải qua phiên đăng nhập có quyền. Chưa có dịch vụ quét mã độc chuyên dụng.
 
-Nếu được phép, sinh viên sửa và nộp lại trước hạn cuối khi bài chưa chấm. Mỗi lần nộp giữ nguyên văn bản, danh sách tệp, thời điểm và nhãn nộp muộn. Gỡ tệp khỏi nháp không xóa tệp của lần nộp trước. Bài đã chấm được khóa; dùng yêu cầu xem lại điểm để đối chiếu.
+Nếu được phép, sinh viên sửa và nộp lại trước hạn cuối khi bài chưa chấm. Khi sinh viên đang soạn lại, giảng viên chỉ đọc lần nộp đã chốt trước đó; văn bản và tệp mới chưa nộp vẫn riêng tư. Mỗi lần nộp giữ nguyên văn bản, danh sách tệp, thời điểm và nhãn nộp muộn. Gỡ tệp khỏi nháp không xóa tệp của lần nộp trước. Bài đã chấm được khóa; dùng yêu cầu xem lại điểm để đối chiếu.
 
-Giảng viên mở **Xem bài nộp → Chấm / sửa điểm bài tập**, nhập điểm, phản hồi và lý do. Lịch sử lưu người chấm, điểm/nhận xét trước và sau. Nếu bài nộp hoặc điểm đã thay đổi ở cửa sổ khác, máy chủ yêu cầu tải lại. Sau khi có lần nộp, không đổi đề bài hoặc điểm tối đa; vẫn có thể gia hạn, đổi cách nộp lại hoặc lưu trữ.
+Giảng viên mở **Xem bài nộp → Chấm / sửa điểm bài tập**, nhập điểm, phản hồi và lý do. Lịch sử lưu người chấm, điểm/nhận xét trước và sau. Nếu bài nộp hoặc điểm đã thay đổi ở cửa sổ khác, máy chủ yêu cầu tải lại. Lớp đã có bài thi hoặc bài tập được nộp không được xóa; dùng lưu trữ để giữ lịch sử. Sau khi có lần nộp, không đổi đề bài hoặc điểm tối đa; vẫn có thể gia hạn, đổi cách nộp lại hoặc lưu trữ.
 
 ## Thông báo tập trung
 
