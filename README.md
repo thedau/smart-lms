@@ -99,3 +99,7 @@ docs/          Đặc tả gốc, bổ sung, use case, hướng dẫn
 Xem [use case](docs/use-cases.md) và [kịch bản demo](docs/demo.md). Chỉ ghi nhận triển khai AWS, số liệu AI và tải sau khi chạy thật trên tài khoản đích.
 
 Kết quả đã kiểm tra và những phần chưa xác nhận được ghi tại [verification.md](docs/verification.md).
+
+### Luồng giảng dạy bổ sung
+
+Công bố đáp án theo lịch/thủ công; bài tập PDF/DOCX/TXT có lịch sử nộp và chấm; thông báo tập trung; điểm tổng kết theo trọng số; hỏi đáp gắn bài giảng; yêu cầu xem lại điểm. Xem [hướng dẫn sử dụng](docs/teaching-workflows.md). Các kiểm tra tích hợp mới chạy bằng `npm run test:teaching` sau khi build.

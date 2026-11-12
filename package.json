@@ -15,7 +15,8 @@
     "dev": "node scripts/dev.mjs",
     "db:local": "node scripts/local-db.mjs",
     "test:ui": "playwright test",
-    "test:readiness": "node scripts/readiness.integration.mjs"
+    "test:readiness": "node scripts/readiness.integration.mjs",
+    "test:teaching": "node scripts/teaching.integration.mjs"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.5.11",

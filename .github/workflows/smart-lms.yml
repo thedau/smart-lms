@@ -81,6 +81,8 @@ jobs:
         run: node scripts/exam-authoring.integration.mjs
       - name: Test old-data upgrade and release readiness
         run: npm run test:readiness
+      - name: Test result release, assignments, notifications, weights, Q&A and appeals
+        run: node scripts/teaching.integration.mjs
       - name: Restore database, pgvector and documents into fresh databases
         run: node scripts/backup.integration.mjs
       - name: Install browser for UI tests

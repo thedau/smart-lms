@@ -11,7 +11,7 @@ try{
  CREATE TABLE exams(id uuid PRIMARY KEY,course_id uuid,title text);CREATE TABLE lesson_progress(lesson_id uuid,student_id uuid);CREATE TABLE course_announcements(id uuid,course_id uuid,revision int,archived_at timestamptz);CREATE TABLE announcement_reads(announcement_id uuid,user_id uuid,revision int);
  CREATE TABLE submissions(id uuid PRIMARY KEY,exam_id uuid,student_id uuid,status text,snapshot jsonb,submitted_at timestamptz);CREATE TABLE answers(id uuid PRIMARY KEY,submission_id uuid,question_id uuid,answer_text text,score float);`);
  await new PersonalStudy1793836800000().up({query:text=>database.exec(text)});
- await database.exec("ALTER TABLE courses ADD COLUMN archived_at timestamptz,ADD COLUMN lifecycle_version integer DEFAULT 0;ALTER TABLE exams ADD COLUMN publication_state text DEFAULT 'published';");
+ await database.exec("ALTER TABLE courses ADD COLUMN archived_at timestamptz,ADD COLUMN lifecycle_version integer DEFAULT 0;ALTER TABLE exams ADD COLUMN feedback_policy text NOT NULL DEFAULT 'immediate',ADD COLUMN feedback_released_at timestamptz,ADD COLUMN close_at timestamptz DEFAULT now(),ADD COLUMN publication_state text DEFAULT 'published';");
  for(const user of [owner,student,other])await sql.query('INSERT INTO users VALUES($1,$2,$3)',[user.id,'Người thử '+user.role,user.role]);
  await sql.query("INSERT INTO courses(id,teacher_id,title) VALUES($1,$3,'Lớp công khai'),($2,$3,'Lớp riêng')",[pub,priv,owner.id]);
  await sql.query("UPDATE courses SET visibility='private',invite_hash=$1 WHERE id=$2",[inviteHash('A'.repeat(22)),priv]);

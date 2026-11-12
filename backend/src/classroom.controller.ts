@@ -5,6 +5,7 @@ import {db,one,Sql} from './db';
 import {accessCourse,fail,parse,requireRole,title} from './security';
 import {gradebookCsv,gradeStates,readGradebook} from './gradebook';
 import {announcementVersion,lockAnnouncement,readAnnouncements} from './announcements';
+import {coursePath,notifyCourse} from './teaching-common';
 const filters=z.object({exam_id:z.uuid(),q:z.string().trim().max(120).default(''),status:z.enum(['all',...gradeStates]).default('all'),page:z.coerce.number().int().min(1).max(10000).default(1),limit:z.coerce.number().int().min(1).max(100).default(25)});
 const content=z.object({title,body:z.string().trim().min(1).max(10000)});
 const revision=z.number().int().min(1).max(2147483646);
@@ -44,6 +45,7 @@ export class ClassroomController {
    const inserted=await one(tx,`INSERT INTO course_announcements(course_id,author_id,title,body,request_id) VALUES($1,$2,$3,$4,$5) ON CONFLICT(author_id,request_id) DO NOTHING RETURNING id`,[courseId,req.user.id,data.title,data.body,data.request_id]);
    const item=await one(tx,'SELECT * FROM course_announcements WHERE author_id=$1 AND request_id=$2',[req.user.id,data.request_id]);
    if(!inserted&&(item.course_id!==courseId||item.title!==data.title||item.body!==data.body))fail(409,'Mã lần lưu đã dùng cho thông báo khác. Hãy đóng form và kiểm tra danh sách trước khi tạo mới.');
+   if(inserted)await notifyCourse(tx,courseId,req.user.id,`announcement:${item.id}:1`,'Có thông báo mới trong lớp',coursePath(courseId,'announcements'));
    return item;
   });
  }
@@ -53,6 +55,7 @@ export class ClassroomController {
    const item=await lockAnnouncement(tx,req.user,announcementId);announcementVersion(item.revision,data.expected_revision);
    if(item.archived_at)fail(409,'Khôi phục thông báo trước khi chỉnh sửa.');
    await tx.query('UPDATE course_announcements SET title=$1,body=$2,revision=revision+1,updated_at=clock_timestamp() WHERE id=$3',[data.title,data.body,item.id]);
+   await notifyCourse(tx,item.course_id,req.user.id,`announcement:${item.id}:${item.revision+1}`,'Thông báo lớp đã được cập nhật',coursePath(item.course_id,'announcements'));
    return one(tx,'SELECT * FROM course_announcements WHERE id=$1',[item.id]);
   });
  }

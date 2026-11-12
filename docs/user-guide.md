@@ -42,8 +42,12 @@ Triển khai khôi phục tham khảo [OWASP Forgot Password](https://cheatsheet
 1. Giảng viên tạo lớp, bài học, một câu tự luận đã duyệt và một đề nháp.
 2. Sinh viên vào lớp: chưa nhìn thấy đề nháp. Giảng viên công bố, sinh viên thấy đề theo lịch.
 3. Giảng viên sửa ngân hàng sau công bố; sinh viên làm bài vẫn thấy nội dung đã chốt. Kiểm tra lưu đáp án, tải lại, tiếp tục và nộp.
-4. Giảng viên chấm và sửa điểm kèm lý do; mở lịch sử. Sinh viên xem điểm chính thức.
+4. Giảng viên chấm và sửa điểm kèm lý do; mở lịch sử. Công bố kết quả theo chế độ đã chọn để sinh viên xem điểm chính thức.
 5. Tìm nội dung bài học, tạo ghi chú, lưu trữ lớp, xem lại điểm và khôi phục lớp.
 6. Mở trang tài khoản và giới thiệu chức năng bảo mật. Chỉ đổi mật khẩu trên tài khoản thử nghiệm; không dùng tài khoản thật trong demo.
 
 Các tài khoản mẫu chỉ dành cho môi trường riêng. Không trình bày AI demo như kết quả từ mô hình thật.
+
+## Sáu chức năng giảng dạy mới
+
+Hướng dẫn đầy đủ về công bố điểm, bài tập nộp tệp, thông báo tập trung, tổng kết theo trọng số, hỏi đáp bài giảng và yêu cầu xem lại điểm: [teaching-workflows.md](teaching-workflows.md). Đề mới mặc định xem kết quả sau khi đóng; đề cũ giữ cách xem trước đây.

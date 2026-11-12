@@ -1,3 +1,7 @@
+import {AppealsController} from './appeals.controller';
+import {AssignmentsController} from './assignments.controller';
+import {WeightedGradesController} from './weighted-grades.controller';
+import {DiscussionsController} from './discussions.controller';
 import 'reflect-metadata';
 import {Module} from '@nestjs/common';
 import {APP_GUARD} from '@nestjs/core';
@@ -10,6 +14,7 @@ import {randomUUID} from 'node:crypto';
 import {config,validateConfig} from './config';
 import {db,connect} from './db';
 import {AuthGuard,ErrorFilter} from './security';
+import {ReviewNotificationsController} from './review-notifications.controller';
 import {ReadinessController} from './readiness.controller';
 import {CoreController} from './core.controller';
 import {ExamsController} from './exams.controller';
@@ -22,7 +27,7 @@ import {QuestionTransferController} from './question-transfer.controller';
 import {CourseProgressController} from './course-progress.controller';
 import {MailWorker} from './account-security';
 import {JobWorker} from './jobs';
-@Module({controllers:[ReadinessController,CoreController,ExamsController,AiController,AdminController,ClassroomController,StudyToolsController,ScheduleController,QuestionTransferController,CourseProgressController],providers:[MailWorker,JobWorker,{provide:APP_GUARD,useClass:AuthGuard}]})
+@Module({controllers:[AppealsController,AssignmentsController,WeightedGradesController,DiscussionsController,ReviewNotificationsController,ReadinessController,CoreController,ExamsController,AiController,AdminController,ClassroomController,StudyToolsController,ScheduleController,QuestionTransferController,CourseProgressController],providers:[MailWorker,JobWorker,{provide:APP_GUARD,useClass:AuthGuard}]})
 class AppModule{}
 async function bootstrap(){
  validateConfig();await connect();

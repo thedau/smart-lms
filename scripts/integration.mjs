@@ -1,3 +1,4 @@
+import {testTeaching} from './teaching-api.integration.mjs';
 import {testReadiness} from './readiness-api.integration.mjs';
 import assert from 'node:assert/strict';
 import {testClassroom} from './classroom-api.integration.mjs';
@@ -10,6 +11,8 @@ const base = process.env.TEST_API_URL || 'http://127.0.0.1:3000/api/v1';
 let checks = 0;
 let requestCount=0,windowStarted=performance.now();
 async function request(path, { token, method = 'GET', body, expected = 200,format='json' } = {}) {
+  // Existing journeys explicitly retain immediate review; dedicated teaching tests cover delayed release.
+  if(method==='POST'&&/^\/courses\/[^/]+\/exams$/.test(path)&&body&&body.feedback_policy===undefined)body={...body,feedback_policy:'immediate'};
   // Exercise the normal API rate limit without retrying mutations after a 429.
   if(requestCount>=100){await new Promise(resolve=>setTimeout(resolve,Math.max(0,61000-(performance.now()-windowStarted))));requestCount=0;windowStarted=performance.now();}
   requestCount++;
@@ -239,4 +242,5 @@ const rotated = await request('/auth/refresh', { method: 'POST', body: { refresh
 assert.ok(rotated.access_token); checks++;
 await request('/auth/refresh', { method: 'POST', body: { refresh_token: student.refresh_token }, expected: 401 });
 checks+=await testReadiness({request,teacher,student,outsider,base});
+checks+=await testTeaching({request,teacher,student,outsider,base});
 console.log(`PASS ${checks} integration checks (API + database). Course test: ${course.id}`);

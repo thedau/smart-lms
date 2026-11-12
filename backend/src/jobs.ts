@@ -1,3 +1,4 @@
+import {notifyCourse,coursePath} from './teaching-common';
 import {Injectable,OnModuleDestroy,OnModuleInit} from '@nestjs/common';
 import {db,one,Sql} from './db';
 import {config} from './config';
@@ -37,7 +38,7 @@ export class JobWorker implements OnModuleInit,OnModuleDestroy {
    await db.query(`UPDATE documents SET status='processing',error=NULL WHERE id=$1`,[document.id]);
    const chunks=chunkText(await extractText(document.storage_key));const embeddings:number[][]=[];
    for(const chunk of chunks)embeddings.push(await embed(chunk));
-   await db.transaction(async tx=>{await tx.query('DELETE FROM document_chunks WHERE document_id=$1',[document.id]);for(const [index,chunk] of chunks.entries())await tx.query('INSERT INTO document_chunks(document_id,chunk_index,content,embedding) VALUES($1,$2,$3,$4::vector)',[document.id,index,chunk,vector(embeddings[index])]);await tx.query(`UPDATE documents SET status='ready',chunk_count=$1 WHERE id=$2`,[chunks.length,document.id]);await done(tx,job.id,{document_id:document.id,chunk_count:chunks.length,provider:config.embedding});});
+   await db.transaction(async tx=>{await tx.query('DELETE FROM document_chunks WHERE document_id=$1',[document.id]);for(const [index,chunk] of chunks.entries())await tx.query('INSERT INTO document_chunks(document_id,chunk_index,content,embedding) VALUES($1,$2,$3,$4::vector)',[document.id,index,chunk,vector(embeddings[index])]);await tx.query(`UPDATE documents SET status='ready',chunk_count=$1 WHERE id=$2`,[chunks.length,document.id]);await done(tx,job.id,{document_id:document.id,chunk_count:chunks.length,provider:config.embedding});await notifyCourse(tx,document.course_id,job.user_id,`document:${document.id}:ready`,'Có tài liệu mới sẵn sàng',coursePath(document.course_id,'documents',`&document=${document.id}`));});
   }else if(job.type==='quiz'){
    if(job.payload.purpose==='practice'){
     const user=await one(db,'SELECT id,role FROM users WHERE id=$1',[job.user_id]);if(!user)throw new Error('Tài khoản không còn tồn tại');

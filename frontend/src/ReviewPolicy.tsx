@@ -1,0 +1,8 @@
+import {useState} from 'react';
+import {post,type Exam} from './api';
+import {Badge,Field,Form,Modal,SubmitButton} from './ui';
+export const reviewLabel=(p?:string)=>p==='after_close'?'Sau khi đóng đề':p==='manual'?'Giảng viên công bố thủ công':'Ngay sau khi nộp';
+export function ReviewPolicy({exam,onChanged}:{exam:Exam;onChanged:()=>void}){
+ const [open,setOpen]=useState(false);
+ return <><p className="muted">Xem đáp án và điểm: {reviewLabel(exam.feedback_policy)} {exam.feedback_released_at&&<Badge tone="teal">Đã công bố</Badge>}</p><button className="button secondary small" onClick={()=>setOpen(true)}>Cài đặt công bố kết quả</button>{open&&<Modal title="Công bố đáp án và điểm" onClose={()=>setOpen(false)}><p>Áp dụng cả đáp án, giải thích, nhận xét và điểm. Các dữ liệu đã được người học xem trước đó không thể thu hồi khỏi trí nhớ hoặc bản sao của họ.</p><Form onSubmit={async d=>{await post(`/exams/${exam.id}/feedback`,{policy:d.get('policy'),release:d.get('policy')==='manual'&&d.get('release')==='on',expected_revision:exam.revision??0});setOpen(false);onChanged();}}>{busy=><><Field label="Thời điểm xem kết quả"><select name="policy" defaultValue={exam.feedback_policy||'immediate'}><option value="after_close">Sau khi đóng đề</option><option value="immediate">Ngay sau khi nộp</option><option value="manual">Giảng viên công bố thủ công</option></select></Field><label><input name="release" type="checkbox" defaultChecked={Boolean(exam.feedback_released_at)}/> Công bố ngay (chỉ dùng với chế độ thủ công)</label><div className="form-actions"><SubmitButton busy={busy}>Lưu cách công bố</SubmitButton></div></>}</Form></Modal>}</>;
+}
