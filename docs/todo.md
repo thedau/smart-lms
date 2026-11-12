@@ -8,9 +8,9 @@ Phạm vi: hoàn thiện chức năng, giữ nguyên AI và chưa triển khai A
 - [x] Đổi mật khẩu, khôi phục qua email và đăng xuất mọi phiên; đã kiểm tra gửi thư tới hộp thư thử cục bộ.
 - [x] Tìm bài giảng/tài liệu theo quyền truy cập.
 - [x] Lưu trữ/khôi phục khóa học, giữ điểm/ghi chú/bài làm.
-- [ ] Hoàn tất bộ kiểm thử giao diện tự động sau khi đổi runtime.
-- [ ] Xác minh CI với PostgreSQL 17/pgvector cài trực tiếp và nâng dữ liệu cũ.
-- [x] Sao lưu/khôi phục thật bằng PostgreSQL 18 riêng; đối chiếu 26 bảng và byte tài liệu. CI bổ sung kiểm tra vector thật.
+- [x] Bộ kiểm thử giao diện tự động desktop/mobile đạt sau khi đổi runtime.
+- [x] CI đạt với PostgreSQL 17/pgvector cài trực tiếp, nâng dữ liệu cũ và 515 kiểm tra API.
+- [x] Sao lưu/khôi phục thật bằng PostgreSQL 18 riêng; đối chiếu 26 bảng và byte tài liệu. CI cũng đạt với vector thật.
 - [x] Hướng dẫn theo vai trò, demo và vận hành trực tiếp.
 
-Đang kiểm tra bản cuối. Chưa kích hoạt SMTP thật, chưa triển khai hoặc đổi traffic AWS. Các kết quả cũ trong verification.md có thời điểm riêng; không thay thế kiểm tra bản mới.
+Đã hoàn tất kiểm tra mã nguồn và CI: [kết quả chạy](https://github.com/thedau/smart-lms/actions/runs/43152077044). Chưa kích hoạt SMTP thật, chưa triển khai hoặc đổi traffic AWS. Các kết quả cũ trong verification.md có thời điểm riêng; không thay thế kiểm tra bản mới.

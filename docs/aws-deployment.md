@@ -83,7 +83,7 @@ Trước lần chạy đầu, file shared `.env` và CA phải sẵn sàng. Prof
 
 ## 6. Rollback, backup và dọn tài nguyên
 
-Giữ release trước trong `/opt/smart-lms/releases/<sha>`. Nếu health check lỗi, xem SSM output/logs, chạy `bash <previous-release>/deploy/release.sh` để build/restart phiên bản trước. Chỉ rollback ứng dụng khi schema tương thích; migration phá tương thích cần phục hồi backup đã kiểm chứng. `current` chỉ chuyển sang release mới sau khi healthy.
+Giữ release trước trong `/opt/smart-lms/releases/<sha>`. Nếu health check lỗi, xem SSM output/logs, chạy `bash <previous-release>/deploy/release.sh` để build/restart phiên bản trước. Chỉ rollback ứng dụng khi schema tương thích; migration phá tương thích cần phục hồi backup đã kiểm chứng. `current` chuyển lúc khởi động dịch vụ mới; nếu health check thất bại, script khôi phục liên kết/config của release trước khi có sẵn. Migration database không tự đảo ngược.
 
 Sao lưu RDS tự động7 ngày. Dùng `pg_dump` và xuất S3 trước ngày hết Free Plan; thử phục hồi ở database thử nghiệm. Không lưu dump hoặc secret vào repository.
 

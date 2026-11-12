@@ -4,11 +4,11 @@
 
 - Build backend/frontend và 105 unit tests đạt.
 - 47 kiểm tra nâng dữ liệu cũ, đề chốt, công bố, lịch sử điểm, phân quyền, lưu trữ lớp, thu hồi phiên và SMTP cục bộ đạt.
-- 40 kiểm tra riêng cho soạn đề, lịch và tiến độ lớp đạt.
+- 126 kiểm tra riêng cho dữ liệu lớp/ghi chú, đề, lịch, tiến độ, nhập câu hỏi, chat và phục hồi chỉ mục đạt.
 - Hai hành trình giao diện desktop/mobile đạt: giảng viên công bố/chấm/sửa điểm/lưu trữ; sinh viên học/tìm/nộp/xem điểm; điều hướng mobile và tài khoản.
-- Diễn tập PostgreSQL 18 riêng: 31 kiểm tra đạt, 26 bảng và byte tài liệu khớp sau phục hồi. Máy cục bộ chưa có pgvector; fixture riêng cho embedding dùng real[]. CI phải kiểm tra vector thật trước khi công nhận bản phát hành đầy đủ.
+- Diễn tập PostgreSQL 18 riêng: 31 kiểm tra đạt, 26 bảng và byte tài liệu khớp sau phục hồi. Máy cục bộ chưa có pgvector; fixture riêng cho embedding dùng real[]. CI PostgreSQL 17 đã đạt cùng 31 kiểm tra với pgvector thật, gồm dữ liệu vector trong bản phục hồi.
 - Shell release/CI đạt kiểm tra cú pháp; CloudFormation cfn-lint đạt và cfn-guard PASS với ba quy tắc hiện có (S3 mã hóa/chặn public, RDS private). Các kiểm tra này không xác nhận vận hành thực tế hoặc quyền/quota AWS.
-- Đang chờ kết quả API đầy đủ và CI cho commit mới. SMTP thật chưa cấu hình; thử SMTP chỉ gửi tới hộp thư cục bộ. Chưa kiểm tra vận hành Linux/systemd trên EC2 thật.
+- API đầy đủ đạt 515 kiểm tra trên môi trường local. CI đạt toàn bộ trên commit `0926390`: [run 43152077044](https://github.com/thedau/smart-lms/actions/runs/43152077044). Native PostgreSQL/pgvector, 105 unit tests, 47 readiness checks, hai hành trình giao diện, phục hồi database/tệp và 515 kiểm tra API đều đạt; bước triển khai bị bỏ qua. SMTP thật chưa cấu hình; thử SMTP chỉ gửi tới hộp thư cục bộ. Chưa kiểm tra vận hành Linux/systemd trên EC2 thật.
 - Audit dependency hiện có ba cảnh báo mức moderate theo chuỗi glob/minimatch/TypeORM; không có high/critical. Không nâng phiên bản ORM lớn trong đợt thay runtime.
 
 Các phần dưới là ghi nhận lịch sử theo thời điểm, có thể mô tả cấu hình trước đây.

@@ -10,6 +10,8 @@
 6. Xem kết quả sau nộp. Trắc nghiệm chấm tự động; tự luận chờ giảng viên xác nhận. Điểm gợi ý AI chưa phải điểm chính thức.
 7. Giữ ghi chú riêng, xem sổ câu sai và thử lại để ôn tập. Các thao tác ôn tập không thay điểm bài nộp.
 
+Khi nâng cấp, các bài làm cũ giữ bản nội dung riêng ban đầu. Với đề cũ đã có bài làm, bản chung cho lượt làm mới lấy từ lượt đầu tiên; không sửa lại các bài đã nộp hoặc điểm cũ.
+
 Lớp đã lưu trữ vẫn giữ nội dung, điểm, ghi chú và quyền của thành viên hiện tại. Không đăng ký mới hoặc bắt đầu lượt thi mới; bài đã bắt đầu vẫn có thể tiếp tục/nộp theo hạn cũ.
 
 ## Giảng viên
