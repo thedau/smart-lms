@@ -10,6 +10,7 @@ import {randomUUID} from 'node:crypto';
 import {config,validateConfig} from './config';
 import {db,connect} from './db';
 import {AuthGuard,ErrorFilter} from './security';
+import {ReadinessController} from './readiness.controller';
 import {CoreController} from './core.controller';
 import {ExamsController} from './exams.controller';
 import {AiController} from './ai.controller';
@@ -19,8 +20,9 @@ import {StudyToolsController} from './study-tools.controller';
 import {ScheduleController} from './schedule.controller';
 import {QuestionTransferController} from './question-transfer.controller';
 import {CourseProgressController} from './course-progress.controller';
+import {MailWorker} from './account-security';
 import {JobWorker} from './jobs';
-@Module({controllers:[CoreController,ExamsController,AiController,AdminController,ClassroomController,StudyToolsController,ScheduleController,QuestionTransferController,CourseProgressController],providers:[JobWorker,{provide:APP_GUARD,useClass:AuthGuard}]})
+@Module({controllers:[ReadinessController,CoreController,ExamsController,AiController,AdminController,ClassroomController,StudyToolsController,ScheduleController,QuestionTransferController,CourseProgressController],providers:[MailWorker,JobWorker,{provide:APP_GUARD,useClass:AuthGuard}]})
 class AppModule{}
 async function bootstrap(){
  validateConfig();await connect();
@@ -37,7 +39,7 @@ async function bootstrap(){
   const swagger=SwaggerModule.createDocument(app,new DocumentBuilder().setTitle('Smart LMS API').setDescription('JWT Bearer auth. Roles admin / teacher / student. All payloads snake_case. AI demo mode is deterministic and requires teacher review.').setVersion('1.0').addBearerAuth().build());
   SwaggerModule.setup('api/v1/docs',app,swagger);
  }
- await app.listen(config.port,'0.0.0.0');console.log(JSON.stringify({event:'started',port:config.port,llm_provider:config.llm,embedding_provider:config.embedding}));
+ await app.listen(config.port,config.host);console.log(JSON.stringify({event:'started',port:config.port,llm_provider:config.llm,embedding_provider:config.embedding}));
  for(const signal of ['SIGTERM','SIGINT'] as const)process.once(signal,()=>{void db.destroy().catch(()=>undefined);});
 }
 bootstrap().catch(error=>{console.error(error);process.exitCode=1;});

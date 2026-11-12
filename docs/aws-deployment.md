@@ -26,9 +26,9 @@ EIP giữ origin ổn định khi stop/start EC2. CloudFront origin lấy public
 
 ## 3. Khởi tạo database và cấu hình runtime
 
-EC2 UserData cài Docker, Compose, tải CA RDS và tạo `/opt/smart-lms/shared`. Dùng Systems Manager Session Manager vào instance; không cần mở cổng22. Kiểm tra `/var/log/cloud-init-output.log` nếu bước cài đặt thất bại.
+EC2 UserData cài Node.js 22, npm, nginx, người dùng hệ thống riêng, tải CA RDS và tạo `/opt/smart-lms/shared`. Dùng Systems Manager Session Manager vào instance; không cần mở cổng22. Kiểm tra `/var/log/cloud-init-output.log` nếu bước cài đặt thất bại.
 
-Tải mã nguồn lên EC2 bằng artifact CI hoặc sao chép source qua kênh đã được cấp quyền. Giữ `.env` ngoài release tại `/opt/smart-lms/shared/.env`, quyền600, thư mục shared quyền700. Dùng `deploy/.env.aws.example` làm mẫu. Không dán secrets vào PR, ảnh chụp hoặc log Actions.
+Tải mã nguồn lên EC2 bằng artifact CI hoặc sao chép source qua kênh đã được cấp quyền. Giữ `.env` ngoài release tại `/opt/smart-lms/shared/.env`, quyền640 root:smart-lms, thư mục shared quyền750. Dùng `deploy/.env.aws.example` làm mẫu. Không dán secrets vào PR, ảnh chụp hoặc log Actions.
 
 Lấy mật khẩu master RDS từ secret bằng danh tính quản trị. Từ EC2, kết nối với CA bundle và `sslmode=verify-full`, tạo extension `vector`, rồi tạo user ứng dụng riêng `lms_user`. Schema mới cần migration bằng role có quyền DDL; sau migration, cấp user runtime quyền đọc/ghi trên bảng và khóa schema. Tài khoản runtime không cần quyền quản trị RDS hoặc tạo extension. Hướng dẫn cấp quyền mẫu, chạy trong database `lms`:
 
@@ -42,17 +42,19 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO lms_user;
 GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO lms_user;
 ```
 
-Để đơn giản cho mini project, có thể dùng một role ứng dụng sở hữu schema để chạy migration; đây là quyền rộng hơn runtime tối thiểu và cần nêu trong báo cáo. Pipeline hiện chạy migration bằng `DATABASE_URL`, do đó phải cấp DDL cho role đó hoặc chạy migration riêng bằng role triển khai trước workflow và chỉnh bước release tương ứng. Không đưa master password vào container chạy API.
+Để đơn giản cho mini project, có thể dùng một role ứng dụng sở hữu schema để chạy migration; đây là quyền rộng hơn runtime tối thiểu và cần nêu trong báo cáo. Pipeline hiện chạy migration bằng `DATABASE_URL`, do đó phải cấp DDL cho role đó hoặc chạy migration riêng bằng role triển khai trước workflow và chỉnh bước release tương ứng. Không đưa master password vào tiến trình chạy API.
 
-Điền `DATABASE_URL` có mật khẩu URL-encode, `DB_SSL=true`, CA path `/certs/global-bundle.pem`, `JWT_SECRET`, tên bucket và model IDs. `ORIGIN_SECRET` phải đúng parameter CloudFront. `BACKEND_LOG_GROUP` dùng output stack. Không có AWS access key trong env: SDK và Docker awslogs dùng EC2 Instance Profile.
+Điền `DATABASE_URL` có mật khẩu URL-encode, `DB_SSL=true`, CA path `/opt/smart-lms/shared/certs/global-bundle.pem`, `JWT_SECRET`, tên bucket và model IDs. `ORIGIN_SECRET` phải đúng parameter CloudFront. Không có AWS access key trong env: SDK dùng EC2 Instance Profile. Log backend vào systemd journal; cần cấu hình bộ thu riêng để chuyển log tới CloudWatch trước khi vận hành.
 
 RDS TLS phải xác minh CA, không dùng `rejectUnauthorized:false`. [AWS RDS SSL](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/PostgreSQL.Concepts.General.SSL.html).
+
+Dịch vụ native và cách xem log được mô tả trong [running.md](running.md). `deploy/release.sh` chạy build/config/migration bằng người dùng riêng, cài unit systemd, cập nhật liên kết release và kiểm tra sức khỏe API qua loopback/proxy. Chưa xác nhận vận hành thật trên EC2.
 
 ## 4. Deploy lần đầu / CI/CD
 
 Workflow nằm tại root repository `smart-lms`: `.github/workflows/smart-lms.yml`. Các working-directory dùng `backend` và `frontend`. Nếu chuyển vào monorepo, cập nhật các đường dẫn theo vị trí dự án.
 
-Push/PR chạy build, unit test và integration bằng PostgreSQL container. Deployment chỉ chạy khi chọn Actions → Smart LMS → Run workflow trên main, bật `deploy`. OIDC trust chỉ cho phép repo và nhánh main đã cấu hình trong stack.
+Push/PR chạy build, unit test và integration bằng PostgreSQL 17 + pgvector cài trực tiếp trên runner Linux. Deployment chỉ chạy khi chọn Actions → Smart LMS → Run workflow trên main, bật `deploy`. OIDC trust chỉ cho phép repo và nhánh main đã cấu hình trong stack.
 
 Tạo repository variables:
 

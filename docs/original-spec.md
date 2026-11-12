@@ -46,7 +46,7 @@
 | Database | PostgreSQL + extension `pgvector` |
 | LLM | Gọi API ngoài hoặc Amazon Bedrock (xem mục 7.0) |
 | Embedding | API embedding (Bedrock/nhà cung cấp LLM), hoặc `@xenova/transformers` chạy local (xem mục 7.1) |
-| Container | Docker (multi-stage build) + Docker Compose |
+| Container | Node.js (multi-stage build) + Node.js/systemd |
 | CI/CD | GitHub Actions |
 
 ---
@@ -64,7 +64,7 @@ Với tài khoản AWS tạo sau 15/07/2025, mô hình free tier là **dựa tr�
 **Hệ quả cho thiết kế**
 1. Chọn dịch vụ **chi phí thấp, ổn định**; tránh dịch vụ tính tiền theo giờ đắt (NAT Gateway, Load Balancer, OpenSearch, Multi-AZ RDS) trừ khi bạn tính được ngân sách.
 2. Lên lịch: hoàn thành và **xuất toàn bộ bằng chứng** (ảnh chụp, sơ đồ, video demo, script) trước khi hết 6 tháng.
-3. Có bản dự phòng chạy local bằng `docker compose up` nếu tài khoản bị đóng hoặc hết credit.
+3. Có bản dự phòng chạy local bằng `npm run dev` nếu tài khoản bị đóng hoặc hết credit.
 4. Nếu cần chạy lâu hơn 6 tháng, tự quyết định nâng cấp lên Paid plan (có thể phát sinh phí thật).
 
 > Việc dịch vụ nào đủ điều kiện trên Free plan và giá chính xác có thể thay đổi. Trước khi tạo tài nguyên, hãy kiểm tra trong console và dùng [AWS Pricing Calculator](https://calculator.aws/).
@@ -114,7 +114,7 @@ Với tài khoản AWS tạo sau 15/07/2025, mô hình free tier là **dựa tr�
 | Mã | Yêu cầu | Cách đáp ứng trên cloud |
 |---|---|---|
 | NFR1 | Bảo mật | HTTPS, IAM role tối thiểu quyền, Security Group, mật khẩu băm bcrypt, secrets không hard-code |
-| NFR2 | Sẵn sàng | Health check, restart policy Docker, RDS backup tự động |
+| NFR2 | Sẵn sàng | Health check, restart policy Node.js, RDS backup tự động |
 | NFR3 | Hiệu năng | CloudFront cache file tĩnh; AI chạy bất đồng bộ |
 | NFR4 | Khả năng mở rộng | Kiến trúc stateless backend, file ở S3, DB tách riêng (sẵn sàng thêm ALB + Auto Scaling) |
 | NFR5 | Quan sát | CloudWatch Logs, Metrics, Alarm |
@@ -186,7 +186,7 @@ flowchart TB
 
     subgraph VPC[VPC 10.0.0.0/16]
         subgraph PUB[Public subnet]
-            EC2["EC2 (Docker Compose)<br/>nginx + NestJS"]
+            EC2["EC2 (Node.js/systemd)<br/>nginx + NestJS"]
         end
         subgraph PRI[Private subnets]
             RDS[("RDS PostgreSQL<br/>+ pgvector")]
@@ -215,7 +215,7 @@ flowchart TB
 | IAM | Người dùng, role cho EC2, role cho GitHub OIDC | Nguyên tắc quyền tối thiểu |
 | VPC, Subnet, Route Table, IGW | Mạng riêng | 1 public subnet + 2 private subnet (RDS yêu cầu subnet group ≥ 2 AZ) |
 | Security Group | Tường lửa theo instance | Xem 4.3 |
-| EC2 | Chạy backend (Docker) | `t3.small` hoặc `t4g.small` (2 GB RAM) đủ chạy NestJS + nginx; nếu dùng embedding local thì không nên nhỏ hơn 2 GB |
+| EC2 | Chạy backend (Node.js) | `t3.small` hoặc `t4g.small` (2 GB RAM) đủ chạy NestJS + nginx; nếu dùng embedding local thì không nên nhỏ hơn 2 GB |
 | RDS PostgreSQL | CSDL quan hệ + vector | Single-AZ, `db.t3.micro`/`db.t4g.micro`, 20 GB gp3, bật `pgvector` |
 | S3 (2 bucket) | Frontend tĩnh, tài liệu upload | Block Public Access bật cho cả hai |
 | CloudFront | CDN + HTTPS | 2 origin: S3 (OAC) và EC2 |
@@ -243,7 +243,7 @@ Nếu muốn thể hiện **cân bằng tải và tự mở rộng**, có thể 
 
 ### 4.5. Phương án rẻ nhất (dự phòng)
 
-Gộp tất cả vào **1 EC2**: Docker Compose chạy `nginx`, `backend`, `postgres (pgvector)`. Bỏ RDS. Phương án này ít "cloud" hơn (DB không managed), chỉ dùng khi sắp hết credit.
+Gộp tất cả vào **1 EC2**: Node.js/systemd chạy `nginx`, `backend`, `postgres (pgvector)`. Bỏ RDS. Phương án này ít "cloud" hơn (DB không managed), chỉ dùng khi sắp hết credit.
 
 ### 4.6. Ước tính chi phí hàng tháng (tham khảo, **phải kiểm tra lại**)
 
@@ -744,10 +744,10 @@ Lưu kết quả vào `learning_paths.recommendation` (JSON), ví dụ:
 
 ```json
 {
-  "weak_topics": [{"topic": "Docker", "accuracy": 0.45, "level": "review"}],
+  "weak_topics": [{"topic": "Node.js", "accuracy": 0.45, "level": "review"}],
   "next_lessons": ["<lesson_id_1>", "<lesson_id_2>"],
   "practice_questions": ["<q_id_1>", "<q_id_2>"],
-  "summary": "Bạn nên ôn lại chủ đề Docker trước khi sang phần Kubernetes."
+  "summary": "Bạn nên ôn lại chủ đề Node.js trước khi sang phần Kubernetes."
 }
 ```
 
@@ -800,12 +800,12 @@ smart-lms/
 │   ├── tsconfig.json
 │   ├── tsconfig.build.json
 │   ├── nest-cli.json
-│   └── Dockerfile
+│   └── dist/main.js
 ├── frontend/                            # React + Vite
 │   ├── src/ (pages, components, api, hooks)
 │   └── package.json
 ├── deploy/
-│   ├── docker-compose.yml
+│   ├── smart-lms.service
 │   ├── nginx.conf
 │   └── cloudwatch-agent.json
 ├── .github/workflows/
@@ -853,7 +853,7 @@ Thêm vào `package.json` các script cho migration:
 }
 ```
 
-> `typeorm` phải nằm trong `dependencies` (không phải `devDependencies`) để chạy được `migration:run:prod` trong container production. `typeorm-ts-node-commonjs` đi kèm gói `typeorm` và cần `ts-node` (có sẵn trong devDependencies khi tạo project bằng Nest CLI).
+> `typeorm` phải nằm trong `dependencies` (không phải `devDependencies`) để chạy được `migration:run:prod` trong tiến trình production. `typeorm-ts-node-commonjs` đi kèm gói `typeorm` và cần `ts-node` (có sẵn trong devDependencies khi tạo project bằng Nest CLI).
 
 ### 8.2. Các đoạn code cốt lõi
 
@@ -993,61 +993,13 @@ async getDownloadUrl(key: string, expiresSec = 300) {
 }
 ```
 
-### 8.3. Dockerfile (backend, multi-stage)
+### 8.3. Chạy Node.js trực tiếp
 
-```dockerfile
-# ---- build ----
-FROM node:20-alpine AS build
-WORKDIR /app
-COPY package*.json ./
-RUN npm ci
-COPY tsconfig*.json nest-cli.json ./
-COPY src ./src
-RUN npm run build
+Backend build bằng `npm ci` và `npm run build`, chạy `node dist/main.js`. systemd quản lý người dùng dịch vụ, tự khởi động lại và log. Cấu hình mẫu hiện hành: `deploy/smart-lms.service`, `deploy/release.sh` và [hướng dẫn chạy](running.md).
 
-# ---- runtime ----
-FROM node:20-alpine
-WORKDIR /app
-ENV NODE_ENV=production
-COPY package*.json ./
-RUN npm ci --omit=dev && npm cache clean --force
-COPY --from=build /app/dist ./dist
-USER node
-EXPOSE 8000
-CMD ["node", "dist/main.js"]
-```
+### 8.4. Dịch vụ trên EC2
 
-> Nếu dùng `@xenova/transformers` (embedding local) trên Alpine có thể gặp lỗi thư viện native; khi đó đổi base image sang `node:20-slim`. Nếu EC2 là kiến trúc ARM (`t4g`), image `node:20-alpine` đã hỗ trợ đa kiến trúc, build trực tiếp trên EC2 là đơn giản nhất.
-
-### 8.4. docker-compose.yml (chạy trên EC2)
-
-```yaml
-services:
-  backend:
-    build: ../backend
-    env_file: .env            # KHÔNG commit file này
-    restart: unless-stopped
-    expose: ["8000"]
-    healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://localhost:8000/api/v1/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
-      interval: 30s
-      timeout: 5s
-      retries: 3
-    logging:
-      driver: awslogs         # đẩy log thẳng lên CloudWatch (EC2 role cần quyền logs)
-      options:
-        awslogs-region: ap-southeast-1
-        awslogs-group: /smart-lms/backend
-        awslogs-create-group: "true"
-
-  nginx:
-    image: nginx:1.27-alpine
-    restart: unless-stopped
-    ports: ["80:80"]
-    volumes:
-      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
-    depends_on: [backend]
-```
+Dùng Node.js 22 + nginx trên máy chủ, PostgreSQL + pgvector riêng. Runtime cấu hình ngoài release; proxy trỏ về loopback. Xem [triển khai AWS](aws-deployment.md) để dùng bản hiện hành thay cho ví dụ lịch sử.
 
 ### 8.5. nginx.conf
 
@@ -1060,7 +1012,7 @@ server {
 
     location /api/ {
         limit_req zone=api burst=20 nodelay;
-        proxy_pass http://backend:8000;
+        proxy_pass http://127.0.0.1:3000;
         proxy_set_header Host $host;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $http_x_forwarded_proto;
@@ -1156,21 +1108,9 @@ Gắn thêm managed policy `CloudWatchAgentServerPolicy` và `AmazonSSMManagedIn
 
 1. Chạy EC2 (Amazon Linux 2023 hoặc Ubuntu LTS), loại 2 GB RAM, public subnet, gắn `sg-ec2` và `lms-ec2-role`. Chọn instance type nằm trong danh sách Free plan cho phép nếu console có cảnh báo.
 2. Dùng Elastic IP hoặc DNS công khai của instance làm origin cho CloudFront (lưu ý địa chỉ IPv4 công khai có tính phí; DNS mặc định đổi khi stop/start nếu không dùng Elastic IP, nên cập nhật origin sau khi khởi động lại).
-3. Cài Docker và Compose:
-
-```bash
-# Amazon Linux 2023
-sudo dnf install -y docker git
-sudo systemctl enable --now docker
-sudo usermod -aG docker ec2-user
-sudo mkdir -p /usr/local/lib/docker/cli-plugins
-sudo curl -SL https://github.com/docker/compose/releases/latest/download/docker-compose-linux-$(uname -m) \
-  -o /usr/local/lib/docker/cli-plugins/docker-compose
-sudo chmod +x /usr/local/lib/docker/cli-plugins/docker-compose
-```
-
-4. Clone repo, tạo `deploy/.env`, chạy `docker compose up -d --build`.
-5. Chạy migration: `docker compose exec backend npm run migration:run:prod`.
+3. Cài Node.js 22, npm và nginx; tạo người dùng dịch vụ riêng.
+4. Tải release, chuẩn bị cấu hình private và CA; chạy `deploy/release.sh` khi được phép triển khai.
+5. Migration và kiểm tra sức khỏe được thực hiện trong release script.
 6. Kiểm tra: `curl http://localhost/api/v1/health`.
 
 ### Bước 6: Build và đẩy frontend lên S3
@@ -1286,8 +1226,8 @@ jobs:
           key: ${{ secrets.EC2_SSH_KEY }}
           script: |
             cd ~/smart-lms && git pull origin main
-            cd deploy && docker compose up -d --build
-            docker compose exec -T backend npm run migration:run:prod
+            bash deploy/release.sh
+            node --env-file=/opt/smart-lms/shared/.env backend/dist/migrate.js
             curl -fsS http://localhost/api/v1/health
 ```
 
@@ -1297,7 +1237,7 @@ jobs:
 
 ## 11. Giám sát và logging
 
-1. **Logs:** log driver `awslogs` của Docker đẩy log container lên CloudWatch Logs (log group `/smart-lms/backend`, retention 7-14 ngày để tiết kiệm).
+1. **Logs:** log backend ghi log vào systemd journal; cấu hình bộ thu riêng để gửi tới CloudWatch Logs (log group `/smart-lms/backend`, retention 7-14 ngày để tiết kiệm).
 2. **Metrics của EC2:** CPU, network có sẵn; cài **CloudWatch Agent** để lấy thêm RAM và disk.
 3. **Alarm gợi ý** (gửi qua SNS về email):
    - EC2 CPU > 80% trong 5 phút
@@ -1320,7 +1260,7 @@ jobs:
 | Ứng dụng | bcrypt băm mật khẩu, JWT có hạn, kiểm tra phân quyền ở **mọi** endpoint, validate input, giới hạn kích thước/loại file upload, rate limit (nginx) |
 | AI | Chống prompt injection cơ bản: tách rõ ngữ cảnh khỏi chỉ dẫn, không cho LLM gọi hành động, giới hạn quyền truy cập dữ liệu theo `course_id` của người hỏi |
 | Bí mật | Lưu trong biến môi trường trên EC2 hoặc Parameter Store; GitHub Secrets cho CI |
-| Cập nhật | Cập nhật OS và image định kỳ |
+| Cập nhật | Cập nhật OS và phiên bản Node.js định kỳ |
 
 ---
 
@@ -1328,7 +1268,7 @@ jobs:
 
 **Kiểm thử chức năng**
 - Unit test: logic chấm trắc nghiệm, tính gợi ý lộ trình, validate JSON do LLM trả về.
-- Integration test: API với DB thật (dùng Docker Compose cục bộ).
+- Integration test: API với DB thật (dùng PostgreSQL cài trực tiếp).
 - Test phân quyền: sinh viên không được gọi API của giảng viên, không xem dữ liệu khóa học chưa đăng ký.
 
 **Đánh giá chất lượng AI (nên có số liệu trong báo cáo)**
@@ -1368,7 +1308,7 @@ Chụp biểu đồ CloudWatch (CPU, request) trong lúc chạy để đưa vào
 | Tuần | Công việc | Sản phẩm |
 |---|---|---|
 | 1 | Phân tích yêu cầu, use case, ERD, kiến trúc; tạo tài khoản AWS, budget, MFA | Tài liệu phân tích thiết kế v1 |
-| 2 | Backend: auth, phân quyền, khóa học, bài giảng; Dockerfile | API chạy local |
+| 2 | Backend: auth, phân quyền, khóa học, bài giảng; smart-lms.service | API chạy local |
 | 3 | Backend: upload tài liệu (S3), ngân hàng câu hỏi, bài kiểm tra, chấm trắc nghiệm; frontend cơ bản | Luồng làm bài hoàn chỉnh (local) |
 | 4 | **Deploy lần đầu**: VPC, EC2, RDS, S3, CloudFront; frontend hoàn thiện | Hệ thống chạy trên AWS (chưa có AI) |
 | 5 | AI: xử lý tài liệu + embedding, sinh câu hỏi, RAG chatbot | 2 chức năng AI chạy được |
@@ -1416,7 +1356,7 @@ Chụp biểu đồ CloudWatch (CPU, request) trong lúc chạy để đưa vào
 | CloudFront timeout với tác vụ AI chậm | Trung bình | Thiết kế bất đồng bộ (job + polling) |
 | Lộ secret lên GitHub | Cao | `.gitignore` cho `.env`, dùng OIDC và GitHub Secrets, bật secret scanning |
 | Chi phí phát sinh ngoài dự kiến | Trung bình | Budget alert, kiểm tra Cost Explorer hằng tuần, xóa tài nguyên thừa (EBS, snapshot, Elastic IP) |
-| Mất mạng / sự cố khi trình bày | Trung bình | Video demo + bản local `docker compose up` |
+| Mất mạng / sự cố khi trình bày | Trung bình | Video demo + bản local `npm run dev` |
 
 ### 15.4. Dọn dẹp sau khi nộp bài
 

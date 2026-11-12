@@ -9,9 +9,10 @@ try{
  await database.exec(`CREATE TABLE courses(id uuid PRIMARY KEY,teacher_id uuid,title text);CREATE TABLE enrollments(course_id uuid,student_id uuid);
  CREATE TABLE exams(id uuid PRIMARY KEY,course_id uuid,title text,open_at timestamptz,close_at timestamptz,duration_min integer);
  CREATE TABLE submissions(id uuid PRIMARY KEY,exam_id uuid,student_id uuid,status text,deadline_at timestamptz);`);
- await sql.query("INSERT INTO courses VALUES($1,$3,'Lớp riêng'),($2,$4,'Lớp khác')",[uuid(10),uuid(11),teacher.id,uuid(5)]);
+ await database.exec("ALTER TABLE courses ADD COLUMN archived_at timestamptz;ALTER TABLE exams ADD COLUMN publication_state text DEFAULT 'published';");
+ await sql.query("INSERT INTO courses(id,teacher_id,title) VALUES($1,$3,'Lớp riêng'),($2,$4,'Lớp khác')",[uuid(10),uuid(11),teacher.id,uuid(5)]);
  await sql.query('INSERT INTO enrollments VALUES($1,$2)',[uuid(10),student.id]);
- const exam=async(n,open,close,course=10)=>sql.query('INSERT INTO exams VALUES($1,$2,$3,$4,$5,30)',[uuid(n),uuid(course),'Bài '+n,open,close]);
+ const exam=async(n,open,close,course=10)=>sql.query('INSERT INTO exams(id,course_id,title,open_at,close_at,duration_min) VALUES($1,$2,$3,$4,$5,30)',[uuid(n),uuid(course),'Bài '+n,open,close]);
  await exam(20,'2026-11-05T13:00:00Z','2026-11-05T16:00:00Z');
  await exam(21,'2026-11-05T10:00:00Z','2026-11-05T16:00:00Z');
  await exam(22,'2026-11-05T08:00:00Z','2026-11-05T10:00:00Z');

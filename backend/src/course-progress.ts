@@ -6,7 +6,7 @@ export const progressFilters=z.object({q:z.string().trim().max(120).default(''),
 export type ProgressFilters=z.infer<typeof progressFilters>;
 export const lessonProgressFilters=z.object({status:z.enum(['all','completed','incomplete']).default('all'),page:z.coerce.number().int().min(1).max(10000).default(1),limit:z.coerce.number().int().min(1).max(100).default(25)});
 const base=`WITH lesson_totals AS (SELECT count(*)::int AS total_lessons FROM lessons WHERE course_id=$1),
- opened_exams AS (SELECT id FROM exams WHERE course_id=$1 AND open_at<=$2),
+ opened_exams AS (SELECT id FROM exams WHERE course_id=$1 AND publication_state!='draft' AND open_at<=$2),
  lesson_counts AS (SELECT p.student_id,count(*)::int AS completed_lessons,max(p.completed_at) AS last_completed_at FROM lesson_progress p JOIN lessons l ON l.id=p.lesson_id WHERE l.course_id=$1 GROUP BY p.student_id),
  exam_counts AS (SELECT s.student_id,count(*) FILTER(WHERE s.status IN ('submitted','graded'))::int AS submitted_exams,
   count(*) FILTER(WHERE s.status='submitted')::int AS pending_exams,

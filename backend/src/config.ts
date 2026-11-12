@@ -4,7 +4,7 @@ import { readStorageSettings } from './object-storage';
 import { validateAwsProfile } from './aws-profile';
 const objectStorage = readStorageSettings();
 export const config = {
- port: Number(process.env.PORT || 3000), databaseUrl: process.env.DATABASE_URL || 'postgresql://lms:lms@localhost:5432/lms',
+ host:process.env.HOST||'0.0.0.0',port: Number(process.env.PORT || 3000), databaseUrl: process.env.DATABASE_URL || 'postgresql://lms:lms@localhost:5432/lms',
  ssl: process.env.DB_SSL === 'true' ? { rejectUnauthorized: true, ...(process.env.DB_SSL_CA ? {ca:readFileSync(process.env.DB_SSL_CA,'utf8')} : {}) } : false as false,
  jwtSecret: process.env.JWT_SECRET || '', accessTtl:Number(process.env.JWT_ACCESS_TTL_SECONDS || 900), refreshDays:Number(process.env.REFRESH_TTL_DAYS || 7),
  llm:process.env.LLM_PROVIDER || 'demo', embedding:process.env.EMBEDDING_PROVIDER || 'demo', dimensions:Number(process.env.EMBEDDING_DIMENSIONS || 1024),

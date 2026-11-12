@@ -1,0 +1,33 @@
+[Unit]
+Description=Smart LMS API and background workers
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists=/opt/smart-lms/shared/.env
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=smart-lms
+Group=smart-lms
+WorkingDirectory=/opt/smart-lms/current/backend
+Environment=NODE_ENV=production
+Environment=HOST=127.0.0.1
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+EnvironmentFile=/opt/smart-lms/shared/.env
+ExecStart=/usr/bin/env node dist/main.js
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+KillSignal=SIGTERM
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/smart-lms/shared/uploads
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

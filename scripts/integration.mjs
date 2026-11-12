@@ -1,3 +1,4 @@
+import {testReadiness} from './readiness-api.integration.mjs';
 import assert from 'node:assert/strict';
 import {testClassroom} from './classroom-api.integration.mjs';
 import {testPersonalStudy} from './personal-study-api.integration.mjs';
@@ -237,4 +238,5 @@ await request(`/submissions/${timedAttempt.id}/answers`,{method:'PATCH',token:s,
 const rotated = await request('/auth/refresh', { method: 'POST', body: { refresh_token: student.refresh_token }, expected: 201 });
 assert.ok(rotated.access_token); checks++;
 await request('/auth/refresh', { method: 'POST', body: { refresh_token: student.refresh_token }, expected: 401 });
+checks+=await testReadiness({request,teacher,student,outsider,base});
 console.log(`PASS ${checks} integration checks (API + database). Course test: ${course.id}`);

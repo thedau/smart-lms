@@ -9,6 +9,8 @@
 7. Đăng nhập lại giảng viên, mở Kết quả & chấm bài; chạy gợi ý AI; kiểm tra rubric, sửa/xác nhận điểm. AI đề xuất không tự trở thành điểm chính thức.
 8. Đăng nhập admin `admin@smartlms.local`, xem quản lý vai trò. Đăng ký công khai chỉ tạo sinh viên.
 
-AI local sử dụng quy tắc và embedding từ khóa để kiểm tra luồng, không phải LLM. Để đánh giá mô hình thật, làm theo `ai-evaluation.md` và cấu hình provider qua quy trình backend/Docker riêng.
+AI local sử dụng quy tắc và embedding từ khóa để kiểm tra luồng, không phải LLM. Để đánh giá mô hình thật, làm theo `ai-evaluation.md` và cấu hình provider qua quy trình backend riêng.
 
 Kịch bản AWS bổ sung: trình bày VPC/RDS private/S3 OAC, gọi HTTPS CloudFront, chạy workflow deploy, xem CloudWatch và chi phí. Chỉ trình bày là đã chạy AWS sau khi triển khai thực tế bằng tài khoản được cấp quyền.
+
+Các luồng đề nháp/công bố, lịch sử sửa điểm, tìm nội dung, lưu trữ lớp và bảo mật tài khoản được mô tả trong [hướng dẫn theo vai trò](user-guide.md).

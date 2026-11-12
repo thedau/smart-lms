@@ -1,3 +1,4 @@
+import {ForgotPassword} from './Readiness';
 import { useState, type ReactNode } from 'react';
 import { ArrowDownRight, ArrowRight, BookOpen, Check, Eye, EyeOff, ShieldCheck, Sparkles, Trophy } from 'lucide-react';
 import { post, setTokens, type User } from './api';
@@ -5,7 +6,7 @@ import { Badge, Field, Form, go, SubmitButton } from './ui';
 import './editor.css';
 
 export function AuthPage({onLogin,brand}:{onLogin:(user:User)=>void;brand:ReactNode}) {
-  const [register,setRegister]=useState(false),[showPassword,setShowPassword]=useState(false),[submitting,setSubmitting]=useState(false);
+  const [register,setRegister]=useState(false),[showPassword,setShowPassword]=useState(false),[submitting,setSubmitting]=useState(false),[forgot,setForgot]=useState(false);
   return <div className="auth-layout">
     <section className="auth-story">{brand}<div className="auth-copy">
       <span className="auth-kicker"><span className="status-dot"/> MỘT KHÔNG GIAN. VÔ VÀN KHẢ NĂNG.</span>
@@ -20,7 +21,7 @@ export function AuthPage({onLogin,brand}:{onLogin:(user:User)=>void;brand:ReactN
       <Badge tone="teal">CHÀO MỪNG ĐẾN SMART LMS</Badge>
       <h2>{register?'Bắt đầu hành trình mới':'Rất vui khi gặp lại bạn.'}</h2>
       <p>{register?'Tạo tài khoản sinh viên và khám phá các khóa học.':'Đăng nhập để tiếp tục hành trình học tập của bạn.'}</p>
-      <Form key={register?'register':'login'} busyText={register?'Đang tạo tài khoản…':'Đang đăng nhập…'} slowText="Máy chủ phản hồi chậm, có thể đang khởi động. Bạn không cần nhấn gửi thêm lần nữa." retryLabel={register?undefined:'Thử đăng nhập lại'} onSubmit={async data=>{
+      {forgot?<ForgotPassword/>:<Form key={register?'register':'login'} busyText={register?'Đang tạo tài khoản…':'Đang đăng nhập…'} slowText="Máy chủ phản hồi chậm, có thể đang khởi động. Bạn không cần nhấn gửi thêm lần nữa." retryLabel={register?undefined:'Thử đăng nhập lại'} onSubmit={async data=>{
         setSubmitting(true);
         try {
           const body={email:String(data.get('email')||'').trim(),password:String(data.get('password')||''),...(register?{full_name:data.get('full_name')}:{})};
@@ -37,8 +38,8 @@ export function AuthPage({onLogin,brand}:{onLogin:(user:User)=>void;brand:ReactN
           </span>
         </Field>
         <SubmitButton busy={busy}>{busy?(register?'Đang tạo tài khoản…':'Đang đăng nhập…'):register?'Tạo tài khoản':'Đăng nhập'}<ArrowRight size={17}/></SubmitButton>
-      </fieldset>}</Form>
-      <p className="auth-switch">{register?'Bạn đã có tài khoản?':'Bạn chưa có tài khoản?'} <button className="text-button" disabled={submitting} onClick={()=>{setRegister(value=>!value);setShowPassword(false);}}>{register?'Đăng nhập':'Đăng ký ngay'}</button></p>
+      </fieldset>}</Form>}
+      <button className="text-button" disabled={submitting} onClick={()=>setForgot(!forgot)}>{forgot?'Trở lại đăng nhập':'Quên mật khẩu?'}</button><p className="auth-switch">{register?'Bạn đã có tài khoản?':'Bạn chưa có tài khoản?'} <button className="text-button" disabled={submitting} onClick={()=>{setRegister(value=>!value);setForgot(false);setShowPassword(false);}}>{register?'Đăng nhập':'Đăng ký ngay'}</button></p>
     </div><div className="auth-fineprint">Một chút tò mò hôm nay. Một bước tiến ngày mai.</div></section>
   </div>;
 }

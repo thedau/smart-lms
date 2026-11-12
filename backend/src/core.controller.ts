@@ -50,7 +50,7 @@ export class CoreController {
  @Get('courses/:id/stats') async stats(@Req() req:any,@Param('id') cid:string){await accessCourse(req.user,cid,true);return courseStats(cid);}
  @Get('courses/:id/learning-path') async learningPath(@Req() req:any,@Param('id') cid:string){requireRole(req.user,'student');await accessCourse(req.user,cid);const lessons=await db.query('SELECT * FROM lessons WHERE course_id=$1 ORDER BY order_no',[cid]);const topics=await topicScores(cid,req.user.id);const grouped=[...new Set(lessons.map((l:any)=>l.topic))].map((topic:any)=>{const s=topics.find((t:any)=>t.topic===topic);return {topic,score:s?Number(s.score):null,priority:priority(s?Number(s.score):null),lessons:lessons.filter((l:any)=>l.topic===topic).map((l:any)=>({id:l.id,title:l.title}))};}).sort((a,b)=>(a.score??-1)-(b.score??-1));return {course_id:cid,topics:grouped,recommendation:'Ưu tiên chủ đề chưa học hoặc điểm dưới 60%, ôn bài giảng tương ứng rồi tự kiểm tra lại. Điểm dùng các câu đã được chấm.',provider:'rule-based'};}
  @Get('dashboard') async dashboard(@Req() req:any){
-  const u:User=req.user;const courses=await listCourses(u);const relevant=courses.filter((c:any)=>u.role==='admin'||(u.role==='teacher'?c.teacher_id===u.id:c.enrolled));
+  const u:User=req.user;const courses=await listCourses(u);const relevant=courses.filter((c:any)=>!c.archived_at&&(u.role==='admin'||(u.role==='teacher'?c.teacher_id===u.id:c.enrolled)));
   const scope="($1='admin' OR ($1='teacher' AND c.teacher_id=$2) OR ($1='student' AND s.student_id=$2))";
   const totals=await one(db,`SELECT count(*) FILTER(WHERE s.status!='in_progress')::int AS submissions,count(*) FILTER(WHERE s.status='submitted')::int AS pending_grading,avg(100*s.total_score/NULLIF(s.max_score,0)) FILTER(WHERE s.status='graded')::float AS average_score FROM submissions s JOIN exams e ON e.id=s.exam_id JOIN courses c ON c.id=e.course_id WHERE ${scope}`,[u.role,u.id]);
   const recent=await db.query(`SELECT s.id,s.exam_id,e.title AS exam_title,c.title AS course_title,c.id AS course_id,s.status,s.total_score,s.max_score,s.submitted_at,u.full_name AS student_name FROM submissions s JOIN exams e ON e.id=s.exam_id JOIN courses c ON c.id=e.course_id JOIN users u ON u.id=s.student_id WHERE ${scope} AND s.status!='in_progress' ORDER BY s.submitted_at DESC LIMIT 20`,[u.role,u.id]);
@@ -58,18 +58,18 @@ export class CoreController {
   return {role:u.role,courses:relevant,enrolled_courses:relevant,total_courses:relevant.length,total_students:students.total,total_submissions:totals.submissions,pending_grading:totals.pending_grading,average_score:totals.average_score,recent_submissions:recent,topics:[]};
  }
 }
-export async function listCourses(u?:User,cid?:string,sql:Sql=db){return sql.query(`SELECT c.id,c.teacher_id,c.title,c.description,c.created_at,c.visibility,c.enrollment_open,u.full_name AS teacher_name,
+export async function listCourses(u?:User,cid?:string,sql:Sql=db){return sql.query(`SELECT c.id,c.teacher_id,c.title,c.description,c.created_at,c.visibility,c.enrollment_open,c.archived_at,c.lifecycle_version,u.full_name AS teacher_name,
  EXISTS(SELECT 1 FROM enrollments n WHERE n.course_id=c.id AND n.student_id=$1) AS enrolled,
  (SELECT count(*)::int FROM lessons l WHERE l.course_id=c.id) AS lesson_count,
  (SELECT count(*)::int FROM documents d WHERE d.course_id=c.id) AS document_count,
- (SELECT count(*)::int FROM exams e WHERE e.course_id=c.id) AS exam_count,
+ (SELECT count(*)::int FROM exams e WHERE e.course_id=c.id AND (e.publication_state='published' OR $2='admin' OR c.teacher_id=$1)) AS exam_count,
  (SELECT count(*)::int FROM enrollments n WHERE n.course_id=c.id) AS student_count,
  (SELECT count(*)::int FROM lesson_progress p JOIN lessons l ON l.id=p.lesson_id WHERE l.course_id=c.id AND p.student_id=$1) AS completed_lessons,
  CASE WHEN EXISTS(SELECT 1 FROM enrollments en WHERE en.course_id=c.id AND en.student_id=$1) THEN
  (SELECT count(*)::int FROM course_announcements a LEFT JOIN announcement_reads ar ON ar.announcement_id=a.id AND ar.user_id=$1
  WHERE a.course_id=c.id AND a.archived_at IS NULL AND COALESCE(ar.revision,0)<a.revision) ELSE 0 END AS unread_announcements
  FROM courses c JOIN users u ON u.id=c.teacher_id
- WHERE ($3::uuid IS NULL OR c.id=$3) AND (c.visibility='public' OR c.teacher_id=$1 OR $2='admin' OR EXISTS(SELECT 1 FROM enrollments en WHERE en.course_id=c.id AND en.student_id=$1))
+ WHERE ($3::uuid IS NULL OR c.id=$3) AND (c.archived_at IS NULL OR c.teacher_id=$1 OR $2='admin' OR EXISTS(SELECT 1 FROM enrollments en WHERE en.course_id=c.id AND en.student_id=$1)) AND (c.visibility='public' OR c.teacher_id=$1 OR $2='admin' OR EXISTS(SELECT 1 FROM enrollments en WHERE en.course_id=c.id AND en.student_id=$1))
  ORDER BY c.created_at DESC,c.id`,[u?.id||null,u?.role||'',cid||null]);}
 export async function insertQuestion(cid:string,q:any,sql:any=db){return one(sql,'INSERT INTO questions(course_id,document_id,type,topic,content,options,correct_answer,rubric,explanation,status,ai_generated) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING *',[cid,q.document_id || null,q.type,q.topic,q.content,JSON.stringify(q.options),q.correct_answer,q.rubric || '',q.explanation || '',q.status || 'draft',q.ai_generated || false]);}
 export async function topicScores(cid:string,studentId?:string){return db.query(`SELECT q->>'topic' AS topic,round((100*sum(a.score)/sum((q->>'points')::numeric))::numeric,1)::float AS score,count(*)::int AS answer_count FROM submissions s JOIN exams e ON e.id=s.exam_id CROSS JOIN LATERAL jsonb_array_elements(s.snapshot) q JOIN answers a ON a.submission_id=s.id AND a.question_id=(q->>'id')::uuid WHERE e.course_id=$1 AND a.score IS NOT NULL ${studentId?'AND s.student_id=$2':''} GROUP BY q->>'topic'`,studentId?[cid,studentId]:[cid]);}

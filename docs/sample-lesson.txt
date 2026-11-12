@@ -10,8 +10,8 @@ CloudFront phân phối nội dung qua các điểm hiện diện gần người
 
 IAM tuân theo nguyên tắc đặc quyền tối thiểu. EC2 dùng Instance Profile để lấy thông tin xác thực tạm thời. GitHub Actions có thể dùng OpenID Connect để nhận quyền triển khai trong thời gian ngắn thay vì lưu access key lâu dài.
 
-Docker đóng gói ứng dụng và thư viện thành image. Docker Compose mô tả các service, mạng và volume để chạy frontend, backend và PostgreSQL. Volume giúp dữ liệu tồn tại sau khi container bị thay thế. Migration cập nhật cấu trúc cơ sở dữ liệu theo phiên bản.
+Node.js chạy backend trực tiếp. systemd quản lý tiến trình, tự khởi động lại khi lỗi và ghi log. nginx chuyển tiếp API về backend trên loopback. Dữ liệu và cấu hình nằm ngoài thư mục phát hành. Migration cập nhật cấu trúc cơ sở dữ liệu theo phiên bản.
 
 Retrieval-Augmented Generation truy xuất các đoạn tài liệu có liên quan trước khi tạo câu trả lời. Embedding biến văn bản thành vector; pgvector tìm đoạn gần nhất bằng cosine distance. Phải lọc course_id trước khi trả nguồn để tránh rò rỉ dữ liệu giữa các khóa học.
 
-Giám sát ứng dụng gồm health check, log, metric và alarm. CloudWatch thu thập log container và metric EC2/RDS. AWS Budget gửi cảnh báo chi phí; cảnh báo không tự bảo đảm dừng mọi dịch vụ khi hết ngân sách.
+Giám sát ứng dụng gồm health check, log, metric và alarm. CloudWatch thu thập log ứng dụng và metric EC2/RDS. AWS Budget gửi cảnh báo chi phí; cảnh báo không tự bảo đảm dừng mọi dịch vụ khi hết ngân sách.

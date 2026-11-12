@@ -13,14 +13,14 @@ export class StudyToolsController {
  @Get('courses/:id/access') async settings(@Req() req:any,@Param('id') cid:string){const course=await accessCourse(req.user,cid,true);return accessSettings(course);}
  @Patch('courses/:id/access') settingsUpdate(@Req() req:any,@Param('id') cid:string,@Body() body:unknown){
   const data=parse(z.object({expected_version:version,visibility:z.enum(['public','private']),enrollment_open:z.boolean()}),body);
-  return db.transaction(async tx=>{const course=await lockCourse(tx,req.user,cid);checkVersion(course.access_version,data.expected_version);
+  return db.transaction(async tx=>{const course=await lockCourse(tx,req.user,cid);checkVersion(course.access_version,data.expected_version);if(course.archived_at&&data.enrollment_open)fail(409,'Hãy khôi phục khóa học trước khi mở đăng ký');
    if(course.visibility!==data.visibility||course.enrollment_open!==data.enrollment_open)await tx.query('UPDATE courses SET visibility=$1,enrollment_open=$2,access_version=access_version+1,invite_hash=NULL,invite_version=invite_version+1 WHERE id=$3',[data.visibility,data.enrollment_open,cid]);
    return accessSettings(await one(tx,'SELECT * FROM courses WHERE id=$1',[cid]));
   });
  }
  @Post('courses/:id/invite') invite(@Req() req:any,@Param('id') cid:string,@Body() body:unknown){
   const data=parse(z.object({expected_version:version}),body);
-  return db.transaction(async tx=>{const course=await lockCourse(tx,req.user,cid);checkVersion(course.invite_version,data.expected_version);if(course.visibility!=='private'||!course.enrollment_open)fail(409,'Chọn lớp riêng và mở đăng ký trước khi tạo mã');
+  return db.transaction(async tx=>{const course=await lockCourse(tx,req.user,cid);checkVersion(course.invite_version,data.expected_version);if(course.archived_at||course.visibility!=='private'||!course.enrollment_open)fail(409,'Chọn lớp riêng và mở đăng ký trước khi tạo mã');
    const code=newInvite();await tx.query('UPDATE courses SET invite_hash=$1,invite_version=invite_version+1 WHERE id=$2',[inviteHash(code),cid]);return {course_id:cid,code,invite_version:course.invite_version+1};
   });
  }

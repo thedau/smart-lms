@@ -12,12 +12,12 @@ export const accessSettings=(course:any)=>({course_id:course.id,visibility:cours
 export async function joinPublic(sql:Sql,user:User,courseId:string){
  requireRole(user,'student');const course=await one(sql,'SELECT * FROM courses WHERE id=$1 FOR UPDATE',[id(courseId)]);if(!course)fail(404,'Không tìm thấy khóa học');
  if(await one(sql,'SELECT 1 FROM enrollments WHERE course_id=$1 AND student_id=$2',[courseId,user.id]))return {enrolled:true,course_id:courseId};
- if(course.visibility==='private')fail(403,'Lớp riêng cần mã mời của giảng viên');if(!course.enrollment_open)fail(409,'Lớp đã đóng đăng ký');
+ if(course.archived_at)fail(409,'Khóa học đã lưu trữ');if(course.visibility==='private')fail(403,'Lớp riêng cần mã mời của giảng viên');if(course.archived_at)fail(409,'Khóa học đã lưu trữ');if(!course.enrollment_open)fail(409,'Lớp đã đóng đăng ký');
  await sql.query('INSERT INTO enrollments(course_id,student_id) VALUES($1,$2) ON CONFLICT DO NOTHING',[courseId,user.id]);return {enrolled:true,course_id:courseId};
 }
 export async function joinWithInvite(sql:Sql,user:User,code:string){
  requireRole(user,'student');const course=await one(sql,"SELECT * FROM courses WHERE invite_hash=$1 AND visibility='private' FOR UPDATE",[inviteHash(code)]);
- if(!course)fail(404,'Mã mời không hợp lệ hoặc đã được thay thế');if(!course.enrollment_open)fail(409,'Lớp đã đóng đăng ký');
+ if(!course)fail(404,'Mã mời không hợp lệ hoặc đã được thay thế');if(course.archived_at)fail(409,'Khóa học đã lưu trữ');if(!course.enrollment_open)fail(409,'Lớp đã đóng đăng ký');
  await sql.query('INSERT INTO enrollments(course_id,student_id) VALUES($1,$2) ON CONFLICT DO NOTHING',[course.id,user.id]);return {enrolled:true,course_id:course.id};
 }
 export async function noteSource(sql:Sql,courseId:string,lessonId?:string,documentId?:string){

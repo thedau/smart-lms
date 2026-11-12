@@ -1,3 +1,4 @@
+import {ReleaseReadiness1794182400000} from './readiness.migration';
 import 'reflect-metadata';
 import { DataSource, EntityManager, MigrationInterface, QueryRunner } from 'typeorm';
 import { config } from './config';
@@ -92,7 +93,7 @@ export class ExamAuthoring1793836800002 implements MigrationInterface {
  CREATE UNIQUE INDEX idx_exam_create_request ON exams(created_by,create_request_id) WHERE create_request_id IS NOT NULL;`);}
  async down():Promise<void>{throw new Error('Restore a reviewed backup rather than deleting exam creation receipts');}
 }
-export const db = new DataSource({type:'postgres',url:config.databaseUrl,ssl:config.ssl,synchronize:false,migrations:[InitialSchema1792713600000,DraftAnswers1792713600001,ChatHistory1793606400000,ExamDraftVersion1793664000000,Classroom1793664000001,PersonalStudy1793836800000,QuestionImports1793836800001,ExamAuthoring1793836800002],extra:{max:Number(process.env.DB_POOL_SIZE || 15),statement_timeout:30000,connectionTimeoutMillis:10000}});
+export const db = new DataSource({type:'postgres',url:config.databaseUrl,ssl:config.ssl,synchronize:false,migrations:[InitialSchema1792713600000,DraftAnswers1792713600001,ChatHistory1793606400000,ExamDraftVersion1793664000000,Classroom1793664000001,PersonalStudy1793836800000,QuestionImports1793836800001,ExamAuthoring1793836800002,ReleaseReadiness1794182400000],extra:{max:Number(process.env.DB_POOL_SIZE || 15),statement_timeout:30000,connectionTimeoutMillis:10000}});
 export type Sql=Pick<EntityManager,'query'>;
 export const one=async(sql:Sql,query:string,params:unknown[]=[]):Promise<any> => (await sql.query(query,params))[0];
 export async function connect() {

@@ -2,9 +2,9 @@ name: Smart LMS
 on:
   push:
     branches: [main]
-    paths: ['backend/**', 'frontend/**', 'scripts/**', 'deploy/**', 'render.yaml', 'package*.json', '.github/workflows/smart-lms.yml']
+    paths: ['backend/**', 'frontend/**', 'scripts/**', 'deploy/**', 'render.yaml', 'package*.json', 'tests/**', 'playwright.config.ts', '.github/workflows/smart-lms.yml']
   pull_request:
-    paths: ['backend/**', 'frontend/**', 'scripts/**', 'deploy/**', 'render.yaml', 'package*.json', '.github/workflows/smart-lms.yml']
+    paths: ['backend/**', 'frontend/**', 'scripts/**', 'deploy/**', 'render.yaml', 'package*.json', 'tests/**', 'playwright.config.ts', '.github/workflows/smart-lms.yml']
   workflow_dispatch:
     inputs:
       deploy:
@@ -19,17 +19,8 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: pgvector/pgvector:pg17
-        env: {POSTGRES_USER: lms, POSTGRES_PASSWORD: lms_ci_only, POSTGRES_DB: lms}
-        ports: ['5432:5432']
-        options: >-
-          --health-cmd "pg_isready -U lms -d lms"
-          --health-interval 5s
-          --health-retries 15
     env:
-      DATABASE_URL: postgresql://lms:lms_ci_only@localhost:5432/lms
+      DATABASE_URL: postgresql://lms:lms_ci_only@127.0.0.1:55439/lms
       JWT_SECRET: ci-only-test-secret-at-least-thirty-two-characters
       SEED_DEMO: 'true'
       STORAGE_PROVIDER: local
@@ -39,6 +30,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: {node-version: '22', cache: npm, cache-dependency-path: '**/package-lock.json'}
+      - name: Start native PostgreSQL with pgvector
+        run: bash scripts/setup-ci-postgres.sh
+      - name: Check native release scripts
+        run: bash -n deploy/release.sh scripts/setup-ci-postgres.sh
       - name: Install backend build tools in production environment
         run: npm ci --include=dev
         working-directory: backend
@@ -81,6 +76,14 @@ jobs:
         run: node scripts/course-progress.integration.mjs
       - name: Test exam authoring receipts and revision locks
         run: node scripts/exam-authoring.integration.mjs
+      - name: Test old-data upgrade and release readiness
+        run: npm run test:readiness
+      - name: Restore database, pgvector and documents into fresh databases
+        run: node scripts/backup.integration.mjs
+      - name: Install browser for UI tests
+        run: npx playwright install --with-deps chromium
+      - name: Test teacher, student and mobile journeys
+        run: npm run test:ui
       - name: Test multi-turn chat and recovery with local provider
         run: node scripts/chat-provider.integration.mjs
       - name: Test first-admin bootstrap with PostgreSQL
@@ -93,7 +96,12 @@ jobs:
           npm run test:integration
       - uses: actions/upload-artifact@v4
         if: failure()
-        with: {name: api-log, path: /tmp/lms-api.log}
+        with:
+          name: verification-logs
+          path: |
+            /tmp/lms-api.log
+            playwright-report/
+            test-results/
   deploy:
     if: github.event_name == 'workflow_dispatch' && inputs.deploy && github.ref == 'refs/heads/main'
     needs: check

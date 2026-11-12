@@ -1,3 +1,4 @@
+import {freezeExam} from './exam-authoring';
 import bcrypt from 'bcryptjs';
 import {db,one} from './db';
 import {storeUpload} from './storage';
@@ -9,7 +10,7 @@ import {vector} from './jobs';
 const curricula=[
  {title:'Điện toán đám mây trên AWS',description:'Từ kiến trúc cloud đến hệ thống thực tế: EC2, S3, RDS, IAM, VPC và vận hành an toàn. Học bằng tình huống của Smart LMS.',lessons:[
   ['Nền tảng điện toán đám mây','Cloud fundamentals','Điện toán đám mây cung cấp tài nguyên CNTT theo nhu cầu qua Internet. Người dùng trả tiền theo mức sử dụng. IaaS cung cấp máy chủ, mạng và lưu trữ; PaaS quản lý nền tảng ứng dụng; SaaS cung cấp phần mềm hoàn chỉnh. AWS Region là vùng địa lý độc lập, gồm nhiều Availability Zone. Thiết kế đa AZ giúp tăng khả năng sẵn sàng.'],
-  ['Vận hành ứng dụng với Amazon EC2','Compute','Amazon EC2 cung cấp máy chủ ảo có thể thay đổi kích thước. Instance chạy backend NestJS và nginx trong Docker. Security Group là tường lửa trạng thái ở cấp tài nguyên. Chỉ mở cổng cần thiết, sử dụng Systems Manager để quản trị thay SSH công khai. IAM Role cấp quyền tạm thời cho EC2 để truy cập dịch vụ AWS.'],
+  ['Vận hành ứng dụng với Amazon EC2','Compute','Amazon EC2 cung cấp máy chủ ảo có thể thay đổi kích thước. Instance chạy backend NestJS và nginx bằng dịch vụ hệ thống. Security Group là tường lửa trạng thái ở cấp tài nguyên. Chỉ mở cổng cần thiết, sử dụng Systems Manager để quản trị thay SSH công khai. IAM Role cấp quyền tạm thời cho EC2 để truy cập dịch vụ AWS.'],
   ['Lưu trữ tài liệu với Amazon S3','Storage','Amazon S3 là dịch vụ lưu trữ đối tượng. Bucket giữ các object gồm dữ liệu, key và metadata. Bật Block Public Access, mã hóa SSE-S3 và giới hạn quyền IAM. Pre-signed URL cho phép tải tài liệu private trong thời gian ngắn. Versioning giúp khôi phục khi ghi đè hoặc xóa nhầm. CloudFront kết hợp Origin Access Control để phân phối frontend từ bucket private.'],
   ['Cơ sở dữ liệu và mạng riêng','Database & Networking','Amazon RDS quản lý PostgreSQL, backup và bảo trì hệ quản trị cơ sở dữ liệu. Đặt RDS trong private subnet với Public access bằng No. Security Group của RDS chỉ nhận TCP 5432 từ Security Group backend. VPC là mạng ảo riêng. Public subnet có route tới Internet Gateway; private subnet không có route Internet trực tiếp. pgvector lưu embedding và tìm kiếm tương đồng cosine.'],
   ['Bảo mật theo mô hình trách nhiệm chung','Security','AWS bảo vệ hạ tầng vật lý của cloud; khách hàng bảo vệ dữ liệu, danh tính và cấu hình tài nguyên trong cloud. Nguyên tắc đặc quyền tối thiểu chỉ cấp quyền cần thiết. Bật MFA cho tài khoản root, không lưu access key trong mã nguồn. JWT cần thời hạn ngắn, refresh token phải được băm và có thể thu hồi. Mật khẩu được băm bằng bcrypt.'],
@@ -51,6 +52,7 @@ async function seed(){
     const essay=await insertQuestion(course.id,{type:'essay',topic:'Security',content:'Mô tả ba biện pháp bảo vệ tài liệu và cơ sở dữ liệu của Smart LMS trên AWS.',options:{},correct_answer:'S3 private, pre-signed URL; RDS private subnet, Security Group chỉ backend; IAM Role đặc quyền tối thiểu.',rubric:'1 điểm: S3 private và pre-signed URL. 1 điểm: RDS private subnet, Security Group chỉ backend. 1 điểm: IAM Role và đặc quyền tối thiểu.',explanation:'Bảo vệ cả dữ liệu, mạng và danh tính.',status:'approved',document_id:doc.id});
     const exam=await one(db,"INSERT INTO exams(course_id,title,duration_min,open_at,close_at) VALUES($1,'Kiểm tra kiến thức AWS',30,now()-interval '1 day',now()+interval '365 days') RETURNING *",[course.id]);
     for(const [i,q] of [...questions.slice(0,4),essay].entries())await db.query('INSERT INTO exam_questions(exam_id,question_id,points,order_no) VALUES($1,$2,$3,$4)',[exam.id,q.id,q.type==='essay'?3:1.75,i]);
+    await freezeExam(db,exam.id);
    }
   }
   await db.query("INSERT INTO app_settings(key,value) VALUES('demo_seed_v1','complete')");console.log('Demo seed complete: admin, teacher, student accounts created; change/remove published demo credentials before public deployment.');

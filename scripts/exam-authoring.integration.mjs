@@ -12,6 +12,7 @@ try{
  for(const user of [teacher,student,admin])await sql.query('INSERT INTO users VALUES($1)',[user.id]);await sql.query('INSERT INTO courses VALUES($1,$3),($2,$3)',[course,other,teacher.id]);
  for(const n of [20,21])await sql.query("INSERT INTO questions VALUES($1,$2,'mcq','SQL',$3,'{}','A','','','approved')",[uuid(n),course,'Câu '+n]);
  await sql.query('INSERT INTO exams(id,course_id,title,duration_min,open_at,close_at) VALUES($1,$2,$3,20,$4,$5)',[uuid(30),course,'Đề cũ',input.open_at,input.close_at]);await new ExamAuthoring1793836800002().up({query:text=>database.exec(text)});assert.equal((await sql.query('SELECT revision FROM exams'))[0].revision,0);checks++;
+ await database.exec("ALTER TABLE exams ADD COLUMN publication_state text NOT NULL DEFAULT 'published',ADD COLUMN published_at timestamptz,ADD COLUMN content_snapshot jsonb NOT NULL DEFAULT '[]';");
  const created=await tx(conn=>createAuthoredExam(conn,teacher,course,input,uuid(40)));assert.equal(created.question_count,2);assert.equal(created.total_points,3.25);assert.ok(!('create_digest'in created)&&!('create_request_id'in created));checks++;
  const again=await tx(conn=>createAuthoredExam(conn,teacher,course,input,uuid(40)));assert.equal(again.id,created.id);assert.equal((await sql.query('SELECT * FROM exams')).length,2);checks++;
  await assert.rejects(tx(conn=>createAuthoredExam(conn,teacher,course,{...input,title:'Khác'},uuid(40))));await assert.rejects(tx(conn=>createAuthoredExam(conn,teacher,other,input,uuid(40))));checks++;

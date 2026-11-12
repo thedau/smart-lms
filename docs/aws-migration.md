@@ -4,11 +4,11 @@ Profile production: `deploy/.env.aws.example`, có `DEPLOYMENT_TARGET=aws` để
 
 | Thành phần hiện tại | AWS |
 |---|---|
-| Render / NestJS | EC2 + Docker + nginx, API qua CloudFront |
+| Render / NestJS | EC2 + Node.js/systemd + nginx, API qua CloudFront |
 | Neon PostgreSQL + pgvector | RDS PostgreSQL private + pgvector |
 | Supabase Storage / R2 / uploads local | S3 private, giữ nguyên storage_key |
 | Gemini / HTTP AI | Bedrock Converse + Titan Text Embeddings V2 |
-| Log trên host | CloudWatch Logs |
+| Log trên host | systemd journal; cấu hình bộ thu CloudWatch trước vận hành |
 | Đăng nhập NestJS/JWT và jobs PostgreSQL | Chạy cùng backend và RDS trên AWS |
 
 Không cần đổi sang Cognito hoặc DynamoDB: database, tài khoản, phân quyền và job hiện tại tiếp tục hoạt động với cùng API. Frontend đang giữ URL Render hiện tại làm mặc định để push mã không chuyển traffic sớm. Workflow deploy AWS đặt rõ `VITE_API_BASE=/api/v1` để dùng API cùng origin CloudFront. Nếu tiếp tục ở Cloudflare Pages, đặt biến build `VITE_API_BASE=https://YOUR_DISTRIBUTION.cloudfront.net/api/v1` và `CORS_ORIGINS` backend thành origin Pages chính xác. Hoặc deploy frontend lên S3 bằng workflow AWS hiện có.
@@ -17,11 +17,10 @@ Không cần đổi sang Cognito hoặc DynamoDB: database, tài khoản, phân 
 
 Tạo stack theo [aws-deployment.md](aws-deployment.md), cấu hình RDS CA và `.env` ngoài release. Không tạo tài nguyên tự động khi chạy build, test hoặc `config:check`.
 
-Trên EC2, từ thư mục `deploy` của release đã tải lên:
+Trên EC2, từ thư mục `backend` của release đã tải lên, sau khi cài dependencies và build:
 
 ```bash
-docker compose -f compose.aws.yml build backend
-docker compose -f compose.aws.yml run --rm --no-deps backend npm run config:check
+node --env-file=/opt/smart-lms/shared/.env dist/check-config.js
 ```
 
 Lệnh này kiểm tra cấu hình offline; không chứng minh quyền IAM, kết nối RDS hay model access. Kiểm tra thực tế ở bước 5.
@@ -60,7 +59,7 @@ Lệnh đầu chỉ đọc danh sách document từ database và báo kế hoạ
 
 Nếu đã có vector Gemini/demo, không chỉ sửa tên model: vector từ hai model không dùng chung được. Đặt `EMBEDDING_DIMENSIONS` bằng giá trị database hiện có (Titan V2 hỗ trợ 256, 512, 1024), chọn model Titan V2 trong profile AWS. Nếu database cũ dùng số chiều khác, cần migration schema được rà soát riêng trước.
 
-Sau khi drain jobs và dừng **mọi API/worker** trên cả host cũ và mới, chạy từ backend hoặc container one-off:
+Sau khi drain jobs và dừng **mọi API/worker** trên cả host cũ và mới, chạy từ backend hoặc phiên bảo trì riêng:
 
 ```bash
 npm run embeddings:reindex
@@ -74,11 +73,11 @@ Chế độ mặc định chỉ báo số chunks, không gọi model. `--apply` 
 Chạy migration và release theo hướng dẫn AWS. Không khởi động API mới trước khi copy tài liệu và reindex hoàn tất. Từ thư mục deploy:
 
 ```bash
-docker compose -f compose.aws.yml run --rm --no-deps backend npm run storage:check
-docker compose -f compose.aws.yml run --rm --no-deps backend npm run ai:check
+node --env-file=/opt/smart-lms/shared/.env dist/check-storage.js
+node --env-file=/opt/smart-lms/shared/.env dist/check-ai.js
 ```
 
-`storage:check` upload/read/signed-download rồi xóa file riêng tại `courses/healthchecks/*`; `ai:check` gọi embedding và generation với dữ liệu tổng hợp. Hai lệnh này dùng tài nguyên AWS thật. Sau đó xác nhận health qua CloudFront, đăng nhập tài khoản cũ, đọc/tải PDF cũ, upload mới, tạo quiz/chat, kiểm tra quyền giảng viên/sinh viên và log CloudWatch.
+`storage:check` upload/read/signed-download rồi xóa file riêng tại `courses/healthchecks/*`; `ai:check` gọi embedding và generation với dữ liệu tổng hợp. Hai lệnh này dùng tài nguyên AWS thật. Sau đó xác nhận health qua CloudFront, đăng nhập tài khoản cũ, đọc/tải PDF cũ, upload mới, tạo quiz/chat, kiểm tra quyền giảng viên/sinh viên và log journal và bộ thu CloudWatch nếu đã cấu hình.
 
 Chỉ đổi frontend sang API AWS sau khi kiểm tra đạt. Giữ backup và host cũ trong thời gian đối soát. Nếu rollback, dừng ghi host mới, đối soát dữ liệu mới rồi mới mở lại host cũ để tránh hai database phân kỳ. Không xóa nguồn trong đợt chuyển đầu.
 

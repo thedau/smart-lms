@@ -1,3 +1,18 @@
+# Kiểm chứng hiện hành — 12/11/2026
+
+Đợt hiện tại chuyển toàn bộ runtime sang Node.js/PostgreSQL trực tiếp; CI tự cài PostgreSQL 17 và pgvector trên runner Linux, triển khai chuẩn bị bằng systemd/nginx. Chưa thực thi triển khai AWS hoặc chuyển traffic.
+
+- Build backend/frontend và 105 unit tests đạt.
+- 47 kiểm tra nâng dữ liệu cũ, đề chốt, công bố, lịch sử điểm, phân quyền, lưu trữ lớp, thu hồi phiên và SMTP cục bộ đạt.
+- 40 kiểm tra riêng cho soạn đề, lịch và tiến độ lớp đạt.
+- Hai hành trình giao diện desktop/mobile đạt: giảng viên công bố/chấm/sửa điểm/lưu trữ; sinh viên học/tìm/nộp/xem điểm; điều hướng mobile và tài khoản.
+- Diễn tập PostgreSQL 18 riêng: 31 kiểm tra đạt, 26 bảng và byte tài liệu khớp sau phục hồi. Máy cục bộ chưa có pgvector; fixture riêng cho embedding dùng real[]. CI phải kiểm tra vector thật trước khi công nhận bản phát hành đầy đủ.
+- Shell release/CI đạt kiểm tra cú pháp; CloudFormation cfn-lint đạt và cfn-guard PASS với ba quy tắc hiện có (S3 mã hóa/chặn public, RDS private). Các kiểm tra này không xác nhận vận hành thực tế hoặc quyền/quota AWS.
+- Đang chờ kết quả API đầy đủ và CI cho commit mới. SMTP thật chưa cấu hình; thử SMTP chỉ gửi tới hộp thư cục bộ. Chưa kiểm tra vận hành Linux/systemd trên EC2 thật.
+- Audit dependency hiện có ba cảnh báo mức moderate theo chuỗi glob/minimatch/TypeORM; không có high/critical. Không nâng phiên bản ORM lớn trong đợt thay runtime.
+
+Các phần dưới là ghi nhận lịch sử theo thời điểm, có thể mô tả cấu hình trước đây.
+
 # Nhật ký kết quả kiểm tra
 
 ## Soạn, sửa và tạo bản sao bài kiểm tra ngày 05/11/2026
@@ -83,7 +98,7 @@
 - Thêm kiểm tra cấu hình AWS offline trước release, sao chép file có SHA-256/conditional PUT và tạo lại embedding theo transaction. Các lệnh chuyển dữ liệu mặc định chỉ xem trước, không tự gọi model hoặc sao chép file. Chưa chạy `--apply` trên dữ liệu thật.
 - Backend/frontend build đạt; 27/27 unit test đạt; 8/8 kiểm tra reindex bằng PostgreSQL/pgvector tạm đạt, bao gồm lỗi model giữa chừng, sai chiều, vector lỗi và jobs đang hoạt động. Rollback giữ nguyên vector, nội dung và identity cũ.
 - Toàn luồng API đạt 152 kiểm tra bằng PGlite/pgvector cùng API trên cổng riêng và thư mục uploads tạm, không dùng database hoặc tài liệu hiện tại. Đây không phải kiểm thử tải RDS.
-- CloudFormation đạt cfn-lint 1.58.0; git diff không có lỗi whitespace. Chưa có AWS CLI/session cấu hình trên máy nên chưa tạo stack, chuyển Neon/Supabase thật hoặc kiểm chứng S3/RDS/Bedrock trên tài khoản đích. Docker daemon cũng chưa chạy; build container/release cần kiểm tra trên EC2.
+- CloudFormation đạt cfn-lint 1.58.0; git diff không có lỗi whitespace. Chưa có AWS CLI/session cấu hình trên máy nên chưa tạo stack, chuyển Neon/Supabase thật hoặc kiểm chứng S3/RDS/Bedrock trên tài khoản đích. môi trường máy chủ cũng chưa chạy; build container/release cần kiểm tra trên EC2.
 - Quy trình triển khai và chuyển dữ liệu: [aws-deployment.md](aws-deployment.md), [aws-migration.md](aws-migration.md).
 
 ## Thời gian chờ Gemini ngày 26/10/2026
@@ -136,7 +151,7 @@
 - Test hồi quy xác nhận AWS S3 giữ IAM/default credential chain và AES256; R2 giữ region `auto` và credentials riêng; local không cần cloud secrets.
 - `storage:check --help` chạy thành công và đã hướng dẫn biến Supabase. Có Blueprint/env mẫu cùng hướng dẫn tạo bucket private và thử upload/download thật.
 - Chưa gọi bucket Supabase thật, chưa tạo project/credentials hoặc deploy tới tài khoản của chủ dự án. Kết quả unit test không thay thế kiểm tra quyền truy cập và signed download trên dịch vụ thật.
-- Trước thay đổi Supabase, GitHub Actions của commit `42d61c3` đã đạt build/test và integration với PostgreSQL + pgvector container: https://github.com/thedau/smart-lms/actions/runs/40106929186. Thông tin chưa có remote CI trong phần lịch sử bên dưới là trạng thái cũ.
+- Trước thay đổi Supabase, GitHub Actions của commit `42d61c3` đã đạt build/test và integration với PostgreSQL + pgvector: https://github.com/thedau/smart-lms/actions/runs/40106929186. Thông tin chưa có remote CI trong phần lịch sử bên dưới là trạng thái cũ.
 
 ## Cập nhật R2 ngày 24/10/2026
 
@@ -161,7 +176,7 @@ Các kết quả bên dưới là lần kiểm tra trước khi bổ sung R2.
 | API health, Swagger, Vite HTML qua HTTP | HTTP200 |
 | `npm audit --omit=dev` backend | Không có cảnh báo tại lần kiểm tra |
 | CloudFormation `cfn-lint` | Không có lỗi/cảnh báo |
-| Hai cấu hình Docker Compose | Parse/interpolation đạt khi truyền env mẫu |
+| Cấu hình triển khai lịch sử | Đã thay bằng dịch vụ native; xem hướng dẫn hiện hành |
 | Workflow YAML và package manifests | Hợp lệ về cú pháp |
 
 Integration kiểm tra đăng nhập, quyền sinh viên, enrollment, ngân hàng câu hỏi, snapshot đề, đáp án không lộ trước nộp, điểm trắc nghiệm, nộp lặp, upload TXT, worker xử lý document, quiz nháp, job không được đọc bởi người khác, RAG có document source, download có hạn, AI đề xuất tự luận, giảng viên xác nhận và job AI không ghi đè điểm giảng viên. Kiểm tra quá hạn xác nhận server dùng draft cuối cùng đã lưu, bỏ qua nội dung sửa gửi sau thời gian đóng. Refresh token cũ bị từ chối sau rotation.
@@ -170,7 +185,6 @@ Số kiểm tra tích hợp có thể thay đổi nhẹ theo số lần polling 
 
 ## Chưa xác nhận
 
-- Docker CLI có sẵn nhưng Docker Desktop/daemon chưa chạy được trên máy, nên chưa build/run image thực tế. CI đã được chuẩn bị để chạy integration với PostgreSQL container đầy đủ; chưa có lần GitHub Actions chạy trên remote repository.
 - Chưa tạo tài nguyên hoặc triển khai AWS. `cfn-lint` kiểm tra template, không bảo đảm quota, quyền tài khoản, giá hoặc model của tài khoản đích.
 - Chưa gọi Bedrock/HTTP provider thật. Bản local dùng demo có nhãn rõ; chưa có số liệu đánh giá chất lượng LLM hoặc load test RDS.
 - Công cụ trình duyệt bị từ chối quyền truy cập địa chỉ local. Chưa xác nhận bố cục và thao tác bằng trình duyệt; không có ảnh chụp giao diện được xác minh. Frontend đã build, được kiểm tra hợp đồng dữ liệu với API và phục vụ HTML thành công.

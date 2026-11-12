@@ -18,7 +18,7 @@ function queryParts(user:User,query:ScheduleQuery,now:Date){
    WHEN e.close_at<=$6 THEN 'closed' WHEN e.open_at>$6 THEN 'upcoming' ELSE 'open' END AS state
   FROM exams e JOIN courses c ON c.id=e.course_id
   LEFT JOIN submissions s ON s.exam_id=e.id AND s.student_id=$2 AND $1='student'
-  WHERE ${scheduleScope} AND e.open_at<$4 AND e.close_at>$3 AND ($5::uuid IS NULL OR e.course_id=$5)),
+  WHERE ${scheduleScope} AND c.archived_at IS NULL AND e.publication_state='published' AND e.open_at<$4 AND e.close_at>$3 AND ($5::uuid IS NULL OR e.course_id=$5)),
   filtered AS (SELECT * FROM scoped WHERE $7='all' OR state=$7)`;
  return {params,cte};
 }
@@ -29,7 +29,7 @@ export async function scheduleItems(sql:Sql,user:User,query:ScheduleQuery,now:Da
 export async function scheduleList(sql:Sql,user:User,query:ScheduleQuery,now:Date){
  const {params,cte}=queryParts(user,query,now);
  const count=await one(sql,`${cte} SELECT count(*)::int AS total FROM filtered`,params);
- const courses=await sql.query(`SELECT c.id,c.title FROM courses c WHERE ${scheduleScope} ORDER BY lower(c.title),c.id`,[user.role,user.id]);
+ const courses=await sql.query(`SELECT c.id,c.title FROM courses c WHERE ${scheduleScope} AND c.archived_at IS NULL ORDER BY lower(c.title),c.id`,[user.role,user.id]);
  return {items:await scheduleItems(sql,user,query,now),...count,courses,server_now:now.toISOString(),page:query.page,limit:query.limit};
 }
 

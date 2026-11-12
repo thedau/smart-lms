@@ -196,6 +196,10 @@ Resources:
   Instance:
     Type: AWS::EC2::Instance
     DependsOn: InternetRoute
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Run the API as an unprivileged native service behind a loopback proxy.
+        must: [Node.js 22, systemd restart policy, private runtime configuration]
     Properties:
       ImageId: !Ref AmiId
       InstanceType: t3.small
@@ -209,13 +213,15 @@ Resources:
         Fn::Base64: |
           #!/bin/bash
           set -eu
-          dnf install -y docker git unzip
-          systemctl enable --now docker
-          mkdir -p /usr/local/lib/docker/cli-plugins /opt/smart-lms/shared/certs /opt/smart-lms/releases
-          curl -fL https://github.com/docker/compose/releases/download/v2.39.4/docker-compose-linux-x86_64 -o /usr/local/lib/docker/cli-plugins/docker-compose
-          chmod +x /usr/local/lib/docker/cli-plugins/docker-compose
+          dnf install -y nodejs22 nodejs22-npm nginx git unzip gettext
+          alternatives --set node /usr/bin/node-22
+          id smart-lms >/dev/null 2>&1 || useradd --system --home-dir /opt/smart-lms --shell /sbin/nologin smart-lms
+          mkdir -p /opt/smart-lms/shared/certs /opt/smart-lms/shared/uploads /opt/smart-lms/releases
+          chown root:smart-lms /opt/smart-lms/shared
+          chmod 750 /opt/smart-lms/shared
+          chown smart-lms:smart-lms /opt/smart-lms/shared/uploads
           curl -fL https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem -o /opt/smart-lms/shared/certs/global-bundle.pem
-          chmod 700 /opt/smart-lms/shared
+          chmod 644 /opt/smart-lms/shared/certs/global-bundle.pem
   Address:
     Type: AWS::EC2::EIP
     DependsOn: GatewayLink

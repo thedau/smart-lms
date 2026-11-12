@@ -5,12 +5,12 @@ import { clearExamDrafts } from './exam-state';
 
 export type Role = 'admin' | 'teacher' | 'student';
 export interface User { id: string; email: string; full_name: string; role: Role; created_at?: string; }
-export interface Course { id: string; title: string; description: string; teacher_id: string; teacher?: User; teacher_name?: string; enrolled?: boolean; is_enrolled?: boolean; lesson_count?: number; student_count?: number; enrollment_count?: number; completed_lessons?: number; unread_announcements?: number; visibility?: 'public'|'private'; enrollment_open?: boolean; }
+export interface Course { archived_at?:string|null; lifecycle_version?:number; id: string; title: string; description: string; teacher_id: string; teacher?: User; teacher_name?: string; enrolled?: boolean; is_enrolled?: boolean; lesson_count?: number; student_count?: number; enrollment_count?: number; completed_lessons?: number; unread_announcements?: number; visibility?: 'public'|'private'; enrollment_open?: boolean; }
 export interface Lesson { id: string; title: string; content: string; topic: string; order_no: number; completed?: boolean; }
 export interface Material { id: string; filename: string; mime_type?: string; status: string; error?: string; error_message?: string; created_at: string; }
 export interface Question { id: string; type: 'mcq' | 'essay'; topic: string; content: string; options?: Record<string, string> | string[]; correct_answer?: string; rubric?: string; explanation?: string; status?: string; ai_generated?: boolean; points?: number; }
-export interface Exam { id: string; title: string; duration_min: number; open_at?: string; close_at?: string; question_count?: number; questions?: Question[]; submission?: Submission; }
-export interface Answer { id: string; question_id: string; answer_text: string; score?: number; feedback?: string; ai_feedback?: string; graded_by?: string; question?: Question; points?: number; ai_suggestion?: {score:number;feedback:string;provider:string}; }
+export interface Exam { revision?:number; publication_state?:string; id: string; title: string; duration_min: number; open_at?: string; close_at?: string; question_count?: number; questions?: Question[]; submission?: Submission; }
+export interface Answer { grade_revision?:number; id: string; question_id: string; answer_text: string; score?: number; feedback?: string; ai_feedback?: string; graded_by?: string; question?: Question; points?: number; ai_suggestion?: {score:number;feedback:string;provider:string}; }
 export interface Submission { id: string; exam_id: string; student_id?: string; student?: User; student_name?: string; exam?: Exam; exam_title?: string; status?: string; draft_answers?: {question_id:string;answer_text:string}[]; draft_version?:number; draft_saved_at?:string|null; server_now?:string; started_at?: string; deadline_at?: string; submitted_at?: string; total_score?: number; max_score?: number; answers?: Answer[]; questions?: (Question & {question_id?:string})[]; }
 export interface Job { id?: string; job_id?: string; status: string; error?: string; error_message?: string; result?: unknown; }
 

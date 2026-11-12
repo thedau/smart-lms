@@ -13,7 +13,7 @@ Trình duyệt → Cloudflare Pages (React/Vite)
                 NestJS → Supabase Storage (file private)
 ```
 
-Cloudflare Pages host phần giao diện. Backend hiện là Node.js server có worker polling bằng interval, bcrypt và trích xuất PDF/DOCX; chọn môi trường Node.js thường để giữ luồng đang chạy. Cloudflare Workers có Node.js compatibility nhưng chuyển sang đó vẫn cần điều chỉnh bootstrap, tác vụ nền, lưu tệp và ngân sách CPU. Workers Free hiện có100.000 request/ngày và10ms CPU/request; không coi đây là cấu hình tương đương một container NestJS. [Cloudflare limits](https://developers.cloudflare.com/workers/platform/limits/), [Node HTTP API](https://developers.cloudflare.com/workers/runtime-apis/nodejs/http/).
+Cloudflare Pages host phần giao diện. Backend hiện là Node.js server có worker polling bằng interval, bcrypt và trích xuất PDF/DOCX; chọn môi trường Node.js thường để giữ luồng đang chạy. Cloudflare Workers có Node.js compatibility nhưng chuyển sang đó vẫn cần điều chỉnh bootstrap, tác vụ nền, lưu tệp và ngân sách CPU. Workers Free hiện có100.000 request/ngày và10ms CPU/request; không coi đây là cấu hình tương đương một máy chủ NestJS. [Cloudflare limits](https://developers.cloudflare.com/workers/platform/limits/), [Node HTTP API](https://developers.cloudflare.com/workers/runtime-apis/nodejs/http/).
 
 ## Database miễn phí
 

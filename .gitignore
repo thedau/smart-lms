@@ -20,3 +20,6 @@ Thumbs.db
 
 # PDF.js assets are copied from the locked dependency during dev/build
 frontend/public/pdfjs/
+
+playwright-report/
+test-results/
