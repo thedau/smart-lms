@@ -35,3 +35,14 @@ Chi tiết: [thư viện](security-dependencies.md), [nghiệm thu](acceptance.m
 - [x] Yêu cầu xem lại điểm và quyết định có lưu vết.
 
 Chi tiết và bằng chứng bản cuối: [teaching-todo.md](teaching-todo.md), [verification.md](verification.md). Những bước vận hành và nghiệm thu thật đã ghi tạm hoãn ở trên vẫn giữ nguyên trạng thái.
+
+## Đợt nối quy trình và công cụ lớp học
+
+- [x] Trang Việc cần làm và khối công việc trên tổng quan.
+- [x] Lịch chung bài thi/bài tập, ICS và nhắc hạn trong web.
+- [x] Chấm bài tập theo tiêu chí, lịch sử và phúc khảo theo điểm thành phần.
+- [x] Gia hạn riêng cho bài thi/bài tập, đồng bộ hạn và bảo vệ thời điểm công bố đáp án.
+- [x] Lọc/CSV/ZIP các lần nộp chính thức và nhận xét mẫu.
+- [x] Sao chép nội dung lớp thành lớp riêng mới, giữ dữ liệu học viên ở lớp gốc.
+
+Hướng dẫn và bằng chứng: [course-workflows.md](course-workflows.md), [workflows-next.md](workflows-next.md), [verification.md](verification.md).

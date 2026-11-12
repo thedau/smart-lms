@@ -44,3 +44,9 @@ Bổ sung `tests/ui/teaching.spec.ts`: giao bài tập, lưu văn bản/tệp, n
 Kiểm tra quyền/lịch sử/nâng cấp và gửi đồng thời nằm trong `scripts/teaching.integration.mjs` và `scripts/teaching-api.integration.mjs`. Quy trình sử dụng và giới hạn tại [teaching-workflows.md](teaching-workflows.md); bằng chứng CI được ghi trong [verification.md](verification.md).
 
 CI của bản `cf2316c` đã đạt cả bốn hành trình: [kết quả kiểm chứng](https://github.com/thedau/smart-lms/actions/runs/43202422323). Không thực thi triển khai.
+
+## Nghiệm thu quy trình lớp học — 12/11/2026
+
+Hai kịch bản tại `tests/ui/workflows.spec.ts` kiểm tra Việc cần làm → lịch bài tập → chấm theo tiêu chí; và gia hạn riêng → nộp bài → lọc danh sách → tải ZIP → dùng nhận xét mẫu → sao chép lớp riêng/nháp. Màn hình điện thoại được kiểm tra tràn ngang. Các kịch bản cũ tiếp tục kiểm tra lớp riêng, bảo mật phiên, bài thi, công bố điểm và phúc khảo. Bộ kiểm thử giữ nguyên giới hạn API thực và chờ cửa sổ hạn mức khi cần. Xem [verification.md](verification.md) để lấy kết quả bản cuối.
+
+CI bản `794ff0e` đã đạt cả sáu hành trình trong một lượt, bao gồm hai hành trình mới: [kết quả](https://github.com/thedau/smart-lms/actions/runs/43211210932). Chưa thay thế nghiệm thu của giảng viên/sinh viên thật và chưa triển khai.

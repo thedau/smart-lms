@@ -1,3 +1,15 @@
+# Việc cần làm và công cụ lớp học — kiểm chứng 12/11/2026
+
+Bản `794ff0e` hoàn thiện nhóm 1–3 (công việc theo vai trò, lịch chung/nhắc hạn và tiêu chí chấm bài tập), sau đó nhóm 4–6 (gia hạn riêng có lịch sử, lọc/tải bài nộp và nhận xét mẫu, sao chép nội dung vào lớp riêng mới).
+
+Đã đạt cục bộ: build, 109 unit tests, 68 kiểm tra mới, 125 kiểm tra hồi quy giảng dạy, 48 readiness và 579 kiểm tra API đầy đủ. Kiểm tra API mới có các cặp ghi đồng thời cho gia hạn, điểm tiêu chí, mẫu nhận xét và sao chép; ZIP được giải nén và đối chiếu với lần nộp chính thức. Hai hành trình mới và các hành trình cũ đã đạt theo nhóm, với điều tiết thời gian theo hạn mức API thực.
+
+Diễn tập PostgreSQL 18 đạt 50 kiểm tra khôi phục đủ 42 bảng, hai khung nhìn hạn hiệu lực và byte tài liệu/bài nộp; vector trong diễn tập Windows là mảng thử nghiệm. Audit backend báo 0; JSZip được khai báo trực tiếp cùng phiên bản 3.10.2 đã có trước trong cây phụ thuộc.
+
+[CI bản `794ff0e` đã đạt toàn bộ](https://github.com/thedau/smart-lms/actions/runs/43211210932): 109 unit tests, 68 kiểm tra mới, 125 kiểm tra hồi quy giảng dạy, 48 readiness, 578 kiểm tra API, sáu hành trình giao diện và 50 kiểm tra khôi phục đủ 42 bảng/hai khung nhìn/tệp với pgvector thật. Số kiểm tra API có thể chênh nhẹ giữa các lần chạy do số lượt thăm dò tác vụ nền. Bước triển khai được bỏ qua theo cấu hình push. Hướng dẫn: [course-workflows.md](course-workflows.md). Chưa triển khai AWS, không thay đổi AI; email thật, máy chủ vận hành, sao lưu định kỳ và nghiệm thu người dùng thật vẫn tạm hoãn theo phạm vi đã thống nhất.
+
+Các ghi nhận bên dưới thuộc những đợt trước.
+
 # Sáu luồng giảng dạy — kiểm chứng 12/11/2026
 
 Bản chức năng `cf2316c` hoàn thiện công bố kết quả theo chính sách, bài tập nộp tệp và giữ các lần nộp, thông báo tập trung, tổng kết theo trọng số, hỏi đáp bài giảng và yêu cầu xem lại điểm. Bản đang soạn không thay thế lần nộp chính thức; chỉ chủ bài thấy phần chưa nộp. Lớp có bài làm hoặc nháp bài tập được bảo vệ khỏi xóa, dùng lưu trữ để giữ lịch sử.
