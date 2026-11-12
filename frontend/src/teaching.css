@@ -3,3 +3,5 @@
 .pending-score{font-size:clamp(1.25rem,4vw,2.5rem);overflow-wrap:anywhere}
 
 .teaching-panel{padding:22px}.teaching-panel>h2:first-child,.teaching-panel>h3:first-child{margin-top:0}.teaching-panel>p{line-height:1.65;overflow-wrap:anywhere}.teaching-panel .teaching-weight:last-child{border-bottom:0}@media(max-width:600px){.teaching-panel{padding:18px}.teaching-score{font-size:1.35rem}.teaching-weight strong{overflow-wrap:anywhere}}
+
+.teaching-toolbar{margin-top:18px}@media(max-width:600px){.course-detail-actions{flex-wrap:wrap;max-width:100%;min-width:0}}
