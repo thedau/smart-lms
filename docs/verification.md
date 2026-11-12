@@ -1,6 +1,6 @@
 # Cập nhật bảo mật và nghiệm thu — 12/11/2026
 
-Backend audit trước cập nhật có ba cảnh báo moderate; sau override phạm vi TypeORM → glob 14.0.2 → minimatch 11.0.1, audit toàn backend và runtime đều báo 0. Build đạt; 106 unit tests (gồm tương thích glob/TypeORM) và ba hành trình giao diện desktop/mobile đạt cục bộ. Đang chờ CI bản mới.
+Backend audit trước cập nhật có ba cảnh báo moderate; sau override phạm vi TypeORM → glob 14.0.2 → minimatch 11.0.1, audit toàn backend và runtime đều báo 0. Build đạt; 106 unit tests (gồm tương thích glob/TypeORM) và ba hành trình giao diện desktop/mobile đạt cục bộ. CI đạt toàn bộ trên commit `462f8cc`: [run 43155151073](https://github.com/thedau/smart-lms/actions/runs/43155151073), gồm audit runtime 0 cảnh báo, 106 unit tests, ba luồng giao diện, phục hồi PostgreSQL/pgvector và kiểm tra API đầy đủ.
 
 Đã mở rộng kiểm thử lớp riêng do giảng viên tạo trên giao diện, upload/xử lý tài liệu, hai sinh viên tham gia qua mã mời, hoàn thành bài học, ghi chú riêng và thu hồi mọi phiên. Chỉ dùng dữ liệu thử; chưa nghiệm thu bởi người dùng thật. Email/máy chủ/nơi sao lưu vận hành tạm gác theo yêu cầu.
 

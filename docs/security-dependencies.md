@@ -6,7 +6,7 @@ Giữ TypeORM 0.3.31 trong lockfile. Override chỉ chuỗi glob dưới TypeORM
 
 Override vượt phiên bản chính của thư viện phụ thuộc, vì vậy có kiểm tra tương thích thực tế: TypeORM nạp class/migration và JSON qua glob ở thư mục lồng nhau, tên Unicode, đường dẫn có khoảng trắng, bỏ qua `.d.ts` và xử lý mẫu không khớp. Các luồng database/API/giao diện được kiểm tra tiếp trong CI. Khi TypeORM cập nhật trực tiếp tới chuỗi phụ thuộc đã vá, rà lại để gỡ override thừa.
 
-Kết quả cục bộ: `npm audit` backend, gồm dependencies phát triển, báo 0 cảnh báo; `npm audit --omit=dev` cũng báo 0. Build đạt, 106 unit tests và ba hành trình giao diện đạt. Kết quả CI được ghi tại [verification.md](verification.md).
+Kết quả cục bộ: `npm audit` backend, gồm dependencies phát triển, báo 0 cảnh báo; `npm audit --omit=dev` cũng báo 0. Build đạt, 106 unit tests và ba hành trình giao diện đạt. CI xác nhận toàn bộ trên bản cài sạch: [run 43155151073](https://github.com/thedau/smart-lms/actions/runs/43155151073). Kết quả chi tiết tại [verification.md](verification.md).
 
 ```sh
 npm audit --prefix backend --omit=dev --audit-level=moderate

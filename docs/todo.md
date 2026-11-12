@@ -19,7 +19,7 @@ Phạm vi: hoàn thiện chức năng, giữ nguyên AI và chưa triển khai A
 
 - [x] Xử lý ba cảnh báo moderate: backend audit hiện báo 0; giữ TypeORM, cập nhật phụ thuộc đã vá và bổ sung kiểm tra tương thích.
 - [x] Nghiệm thu tự động lớp riêng, tài liệu, hai sinh viên, ghi chú riêng, bài thi, chấm điểm và thu hồi phiên: ba hành trình trình duyệt đạt cục bộ.
-- [ ] Xác nhận CI cho đợt cập nhật thư viện và nghiệm thu mới.
+- [x] CI đạt toàn bộ cho bản cập nhật thư viện và nghiệm thu: [kết quả](https://github.com/thedau/smart-lms/actions/runs/43155151073).
 - [ ] Nghiệm thu có giảng viên/sinh viên thật và dữ liệu đã ẩn danh: cần phiên xác nhận thực tế.
 - Tạm hoãn theo yêu cầu: email thật, kiểm tra máy chủ vận hành và cấu hình nơi lưu bản sao định kỳ.
 

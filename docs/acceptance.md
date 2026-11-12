@@ -17,6 +17,8 @@
 | UA11 | Đăng xuất mọi thiết bị thu hồi phiên ở trình duyệt khác | Đạt |
 | UA12 | Điều hướng mobile, trang tài khoản và thông báo email chưa được bật | Đạt |
 
+CI cũng đạt ba hành trình trên Linux: [run 43155151073](https://github.com/thedau/smart-lms/actions/runs/43155151073).
+
 Ba hành trình tương ứng nằm tại `tests/ui/acceptance.spec.ts` và `tests/ui/learning.spec.ts`. Trước khi chạy, build backend rồi cài trình duyệt kiểm thử. Runtime tự tạo dữ liệu tạm trên cổng 3011/5175; không dùng database đang học.
 
 ```sh
