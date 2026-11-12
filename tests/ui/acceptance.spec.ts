@@ -1,8 +1,10 @@
+import {waitForApiBudget} from './rate-limit';
 import {test,expect,type Page} from '@playwright/test';
 
 test('acceptance: teacher creates private class and material; students join, learn and keep private notes; all sessions revoke',async({page,request,browser})=>{
  test.setTimeout(120000);
  const origin=new URL(process.env.UI_TEST_URL||'http://127.0.0.1:5175').origin,base=origin+'/api/v1',suffix=Date.now(),password='Acceptance@12345';
+ await waitForApiBudget(request,origin,130);
  const learners=[];
  for(const index of [1,2]){
   const email=`acceptance-${suffix}-${index}@example.test`,response=await request.post(base+'/auth/register',{data:{email,password,full_name:`Sinh viên nghiệm thu ${index}`}});
