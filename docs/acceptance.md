@@ -36,3 +36,11 @@ Khi tiếp tục phần môi trường thật, chuẩn bị dữ liệu đã ẩ
 Mỗi biên bản cần: ngày, địa chỉ môi trường, vai trò, mã tình huống, kết quả mong đợi/thực tế, bằng chứng đã che thông tin cá nhân, lỗi còn lại và người xác nhận. Chỉ đánh dấu nghiệm thu bởi người dùng sau khi có kết quả thực tế; không chuyển kết quả tự động thành ký xác nhận.
 
 Theo yêu cầu hiện tại, email thật, truy cập máy chủ vận hành và nơi lưu bản sao đang tạm gác. Các kiểm tra này chưa được thay thế bằng việc tạo tài liệu hoặc chạy database thử.
+
+## Nghiệm thu sáu luồng giảng dạy — 12/11/2026
+
+Bổ sung `tests/ui/teaching.spec.ts`: giao bài tập, lưu văn bản/tệp, nộp lại, giữ bản đang soạn riêng khi giảng viên chấm, gửi và chấp nhận yêu cầu xem lại điểm, tổng kết theo trọng số, hỏi đáp theo bài giảng, ghim/đánh dấu giải đáp, đọc thông báo và công bố điểm thủ công. Kiểm tra cả màn hình điện thoại. Ba hành trình trước và hành trình mới đều đã đạt cục bộ; đây là dữ liệu thử, không thay thế nghiệm thu của người dùng thật.
+
+Kiểm tra quyền/lịch sử/nâng cấp và gửi đồng thời nằm trong `scripts/teaching.integration.mjs` và `scripts/teaching-api.integration.mjs`. Quy trình sử dụng và giới hạn tại [teaching-workflows.md](teaching-workflows.md); bằng chứng CI được ghi trong [verification.md](verification.md).
+
+CI của bản `cf2316c` đã đạt cả bốn hành trình: [kết quả kiểm chứng](https://github.com/thedau/smart-lms/actions/runs/43202422323). Không thực thi triển khai.

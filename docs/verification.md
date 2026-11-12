@@ -1,3 +1,13 @@
+# Sáu luồng giảng dạy — kiểm chứng 12/11/2026
+
+Bản chức năng `cf2316c` hoàn thiện công bố kết quả theo chính sách, bài tập nộp tệp và giữ các lần nộp, thông báo tập trung, tổng kết theo trọng số, hỏi đáp bài giảng và yêu cầu xem lại điểm. Bản đang soạn không thay thế lần nộp chính thức; chỉ chủ bài thấy phần chưa nộp. Lớp có bài làm hoặc nháp bài tập được bảo vệ khỏi xóa, dùng lưu trữ để giữ lịch sử.
+
+Đã đạt cục bộ: build, 108 unit tests; 125 kiểm tra chức năng/quyền/nâng cấp mới; 48 kiểm tra readiness; bốn hành trình giao diện desktop/mobile, cùng kiểm thử giao diện bổ sung cho bản soạn chưa nộp khi giảng viên chấm. API mới đạt 33 kiểm tra HTTP và 40 đối chiếu, gồm gửi/chấm/phúc khảo đồng thời. Audit backend và frontend đều 0. Diễn tập PostgreSQL 18 khôi phục đúng 37 bảng và byte hai tệp tài liệu/bài nộp; vector của diễn tập Windows dùng mảng thử nghiệm. Hình giao diện điện thoại đã được kiểm tra không tràn ngang.
+
+Bộ API đầy đủ cục bộ đã đạt 554 kiểm tra. [CI PostgreSQL 17/pgvector cho bản `cf2316c` đã đạt toàn bộ](https://github.com/thedau/smart-lms/actions/runs/43202422323): 108 unit tests, 125 kiểm tra chức năng mới, 48 readiness, 554 kiểm tra API, bốn hành trình giao diện, 43 kiểm tra sao lưu/khôi phục đủ 37 bảng và hai tệp với pgvector thật. Bước triển khai được bỏ qua theo cấu hình push; chưa thay đổi hạ tầng hoặc traffic. Hướng dẫn: [teaching-workflows.md](teaching-workflows.md). Chưa triển khai AWS, chưa bật email thật hoặc sao lưu định kỳ trên máy chủ vận hành. Nghiệm thu của giảng viên/sinh viên thật vẫn là bước riêng.
+
+Các ghi nhận dưới đây thuộc những đợt trước.
+
 # Cập nhật bảo mật và nghiệm thu — 12/11/2026
 
 Backend audit trước cập nhật có ba cảnh báo moderate; sau override phạm vi TypeORM → glob 14.0.2 → minimatch 11.0.1, audit toàn backend và runtime đều báo 0. Build đạt; 106 unit tests (gồm tương thích glob/TypeORM) và ba hành trình giao diện desktop/mobile đạt cục bộ. CI đạt toàn bộ trên commit `462f8cc`: [run 43155151073](https://github.com/thedau/smart-lms/actions/runs/43155151073), gồm audit runtime 0 cảnh báo, 106 unit tests, ba luồng giao diện, phục hồi PostgreSQL/pgvector và kiểm tra API đầy đủ.

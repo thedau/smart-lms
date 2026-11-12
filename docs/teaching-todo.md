@@ -11,4 +11,4 @@
 
 Đã đạt cục bộ: build, 108 unit tests, 125 kiểm tra chức năng mới, 48 kiểm tra nâng cấp/readiness, bốn hành trình giao diện desktop/mobile. Diễn tập PostgreSQL 18 khôi phục đúng 37 bảng và byte hai tệp tài liệu/bài nộp; vector trong diễn tập Windows là mảng thử nghiệm. Audit backend/frontend đều 0.
 
-Đang xác nhận bộ API đầy đủ và CI PostgreSQL/pgvector trước khi chốt bằng chứng cuối cùng. Email thật, máy chủ vận hành, nơi sao lưu định kỳ và nghiệm thu người dùng thật vẫn cần cấu hình hoặc phiên làm việc riêng.
+Bộ API đầy đủ cục bộ đã đạt 554 kiểm tra. [CI bản `cf2316c` đã đạt toàn bộ](https://github.com/thedau/smart-lms/actions/runs/43202422323), gồm 554 kiểm tra API, bốn luồng giao diện và khôi phục với pgvector thật. Email thật, máy chủ vận hành, nơi sao lưu định kỳ và nghiệm thu người dùng thật vẫn cần cấu hình hoặc phiên làm việc riêng.

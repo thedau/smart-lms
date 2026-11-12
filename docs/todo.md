@@ -24,3 +24,14 @@ Phạm vi: hoàn thiện chức năng, giữ nguyên AI và chưa triển khai A
 - Tạm hoãn theo yêu cầu: email thật, kiểm tra máy chủ vận hành và cấu hình nơi lưu bản sao định kỳ.
 
 Chi tiết: [thư viện](security-dependencies.md), [nghiệm thu](acceptance.md). Chưa coi các bước tạm hoãn là đã hoàn thành.
+
+## Đợt sáu chức năng giảng dạy
+
+- [x] Lịch công bố đáp án/điểm và bảo vệ kết quả chưa công bố.
+- [x] Bài tập nộp tệp, nháp riêng, nộp lại và lịch sử chấm.
+- [x] Thông báo tập trung trong web.
+- [x] Tổng kết theo trọng số, giữ trạng thái chờ đủ điểm.
+- [x] Hỏi đáp gắn bài giảng, ghim/khóa/đánh dấu giải đáp.
+- [x] Yêu cầu xem lại điểm và quyết định có lưu vết.
+
+Chi tiết và bằng chứng bản cuối: [teaching-todo.md](teaching-todo.md), [verification.md](verification.md). Những bước vận hành và nghiệm thu thật đã ghi tạm hoãn ở trên vẫn giữ nguyên trạng thái.
