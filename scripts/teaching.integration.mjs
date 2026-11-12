@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {randomUUID} from 'node:crypto';
-import {mkdtemp,rm} from 'node:fs/promises';
+import {mkdir,mkdtemp,rm} from 'node:fs/promises';
 import {resolve,sep} from 'node:path';
 import {PGlite} from '@electric-sql/pglite';
 import {vector} from '@electric-sql/pglite-pgvector';
-const workspace=resolve('.data'),uploads=await mkdtemp(resolve(workspace,'teaching-test-'));
+const workspace=resolve('.data');await mkdir(workspace,{recursive:true});const uploads=await mkdtemp(resolve(workspace,'teaching-test-'));
 process.env.UPLOAD_DIR=uploads;process.env.STORAGE_PROVIDER='local';process.env.JWT_SECRET='isolated-teaching-tests-only-secret';
 const require=createRequire(import.meta.url),{db}=require('../backend/dist/db.js');
 const {AssignmentsController}=require('../backend/dist/assignments.controller.js'),{DiscussionsController}=require('../backend/dist/discussions.controller.js'),{AppealsController}=require('../backend/dist/appeals.controller.js'),{WeightedGradesController}=require('../backend/dist/weighted-grades.controller.js'),{ReviewNotificationsController}=require('../backend/dist/review-notifications.controller.js'),{ExamsController}=require('../backend/dist/exams.controller.js'),{CoreController,topicScores}=require('../backend/dist/core.controller.js'),{listWrongAnswers}=require('../backend/dist/study-tools.js');
