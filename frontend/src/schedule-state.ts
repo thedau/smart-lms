@@ -25,8 +25,9 @@ export function scheduleUrl(filters:ScheduleFilters){
 export function scheduleApiQuery(filters:ScheduleFilters){
  const params=new URLSearchParams({...scheduleRange(filters.from,filters.to),state:filters.state,page:String(filters.page),limit:'20'});if(filters.course)params.set('course_id',filters.course);return params.toString();
 }
-export type ScheduleItem={id:string;course_id:string;course_title:string;title:string;open_at:string;close_at:string;duration_min:number;state:string;submission_id:string|null;submission_status:string|null;deadline_at:string|null};
+export type ScheduleItem={kind?:'exam'|'assignment';due_at?:string;id:string;course_id:string;course_title:string;title:string;open_at:string;close_at:string;duration_min:number;state:string;submission_id:string|null;submission_status:string|null;deadline_at:string|null};
 export function scheduleAction(item:ScheduleItem,student:boolean){
+ if(item.kind==='assignment')return {label:student?'Mở bài tập':'Quản lý bài tập',to:`/courses/${item.course_id}?tab=assignments&assignment=${item.id}`};
  if(!student)return {label:'Quản lý bài kiểm tra',to:`/courses/${item.course_id}?tab=exams`};
  if(item.submission_id&&['submitted','graded','expired'].includes(item.state))return {label:item.state==='expired'?'Xem & xác nhận bài':'Xem kết quả',to:`/results/${item.submission_id}`};
  if(item.state==='open'||item.state==='in_progress')return {label:item.state==='open'?'Làm bài kiểm tra':'Tiếp tục làm bài',to:`/exams/${item.id}`};

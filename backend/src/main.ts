@@ -1,3 +1,4 @@
+import {WorkItemsController,DeadlineReminderWorker} from './work-items.controller';
 import {AppealsController} from './appeals.controller';
 import {AssignmentsController} from './assignments.controller';
 import {WeightedGradesController} from './weighted-grades.controller';
@@ -27,7 +28,7 @@ import {QuestionTransferController} from './question-transfer.controller';
 import {CourseProgressController} from './course-progress.controller';
 import {MailWorker} from './account-security';
 import {JobWorker} from './jobs';
-@Module({controllers:[AppealsController,AssignmentsController,WeightedGradesController,DiscussionsController,ReviewNotificationsController,ReadinessController,CoreController,ExamsController,AiController,AdminController,ClassroomController,StudyToolsController,ScheduleController,QuestionTransferController,CourseProgressController],providers:[MailWorker,JobWorker,{provide:APP_GUARD,useClass:AuthGuard}]})
+@Module({controllers:[WorkItemsController,AppealsController,AssignmentsController,WeightedGradesController,DiscussionsController,ReviewNotificationsController,ReadinessController,CoreController,ExamsController,AiController,AdminController,ClassroomController,StudyToolsController,ScheduleController,QuestionTransferController,CourseProgressController],providers:[DeadlineReminderWorker,MailWorker,JobWorker,{provide:APP_GUARD,useClass:AuthGuard}]})
 class AppModule{}
 async function bootstrap(){
  validateConfig();await connect();

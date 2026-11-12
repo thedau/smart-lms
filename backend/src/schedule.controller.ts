@@ -1,8 +1,9 @@
+import {unifiedItems as scheduleItems,unifiedList as scheduleList} from './unified-schedule';
 import {Controller,Get,Query,Req,Res} from '@nestjs/common';
 import {ApiBearerAuth,ApiTags} from '@nestjs/swagger';
 import {db,one} from './db';
 import {fail,parse} from './security';
-import {scheduleCalendar,scheduleItems,scheduleList,scheduleQuery} from './schedule';
+import {scheduleCalendar,scheduleQuery} from './schedule';
 @ApiTags('Exam schedule') @ApiBearerAuth() @Controller()
 export class ScheduleController {
  @Get('schedule') list(@Req() req:any,@Query() query:unknown){const options=parse(scheduleQuery,query);return db.transaction(async tx=>{const clock=await one(tx,'SELECT clock_timestamp() AS now');return scheduleList(tx,req.user,options,new Date(clock.now));});}

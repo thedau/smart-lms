@@ -83,6 +83,8 @@ jobs:
         run: npm run test:readiness
       - name: Test result release, assignments, notifications, weights, Q&A and appeals
         run: node scripts/teaching.integration.mjs
+      - name: Test work queue, unified deadlines and scoring workflows
+        run: node scripts/workflows.integration.mjs
       - name: Restore database, pgvector and documents into fresh databases
         run: node scripts/backup.integration.mjs
       - name: Install browser for UI tests

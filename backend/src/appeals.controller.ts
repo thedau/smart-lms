@@ -1,3 +1,4 @@
+import {criteriaSchema} from './rubric';
 import {Body,Controller,Get,Param,Post,Query,Req} from '@nestjs/common';
 import {z} from 'zod';
 import {db,one,Sql} from './db';
@@ -14,7 +15,7 @@ export async function appealTarget(sql:Sql,target:{answer_id?:string;assignment_
   const released=reviewAvailable(a,now),base=Math.max(new Date(a.graded_at||a.submitted_at).getTime(),a.feedback_policy==='after_close'?new Date(a.close_at).getTime():a.feedback_policy==='manual'?new Date(a.feedback_released_at||0).getTime():0);
   return {...a,kind:'exam',max_score:q.points,grade_revision:a.grade_revision,deadline:new Date(base+7*86400000),released,now,path:`/results/${a.submission_id}`};
  }
- const s=await one(sql,`SELECT s.*,a.course_id,a.title,a.max_score,(SELECT max(created_at) FROM assignment_grade_events ge WHERE ge.submission_id=s.id) AS graded_at FROM assignment_submissions s JOIN assignments a ON a.id=s.assignment_id WHERE s.id=$1`,[target.assignment_submission_id]);if(!s)fail(404,'Không tìm thấy bài nộp');return {...s,kind:'assignment',deadline:new Date(new Date(s.graded_at||s.submitted_at||now).getTime()+7*86400000),released:true,now,path:coursePath(s.course_id,'assignments',`&assignment=${s.assignment_id}`)};
+ const s=await one(sql,`SELECT s.*,a.course_id,a.title,a.max_score,a.rubric,(SELECT max(created_at) FROM assignment_grade_events ge WHERE ge.submission_id=s.id) AS graded_at FROM assignment_submissions s JOIN assignments a ON a.id=s.assignment_id WHERE s.id=$1`,[target.assignment_submission_id]);if(!s)fail(404,'Không tìm thấy bài nộp');return {...s,kind:'assignment',deadline:new Date(new Date(s.graded_at||s.submitted_at||now).getTime()+7*86400000),released:true,now,path:coursePath(s.course_id,'assignments',`&assignment=${s.assignment_id}`)};
 }
 @Controller()
 export class AppealsController {
@@ -35,14 +36,14 @@ export class AppealsController {
   return {items:await db.query(`SELECT a.*,u.full_name AS student_name ${from} ORDER BY a.created_at DESC,a.id DESC LIMIT 25 OFFSET $5`,[...params,(v.page-1)*25]),total:(await one(db,`SELECT count(*)::int AS total ${from}`,params)).total,page:v.page,manage};
  }
  @Get('grade-appeals/:id') async read(@Req() req:any,@Param('id') aid:string){const a=await one(db,'SELECT a.*,u.full_name AS student_name FROM grade_appeals a JOIN users u ON u.id=a.student_id WHERE a.id=$1',[id(aid)]);if(!a)fail(404,'Không tìm thấy yêu cầu');const c=await accessCourse(req.user,a.course_id),manage=isManager(req.user,c);if(!manage&&a.student_id!==req.user.id)fail(404,'Không tìm thấy yêu cầu');const target=await appealTarget(db,{answer_id:a.answer_id||undefined,assignment_submission_id:a.assignment_submission_id||undefined});
-  return {appeal:a,manage,target:{title:target.title,kind:target.kind,path:target.path,max_score:target.max_score,...(manage||target.released?{score:target.score,grade_revision:target.grade_revision,attempt_no:target.attempt_no}:{}),answer_text:target.kind==='exam'?target.answer_text:target.text_answer}};
+  return {appeal:a,manage,target:{title:target.title,kind:target.kind,rubric:target.rubric||[],rubric_scores:target.rubric_scores||[],path:target.path,max_score:target.max_score,...(manage||target.released?{score:target.score,grade_revision:target.grade_revision,attempt_no:target.attempt_no}:{}),answer_text:target.kind==='exam'?target.answer_text:target.text_answer}};
  }
- @Post('grade-appeals/:id/decision') async decide(@Req() req:any,@Param('id') aid:string,@Body() raw:unknown){const v=parse(z.object({status:z.enum(['accepted','rejected']),decision:z.string().trim().min(10).max(5000),score:z.number().min(0).max(100).optional(),feedback:z.string().max(10000).default(''),expected_revision:z.number().int().min(0),expected_grade_revision:z.number().int().min(0)}),raw);
+ @Post('grade-appeals/:id/decision') async decide(@Req() req:any,@Param('id') aid:string,@Body() raw:unknown){const v=parse(z.object({criteria:criteriaSchema.optional(),status:z.enum(['accepted','rejected']),decision:z.string().trim().min(10).max(5000),score:z.number().min(0).max(100).optional(),feedback:z.string().max(10000).default(''),expected_revision:z.number().int().min(0),expected_grade_revision:z.number().int().min(0)}),raw);
   return db.transaction(async tx=>{const preview=await one(tx,'SELECT course_id FROM grade_appeals WHERE id=$1',[id(aid)]);if(!preview)fail(404,'Không tìm thấy yêu cầu');await lockCourse(tx,req.user,preview.course_id);const a=await one(tx,'SELECT * FROM grade_appeals WHERE id=$1 FOR UPDATE',[aid]);if(a.revision!==v.expected_revision||a.status!=='open')fail(409,'Yêu cầu đã được xử lý hoặc thay đổi');const t=await appealTarget(tx,{answer_id:a.answer_id||undefined,assignment_submission_id:a.assignment_submission_id||undefined});if(t.grade_revision!==v.expected_grade_revision)fail(409,'Điểm đã thay đổi. Hãy tải lại để đối chiếu');
    if(v.status==='accepted'){
     if(v.score===undefined||v.score>t.max_score)fail(400,'Nhập điểm hợp lệ trong điểm tối đa');
     const reason=('Xem lại điểm: '+v.decision).slice(0,1000);
-    if(t.kind==='assignment')await gradeAssignment(tx,req.user,a.assignment_submission_id,{score:v.score!,feedback:v.feedback,reason,expected_grade_revision:t.grade_revision,expected_attempt_no:t.attempt_no});
+    if(t.kind==='assignment')await gradeAssignment(tx,req.user,a.assignment_submission_id,{score:v.score!,criteria:v.criteria,feedback:v.feedback,reason,expected_grade_revision:t.grade_revision,expected_attempt_no:t.attempt_no});
     else{
      const current=await one(tx,'SELECT a.grade_revision FROM answers a JOIN submissions s ON s.id=a.submission_id WHERE a.id=$1 FOR UPDATE OF a,s',[a.answer_id]);if(current.grade_revision!==v.expected_grade_revision)fail(409,'Điểm đã thay đổi');
      await tx.query('INSERT INTO grade_events(answer_id,actor_id,actor_name,before_score,after_score,before_feedback,after_feedback,reason,revision) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)',[a.answer_id,req.user.id,req.user.full_name,t.score,v.score,t.feedback,v.feedback,reason,t.grade_revision+1]);

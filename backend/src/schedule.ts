@@ -44,6 +44,7 @@ export function foldCalendarLine(value:string){
 export function scheduleCalendar(items:any[],now:Date){
  const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Smart LMS//Exam Schedule//VI','CALSCALE:GREGORIAN'];
  for(const item of items){
+  if(item.kind==='assignment'){lines.push('BEGIN:VEVENT',`UID:assignment-${item.id}@smart-lms`,`DTSTAMP:${calendarDate(now)}`,`DTSTART:${calendarDate(item.due_at)}`,`SUMMARY:${calendarText('Hạn bài tập: '+item.title)}`,`DESCRIPTION:${calendarText('Lớp: '+item.course_title+' · Hạn cuối nhận bài: '+new Date(item.close_at).toISOString()+'. Lịch nhập không tự đồng bộ.')}`,'CLASS:PRIVATE','END:VEVENT');continue;}
   const end=item.submission_status==='in_progress'?item.deadline_at:item.close_at;
   const description=`Lớp: ${item.course_title}\nThời lượng làm bài: ${item.duration_min} phút.\nĐây là khoảng mở bài; vào Smart LMS để xem trạng thái và thời hạn mới nhất. Tệp nhập không tự đồng bộ.`;
   lines.push('BEGIN:VEVENT',`UID:${item.id}@smart-lms`,`DTSTAMP:${calendarDate(now)}`,`DTSTART:${calendarDate(item.open_at)}`,`DTEND:${calendarDate(end)}`,
