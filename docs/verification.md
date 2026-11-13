@@ -2,9 +2,11 @@
 
 Hoàn thiện phiên riêng theo thiết bị, thu hồi token/URL tải cục bộ; DOCX kiểm tra cấu trúc/CRC/kích thước thực; PDF parser cập nhật và xử lý bằng tiến trình con có giới hạn; danh mục cursor tại máy chủ; slot giới hạn ZIP/tài liệu và tải tệp. Bổ sung kịch bản 20 sinh viên và phép đo trình duyệt trên bản đóng gói.
 
-Đã đạt cục bộ: build, 113 unit tests, 103 kiểm tra mới, các đối chiếu HTTP mới, 125 giảng dạy, 68 workflow và 48 readiness. Fixture 20 sinh viên không có lỗi, 20/20 kết quả đúng, p95 lưu đáp án khoảng 138 ms. Đăng nhập đồng thời p95 8,58 giây còn cần tối ưu. Điện thoại giả lập ba lượt: LCP trung vị 1.720 ms, CLS 0,074, INP 216 ms (còn mức cần cải thiện). Đây là phép đo lab/PGlite localhost, không phải sức chứa máy chủ thật.
+Đã đạt cục bộ: build, 113 unit tests, 103 kiểm tra mới, các đối chiếu HTTP mới, toàn bộ 9 hành trình giao diện Windows (9,1 phút), 125 giảng dạy, 68 workflow và 48 readiness. Fixture 20 sinh viên không có lỗi, 20/20 kết quả đúng, p95 lưu đáp án khoảng 138 ms. Đăng nhập đồng thời p95 8,58 giây còn cần tối ưu. Điện thoại giả lập ba lượt: LCP trung vị 1.720 ms, CLS 0,074, INP 216 ms (còn mức cần cải thiện). Đây là phép đo lab/PGlite localhost, không phải sức chứa máy chủ thật.
 
-Chi tiết và nguồn tham khảo: [classroom-scale.md](classroom-scale.md). Kết quả hành trình giao diện/CI đầy đủ sẽ được bổ sung khi hoàn tất. Migration mới yêu cầu các phiên cũ đăng nhập lại; chưa triển khai hoặc chạy migration trên máy chủ vận hành.
+[CI bản `6e2ca4f` đã đạt toàn bộ](https://github.com/thedau/smart-lms/actions/runs/43404920467): build, 113 unit tests, 103 kiểm tra mới, 125 giảng dạy, 68 workflow, 48 readiness, 9 hành trình Chromium/Linux (8,6 phút), 620 kiểm tra API và 53 kiểm tra khôi phục đủ 45 bảng/tài liệu/pgvector thật. Gói JavaScript ban đầu 312.317 byte/96.208 byte gzip đạt ngân sách. Mô phỏng lớp độc lập trên Linux đạt 20/20 kết quả đúng, 0 lỗi; p95 lưu đáp án 122 ms và nộp bài 168 ms. Số đối chiếu API có thể chênh nhẹ theo số lượt thăm dò tác vụ nền. Bước triển khai đã được bỏ qua.
+
+Chi tiết, giới hạn và nguồn tham khảo: [classroom-scale.md](classroom-scale.md). Migration mới yêu cầu các phiên cũ đăng nhập lại; chưa triển khai hoặc chạy migration trên máy chủ vận hành.
 
 # Bảo mật và hiệu năng — 13/11/2026
 

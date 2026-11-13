@@ -46,7 +46,7 @@ Các giới hạn này ưu tiên ZIP và tài liệu; không thay đổi chức 
 
 Kết quả Windows cục bộ (một kết nối database): **0 lỗi, 20/20 điểm cuối đúng**, tổng khoảng 66,2 giây, trong đó 52 giây chờ hạn mức. p95: danh mục 189 ms, tải PDF 173 ms, bắt đầu thi 321 ms, lưu đáp án 138 ms, nộp bài 280 ms. Đăng nhập 20 sinh viên đồng thời có p95 **8,58 giây**, còn là điểm cần tối ưu khi lớp cùng đăng nhập. API RSS đỉnh khoảng 148 MB, độ trễ vòng lặp sự kiện p95 lớn nhất trong các mẫu khoảng 433 ms; đây chỉ là tiến trình API, không phải tổng bộ nhớ cả hệ thống. Kịch bản này không chạy đồng thời ZIP lớn và xử lý tài liệu.
 
-`BROWSER_TRIALS=3 node scripts/measure-browser.mjs` đóng gói web thật, mở Chromium/Edge cục bộ và đo bằng web-vitals 6.2.3. Đo từ lần tải mới trang tổng quan giảng viên đã đăng nhập, kèm thao tác danh mục và hộp thoại; mỗi kiểu 3 lượt. Điện thoại giả lập 390×844, mạng 1,6 Mbps/độ trễ 80 ms và CPU chậm 4 lần.
+`$env:BROWSER_TRIALS='3'; node scripts/measure-browser.mjs` (PowerShell) đóng gói web thật, mở Chromium/Edge cục bộ và đo bằng web-vitals 6.2.3. Đo từ lần tải mới trang tổng quan giảng viên đã đăng nhập, kèm thao tác danh mục và hộp thoại; mỗi kiểu 3 lượt. Điện thoại giả lập 390×844, mạng 1,6 Mbps/độ trễ 80 ms và CPU chậm 4 lần.
 
 | Kịch bản | LCP trung vị | INP trung vị | CLS trung vị |
 | --- | ---: | ---: | ---: |
@@ -59,6 +59,6 @@ Các số trên là phép đo localhost có fixture nhỏ, không chứng minh s
 
 ## Kiểm chứng và tham khảo
 
-Đã đạt cục bộ: build, 113 unit tests, 103 kiểm tra dữ liệu/tệp/phiên/cursor/slot mới, kiểm tra HTTP mới, 125 giảng dạy, 68 workflow và 48 readiness. Hành trình giao diện/CI đầy đủ được cập nhật trong [verification.md](verification.md). Chưa triển khai lên máy chủ thật.
+Đã đạt cục bộ: build, 113 unit tests, 103 kiểm tra dữ liệu/tệp/phiên/cursor/slot mới, kiểm tra HTTP mới, 125 giảng dạy, 68 workflow và 48 readiness. Toàn bộ 9 hành trình giao diện trên Windows đã đạt (9,1 phút). [CI bản `6e2ca4f` đã đạt](https://github.com/thedau/smart-lms/actions/runs/43404920467): 113 unit tests, 103 kiểm tra mới, 9 hành trình Chromium/Linux (8,6 phút), 620 kiểm tra API và 53 kiểm tra sao lưu/khôi phục đủ 45 bảng/tài liệu/pgvector thật. Gói JavaScript ban đầu trên CI là 312.317 byte/96.208 byte gzip, nằm trong ngân sách 350.000/110.000 byte. Mô phỏng lớp trên Linux cũng đạt 20/20 kết quả đúng, p95 đăng nhập khoảng 4,45 giây, lưu đáp án 122 ms và nộp bài 168 ms; khác biệt với Windows cho thấy không dùng số lab làm SLA máy chủ thật. Chi tiết trong [verification.md](verification.md). Chưa triển khai lên máy chủ thật.
 
 Nguồn thiết kế: [OWASP quản lý phiên](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html), [OWASP tải tệp](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html), [yauzl](https://github.com/thejoshwolfe/yauzl), [Mozilla về isEvalSupported](https://github.com/mozilla/pdf.js/security/advisories/GHSA-wgrm-67xf-hhpq), [pdf-parse](https://github.com/mehmet-kozan/pdf-parse), [PostgreSQL LIMIT/thứ tự](https://www.postgresql.org/docs/current/queries-limit.html), [Web Vitals](https://web.dev/articles/vitals).
