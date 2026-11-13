@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.16.0"
   },
   "scripts": {
     "setup": "npm install --prefix backend && npm install --prefix frontend",
@@ -23,6 +23,7 @@
     "@electric-sql/pglite": "0.5.11",
     "@electric-sql/pglite-pgvector": "0.0.12",
     "@electric-sql/pglite-socket": "0.2.14",
-    "@playwright/test": "^1.65.0"
+    "@playwright/test": "^1.65.0",
+    "web-vitals": "^6.2.3"
   }
 }

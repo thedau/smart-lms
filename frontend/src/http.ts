@@ -45,7 +45,8 @@ export function createHttpClient(settings: ClientOptions) {
     const headers = new Headers(options.headers);
     if (!(options.body instanceof FormData)) headers.set('Content-Type', 'application/json');
     const { access } = settings.getTokens();
-    if (access) headers.set('Authorization', `Bearer ${access}`);
+    const publicAuth=['/auth/login','/auth/register','/auth/refresh','/auth/forgot-password','/auth/reset-password','/auth/recovery-status'].includes(path.split('?')[0]);
+    if(publicAuth)headers.delete('Authorization');else if(access)headers.set('Authorization',`Bearer ${access}`);
     let timer: ReturnType<typeof setTimeout> | undefined;
     try {
       return await Promise.race([

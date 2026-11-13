@@ -1,3 +1,4 @@
+import {revokeDevice} from './sessions';
 import {reviewSql,notifyCourse,coursePath} from './teaching-common';
 import {Body,Controller,Delete,Get,Param,Patch,Post,Put,Req} from '@nestjs/common';
 import {ApiBearerAuth,ApiTags} from '@nestjs/swagger';
@@ -12,13 +13,10 @@ import {joinPublic,lockCourse} from './course-access';
 @Controller()
 export class CoreController {
  @Public() @Get('health') async health(){await db.query('SELECT 1');return {status:'ok',database:'connected',build_revision:process.env.RENDER_GIT_COMMIT?.slice(0,12)||null,llm_provider:config.llm,embedding_provider:config.embedding,mode:config.llm==='demo'?'demo-deterministic':'live-ai'};}
- @Public() @Post('auth/register') register(@Body() body:unknown){return register(body);}
- @Public() @Post('auth/login') login(@Body() body:unknown){return login(body);}
+ @Public() @Post('auth/register') register(@Req() req:any,@Body() body:unknown){return register(body,req.headers?.['user-agent']);}
+ @Public() @Post('auth/login') login(@Req() req:any,@Body() body:unknown){return login(body,req.headers?.['user-agent']);}
  @Public() @Post('auth/refresh') refresh(@Body() body:unknown){return refresh(body);}
- @Post('auth/logout') async logout(@Req() req:any,@Body() body:any){
-  const {refresh_token}=parse(z.object({refresh_token:z.string().min(30).max(300)}),body);
-  await db.query('UPDATE refresh_tokens SET revoked_at=now() WHERE user_id=$1 AND token_hash=$2',[req.user.id,hash(refresh_token)]);return {ok:true};
- }
+ @Post('auth/logout') logout(@Req() req:any,@Body() body:unknown){parse(z.object({refresh_token:z.string().min(30).max(300).optional()}),body||{});return revokeDevice(req.user.id,req.authSession);}
  @Get('me') me(@Req() req:any){return req.user;}
  @Patch('me') async profile(@Req() req:any,@Body() body:unknown){const data=parse(z.object({full_name:title}),body);return one(db,'UPDATE users SET full_name=$1 WHERE id=$2 RETURNING id,email,full_name,role,created_at',[data.full_name,req.user.id]);}
  @Get('users') users(@Req() req:any){requireRole(req.user,'admin');return db.query('SELECT id,email,full_name,role,created_at FROM users ORDER BY created_at DESC LIMIT 500');}
@@ -60,7 +58,8 @@ export class CoreController {
   return {assignment_submissions:assignmentTotals.total,pending_assignment_grading:assignmentTotals.pending,role:u.role,courses:relevant,enrolled_courses:relevant,total_courses:relevant.length,total_students:students.total,total_submissions:totals.submissions,pending_grading:totals.pending_grading,average_score:totals.average_score,recent_submissions:recent,topics:[]};
  }
 }
-export async function listCourses(u?:User,cid?:string,sql:Sql=db,dashboard=false){return sql.query(`SELECT c.id,c.teacher_id,c.title,c.description,c.created_at,c.visibility,c.enrollment_open,c.archived_at,c.lifecycle_version,u.full_name AS teacher_name,
+export const courseVisibilitySql=`($3::uuid IS NULL OR c.id=$3) AND (NOT $4::boolean OR c.archived_at IS NULL AND ($2='admin' OR $2='teacher' AND c.teacher_id=$1 OR $2='student' AND EXISTS(SELECT 1 FROM enrollments en WHERE en.course_id=c.id AND en.student_id=$1))) AND (c.archived_at IS NULL OR c.teacher_id=$1 OR $2='admin' OR EXISTS(SELECT 1 FROM enrollments en WHERE en.course_id=c.id AND en.student_id=$1)) AND (c.visibility='public' OR c.teacher_id=$1 OR $2='admin' OR EXISTS(SELECT 1 FROM enrollments en WHERE en.course_id=c.id AND en.student_id=$1))`;
+export function courseListQuery(source="courses",order="c.created_at DESC,c.id",extra=""){return `SELECT ${extra}c.id,c.teacher_id,c.title,c.description,c.created_at,c.visibility,c.enrollment_open,c.archived_at,c.lifecycle_version,u.full_name AS teacher_name,
  EXISTS(SELECT 1 FROM enrollments n WHERE n.course_id=c.id AND n.student_id=$1) AS enrolled,
  (SELECT count(*)::int FROM lessons l WHERE l.course_id=c.id) AS lesson_count,
  (SELECT count(*)::int FROM documents d WHERE d.course_id=c.id) AS document_count,
@@ -70,9 +69,11 @@ export async function listCourses(u?:User,cid?:string,sql:Sql=db,dashboard=false
  CASE WHEN EXISTS(SELECT 1 FROM enrollments en WHERE en.course_id=c.id AND en.student_id=$1) THEN
  (SELECT count(*)::int FROM course_announcements a LEFT JOIN announcement_reads ar ON ar.announcement_id=a.id AND ar.user_id=$1
  WHERE a.course_id=c.id AND a.archived_at IS NULL AND COALESCE(ar.revision,0)<a.revision) ELSE 0 END AS unread_announcements
- FROM courses c JOIN users u ON u.id=c.teacher_id
+ FROM ${source} c JOIN users u ON u.id=c.teacher_id
  WHERE ($3::uuid IS NULL OR c.id=$3) AND (NOT $4::boolean OR c.archived_at IS NULL AND ($2='admin' OR $2='teacher' AND c.teacher_id=$1 OR $2='student' AND EXISTS(SELECT 1 FROM enrollments en WHERE en.course_id=c.id AND en.student_id=$1))) AND (c.archived_at IS NULL OR c.teacher_id=$1 OR $2='admin' OR EXISTS(SELECT 1 FROM enrollments en WHERE en.course_id=c.id AND en.student_id=$1)) AND (c.visibility='public' OR c.teacher_id=$1 OR $2='admin' OR EXISTS(SELECT 1 FROM enrollments en WHERE en.course_id=c.id AND en.student_id=$1))
- ORDER BY c.created_at DESC,c.id`,[u?.id||null,u?.role||'',cid||null,dashboard]);}
+ ORDER BY ${order}`;}
+export async function listCourses(u?:User,cid?:string,sql:Sql=db,dashboard=false){return sql.query(courseListQuery(),[u?.id||null,u?.role||'',cid||null,dashboard]);}
+
 export async function insertQuestion(cid:string,q:any,sql:any=db){return one(sql,'INSERT INTO questions(course_id,document_id,type,topic,content,options,correct_answer,rubric,explanation,status,ai_generated) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING *',[cid,q.document_id || null,q.type,q.topic,q.content,JSON.stringify(q.options),q.correct_answer,q.rubric || '',q.explanation || '',q.status || 'draft',q.ai_generated || false]);}
 export async function topicScores(cid:string,studentId?:string){return db.query(`SELECT q->>'topic' AS topic,round((100*sum(a.score)/sum((q->>'points')::numeric))::numeric,1)::float AS score,count(*)::int AS answer_count FROM submissions s JOIN exams e ON e.id=s.exam_id CROSS JOIN LATERAL jsonb_array_elements(s.snapshot) q JOIN answers a ON a.submission_id=s.id AND a.question_id=(q->>'id')::uuid WHERE e.course_id=$1 AND a.score IS NOT NULL ${studentId?'AND s.student_id=$2 AND '+reviewSql():''} GROUP BY q->>'topic'`,studentId?[cid,studentId]:[cid]);}
 export async function courseStats(cid:string){const summary=await one(db,`SELECT (SELECT count(*)::int FROM enrollments WHERE course_id=$1) AS student_count,count(*)::int AS submission_count,COALESCE(avg(100*s.total_score/s.max_score) FILTER(WHERE s.status='graded'),0)::float AS average_score FROM submissions s JOIN exams e ON e.id=s.exam_id WHERE e.course_id=$1`,[cid]);return {...summary,topics:await topicScores(cid),submissions:await db.query('SELECT s.id,s.exam_id,e.title AS exam_title,u.full_name AS student_name,u.email,s.status,s.total_score,s.max_score,s.submitted_at FROM submissions s JOIN exams e ON e.id=s.exam_id JOIN users u ON u.id=s.student_id WHERE e.course_id=$1 ORDER BY s.started_at DESC',[cid])};}

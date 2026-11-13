@@ -66,3 +66,13 @@ Hướng dẫn thao tác: [user-guide.md](user-guide.md). Kết quả kiểm tra
 - [x] Lọc phạm vi tổng quan trước khi tính thống kê và bổ sung chỉ mục phù hợp.
 
 Chi tiết, giới hạn và cách kiểm tra: [security-performance.md](security-performance.md).
+
+## Mục 1–5 — phiên, tệp, danh mục và tải lớp học
+
+- [x] Quản lý phiên theo thiết bị; thu hồi access/refresh/liên kết tải cục bộ theo phiên.
+- [x] Kiểm tra DOCX sâu, cập nhật bộ đọc PDF, giới hạn dung lượng/thời gian và xử lý bằng tiến trình con.
+- [x] Tìm kiếm/sắp xếp/phân trang danh mục tại máy chủ bằng cursor.
+- [x] Giới hạn ZIP/tài liệu đồng thời, slot chung và phản hồi khi bận.
+- [x] Đo mô phỏng 20 sinh viên và Web Vitals trên bản đóng gói desktop/mobile.
+
+Chi tiết và giới hạn: [classroom-scale.md](classroom-scale.md). Đăng nhập đồng thời và INP điện thoại còn dư địa cải thiện; chưa có số đo máy chủ vận hành hoặc nghiệm thu người dùng thật.

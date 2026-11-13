@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "engines": {
-    "node": ">=22"
+    "node": ">=22.16.0"
   },
   "scripts": {
     "dev": "npm run build && node --watch dist/main.js",
@@ -39,11 +39,12 @@
     "mammoth": "^1.10.0",
     "multer": "2.5.0",
     "nodemailer": "^10.4.0",
-    "pdf-parse": "1.1.1",
+    "pdf-parse": "^2.4.5",
     "pg": "^8.16.0",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
     "typeorm": "^0.3.27",
+    "yauzl": "^3.4.0",
     "zod": "^4.1.0"
   },
   "devDependencies": {
@@ -52,7 +53,7 @@
     "@types/multer": "^2.0.0",
     "@types/node": "^22.18.0",
     "@types/nodemailer": "^8.0.2",
-    "@types/pdf-parse": "^1.1.5",
+    "@types/yauzl": "^3.4.0",
     "tsx": "^4.20.0",
     "typescript": "5.9.3"
   },

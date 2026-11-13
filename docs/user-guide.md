@@ -63,3 +63,11 @@ Hướng dẫn đầy đủ về công bố điểm, bài tập nộp tệp, th�
 ## Công việc và công cụ lớp học
 
 Xem [course-workflows.md](course-workflows.md) để sử dụng Việc cần làm, lịch chung, tiêu chí chấm, gia hạn, gói bài nộp, nhận xét mẫu và sao chép lớp.
+
+## Thiết bị và danh mục mới
+
+Mở Tài khoản → Thiết bị đang đăng nhập để xem phiên hiện tại và đăng xuất một phiên đã chọn. Tên thiết bị dựa trên trình duyệt, có thể trùng nhau. Làm mới token không tạo thêm thiết bị. Sau nâng cấp bảo mật phiên, hãy đăng nhập lại một lần.
+
+Danh mục và Khóa học của tôi tìm kiếm/sắp xếp tại máy chủ, tối đa 12 lớp mỗi trang. Dùng Trang trước/Trang sau; thay từ khóa hoặc trạng thái sẽ về trang đầu.
+
+DOCX phải có cấu trúc hợp lệ, tối đa 30 MB sau giải nén và không mã hóa/chứa macro. PDF dùng để đọc nội dung tối đa 200 trang; tài liệu quá lớn hoặc xử lý quá lâu cần chia nhỏ. Khi máy chủ báo đang xử lý tác vụ lớn, giữ nguyên bản soạn và thử lại sau vài giây.

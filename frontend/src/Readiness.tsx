@@ -1,3 +1,4 @@
+import {DeviceSessions} from './Sessions';
 import {useEffect,useState} from 'react';
 import {clearTokens,post,type Course,type Exam} from './api';
 import {Badge,datetime,Empty,ErrorNotice,Field,Form,go,Loading,Modal,PageHeading,SubmitButton,useData,useToast} from './ui';
@@ -26,7 +27,7 @@ function endSession(){clearTokens();window.dispatchEvent(new Event('session-expi
 export function PasswordFields(){return <><Field label="Mật khẩu mới (10 ký tự trở lên, tối đa 72 byte)"><input name="new_password" type="password" autoComplete="new-password" minLength={10} maxLength={72} required/></Field><Field label="Nhập lại mật khẩu mới"><input name="confirm_password" type="password" autoComplete="new-password" minLength={10} maxLength={72} required/></Field></>;}
 export function AccountSecurity(){
  const [all,setAll]=useState(false);
- return <section className="panel profile-panel"><h2>Bảo mật tài khoản</h2><p>Đổi mật khẩu sẽ đăng xuất mọi phiên. Bạn cần đăng nhập lại.</p><Form onSubmit={async d=>{await post('/auth/change-password',Object.fromEntries(d));endSession();}}>{busy=><><Field label="Mật khẩu hiện tại"><input name="current_password" type="password" autoComplete="current-password" required/></Field><PasswordFields/><SubmitButton busy={busy}>Đổi mật khẩu</SubmitButton></>}</Form><hr/><button className="button secondary" onClick={()=>setAll(true)}>Đăng xuất mọi thiết bị</button>{all&&<Modal title="Đăng xuất mọi thiết bị" onClose={()=>setAll(false)}><p>Tất cả phiên, kể cả phiên này, sẽ kết thúc.</p><Form onSubmit={async()=>{await post('/auth/logout-all');endSession();}}>{busy=><SubmitButton busy={busy}>Xác nhận đăng xuất tất cả</SubmitButton>}</Form></Modal>}</section>;
+ return <><DeviceSessions/><section className="panel profile-panel"><h2>Bảo mật tài khoản</h2><p>Đổi mật khẩu sẽ đăng xuất mọi phiên. Bạn cần đăng nhập lại.</p><Form onSubmit={async d=>{await post('/auth/change-password',Object.fromEntries(d));endSession();}}>{busy=><><Field label="Mật khẩu hiện tại"><input name="current_password" type="password" autoComplete="current-password" required/></Field><PasswordFields/><SubmitButton busy={busy}>Đổi mật khẩu</SubmitButton></>}</Form><hr/><button className="button secondary" onClick={()=>setAll(true)}>Đăng xuất mọi thiết bị</button>{all&&<Modal title="Đăng xuất mọi thiết bị" onClose={()=>setAll(false)}><p>Tất cả phiên, kể cả phiên này, sẽ kết thúc.</p><Form onSubmit={async()=>{await post('/auth/logout-all');endSession();}}>{busy=><SubmitButton busy={busy}>Xác nhận đăng xuất tất cả</SubmitButton>}</Form></Modal>}</section></>;
 }
 export function ForgotPassword(){
  const [sent,setSent]=useState(''),{data,loading,error,reload}=useData<{available:boolean}>('/auth/recovery-status');

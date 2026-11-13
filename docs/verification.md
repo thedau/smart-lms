@@ -1,3 +1,11 @@
+# Mục 1–5: phiên, tệp, phân trang và đo tải — 13/11/2026
+
+Hoàn thiện phiên riêng theo thiết bị, thu hồi token/URL tải cục bộ; DOCX kiểm tra cấu trúc/CRC/kích thước thực; PDF parser cập nhật và xử lý bằng tiến trình con có giới hạn; danh mục cursor tại máy chủ; slot giới hạn ZIP/tài liệu và tải tệp. Bổ sung kịch bản 20 sinh viên và phép đo trình duyệt trên bản đóng gói.
+
+Đã đạt cục bộ: build, 113 unit tests, 103 kiểm tra mới, các đối chiếu HTTP mới, 125 giảng dạy, 68 workflow và 48 readiness. Fixture 20 sinh viên không có lỗi, 20/20 kết quả đúng, p95 lưu đáp án khoảng 138 ms. Đăng nhập đồng thời p95 8,58 giây còn cần tối ưu. Điện thoại giả lập ba lượt: LCP trung vị 1.720 ms, CLS 0,074, INP 216 ms (còn mức cần cải thiện). Đây là phép đo lab/PGlite localhost, không phải sức chứa máy chủ thật.
+
+Chi tiết và nguồn tham khảo: [classroom-scale.md](classroom-scale.md). Kết quả hành trình giao diện/CI đầy đủ sẽ được bổ sung khi hoàn tất. Migration mới yêu cầu các phiên cũ đăng nhập lại; chưa triển khai hoặc chạy migration trên máy chủ vận hành.
+
 # Bảo mật và hiệu năng — 13/11/2026
 
 Bổ sung giới hạn đăng nhập theo email trong database (giữ giới hạn IP), thu hồi liên kết tải cục bộ theo phiên, xử lý JSON hỏng/quá lớn an toàn và dọn token/bộ đếm cũ theo lô. Giao diện tách mã theo màn hình, có phục hồi khi tải màn hình lỗi và kiểm tra ngân sách gói tải; tổng quan lọc lớp đúng phạm vi trước khi tính thống kê, kèm chỉ mục hỗ trợ.

@@ -10,7 +10,7 @@ Repository GitHub: `thedau/smart-lms`. Khi kết nối hosting: Cloudflare Pages
 
 ## Chạy ngay bằng Node.js
 
-Cần Node.js 22 trở lên và npm. Từ thư mục `smart-lms`:
+Cần Node.js 22.16 trở lên và npm. Từ thư mục `smart-lms`:
 
 ```powershell
 npm install

@@ -1,0 +1,11 @@
+import {Body,Controller,Delete,Get,Param,Query,Req} from '@nestjs/common';
+import {z} from 'zod';
+import {db,one,Sql} from './db';
+import {fail,id,parse} from './security';
+export function deviceLabel(value:unknown){const ua=typeof value==='string'?value.slice(0,500):'';const os=/Android/i.test(ua)?'Android':/iPhone|iPad/i.test(ua)?'iOS':/Windows/i.test(ua)?'Windows':/Macintosh/i.test(ua)?'macOS':/Linux/i.test(ua)?'Linux':'Thiết bị';const browser=/Edg\//i.test(ua)?'Edge':/Firefox\//i.test(ua)?'Firefox':/Chrome\//i.test(ua)?'Chrome':/Safari\//i.test(ua)?'Safari':'Trình duyệt';return `${browser} · ${os}`;}
+export async function revokeDevice(userId:string,sessionId:string){return db.transaction(async tx=>{await one(tx,'SELECT id FROM users WHERE id=$1 FOR UPDATE',[userId]);const s=await one(tx,'SELECT id FROM auth_sessions WHERE id=$1 AND user_id=$2 FOR UPDATE',[id(sessionId),userId]);if(!s)fail(404,'Không tìm thấy phiên đăng nhập');await tx.query('UPDATE auth_sessions SET revoked_at=COALESCE(revoked_at,now()) WHERE id=$1',[sessionId]);await tx.query('UPDATE refresh_tokens SET revoked_at=COALESCE(revoked_at,now()) WHERE session_id=$1',[sessionId]);return {ok:true};});}
+export async function activeSession(sql:Sql,userId:string,sessionId:string){return one(sql,'SELECT id FROM auth_sessions WHERE id=$1 AND user_id=$2 AND revoked_at IS NULL AND expires_at>clock_timestamp()',[sessionId,userId]);}
+@Controller() export class SessionsController {
+ @Get('auth/sessions') async list(@Req() req:any,@Query() raw:unknown){const v=parse(z.object({page:z.coerce.number().int().min(1).max(10000).default(1)}),raw);return db.transaction('REPEATABLE READ',async tx=>({items:await tx.query('SELECT id,device_label,created_at,last_seen_at,expires_at,(id=$2) AS current FROM auth_sessions WHERE user_id=$1 AND revoked_at IS NULL AND expires_at>now() ORDER BY last_seen_at DESC,id LIMIT 20 OFFSET $3',[req.user.id,req.authSession,(v.page-1)*20]),total:(await one(tx,'SELECT count(*)::int AS n FROM auth_sessions WHERE user_id=$1 AND revoked_at IS NULL AND expires_at>now()',[req.user.id])).n,page:v.page}));}
+ @Delete('auth/sessions/:id') revoke(@Req() req:any,@Param('id') sid:string){return revokeDevice(req.user.id,sid);}
+}

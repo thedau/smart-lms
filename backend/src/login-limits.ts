@@ -17,6 +17,7 @@ export async function beginLogin(sql:Sql,email:string):Promise<LoginTicket>{
 }
 export async function finishLogin(sql:Sql,ticket:LoginTicket){await sql.query('DELETE FROM login_limits WHERE key_hash=$1 AND revision=$2',[ticket.key,ticket.revision]);}
 export async function pruneAuthentication(sql:Sql){
+ await sql.query("DELETE FROM auth_sessions WHERE id IN(SELECT id FROM auth_sessions WHERE expires_at<now()-interval '1 day' ORDER BY expires_at LIMIT 1000)");
  await sql.query("DELETE FROM login_limits WHERE key_hash IN(SELECT key_hash FROM login_limits WHERE last_at<now()-interval '1 day' ORDER BY last_at LIMIT 1000)");
  await sql.query("DELETE FROM refresh_tokens WHERE id IN(SELECT id FROM refresh_tokens WHERE expires_at<now()-interval '1 day' ORDER BY expires_at LIMIT 1000)");
 }

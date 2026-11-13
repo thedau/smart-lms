@@ -23,6 +23,7 @@ export function sealMail(value:unknown){const iv=randomBytes(12),cipher=createCi
 export function openMail(value:string){const bytes=Buffer.from(value,'base64'),cipher=createDecipheriv('aes-256-gcm',mailKey(),bytes.subarray(0,12));cipher.setAuthTag(bytes.subarray(12,28));return JSON.parse(Buffer.concat([cipher.update(bytes.subarray(28)),cipher.final()]).toString('utf8'));}
 async function queue(sql:Sql,to:string,subject:string,text:string){await sql.query('INSERT INTO mail_outbox(payload) VALUES($1)',[sealMail({to,subject,text})]);}
 export async function revokeSessions(sql:Sql,userId:string){
+ await sql.query('UPDATE auth_sessions SET revoked_at=now() WHERE user_id=$1 AND revoked_at IS NULL',[userId]);
  await sql.query('UPDATE users SET session_version=session_version+1 WHERE id=$1',[userId]);
  await sql.query('UPDATE refresh_tokens SET revoked_at=now() WHERE user_id=$1 AND revoked_at IS NULL',[userId]);
  await sql.query('UPDATE password_resets SET used_at=now() WHERE user_id=$1 AND used_at IS NULL',[userId]);

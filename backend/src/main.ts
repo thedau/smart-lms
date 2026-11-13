@@ -1,3 +1,5 @@
+import {CatalogController} from './catalog.controller';
+import {SessionsController} from './sessions';
 import {AuthenticationMaintenance} from './login-limits';
 import {CourseCopyController} from './course-copy.controller';
 import {AssignmentToolsController} from './assignment-tools.controller';
@@ -32,7 +34,7 @@ import {QuestionTransferController} from './question-transfer.controller';
 import {CourseProgressController} from './course-progress.controller';
 import {MailWorker} from './account-security';
 import {JobWorker} from './jobs';
-@Module({controllers:[CourseCopyController,AssignmentToolsController,ExtensionsController,WorkItemsController,AppealsController,AssignmentsController,WeightedGradesController,DiscussionsController,ReviewNotificationsController,ReadinessController,CoreController,ExamsController,AiController,AdminController,ClassroomController,StudyToolsController,ScheduleController,QuestionTransferController,CourseProgressController],providers:[AuthenticationMaintenance,DeadlineReminderWorker,MailWorker,JobWorker,{provide:APP_GUARD,useClass:AuthGuard}]})
+@Module({controllers:[CatalogController,SessionsController,CourseCopyController,AssignmentToolsController,ExtensionsController,WorkItemsController,AppealsController,AssignmentsController,WeightedGradesController,DiscussionsController,ReviewNotificationsController,ReadinessController,CoreController,ExamsController,AiController,AdminController,ClassroomController,StudyToolsController,ScheduleController,QuestionTransferController,CourseProgressController],providers:[AuthenticationMaintenance,DeadlineReminderWorker,MailWorker,JobWorker,{provide:APP_GUARD,useClass:AuthGuard}]})
 class AppModule{}
 async function bootstrap(){
  validateConfig();await connect();
@@ -43,7 +45,7 @@ async function bootstrap(){
  app.use((req:any,res:any,next:any)=>{const started=Date.now();const requestId=randomUUID();res.setHeader('X-Request-ID',requestId);res.setHeader('Cache-Control','no-store');res.on('finish',()=>console.log(JSON.stringify({event:'http_request',request_id:requestId,user_id:req.user?.id,method:req.method,path:req.path,status:res.statusCode,latency_ms:Date.now()-started})));next();});
  const limited={error:{code:'RATE_LIMITED',message:'Quá nhiều yêu cầu, vui lòng thử lại sau.'}};
  app.use(rateLimit({windowMs:60000,limit:150,standardHeaders:'draft-8',legacyHeaders:false,message:limited}));
- app.use('/api/v1/auth',rateLimit({windowMs:60000,limit:20,standardHeaders:'draft-8',legacyHeaders:false,message:limited}));
+ app.use('/api/v1/auth',rateLimit({windowMs:60000,limit:20,skip:(req)=>req.method==='GET',standardHeaders:'draft-8',legacyHeaders:false,message:limited}));
  app.use(json({limit:'256kb'}));
  app.setGlobalPrefix('api/v1');app.useGlobalFilters(new ErrorFilter());app.enableShutdownHooks();
  if(process.env.ENABLE_SWAGGER==='true'){

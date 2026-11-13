@@ -86,6 +86,10 @@ jobs:
         run: npm run test:readiness
       - name: Test result release, assignments, notifications, weights, Q&A and appeals
         run: node scripts/teaching.integration.mjs
+      - name: Test device sessions, cursor catalog and bounded file processing
+        run: node scripts/classroom-scale.integration.mjs
+      - name: Measure isolated concurrent classroom workflow
+        run: node scripts/classroom-load.mjs
       - name: Test authentication limits and scoped dashboard performance
         run: node scripts/security-performance.integration.mjs
       - name: Test work queue, unified deadlines and scoring workflows

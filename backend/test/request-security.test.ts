@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import jwt from 'jsonwebtoken';
-import {ErrorFilter} from '../src/security';
+import {AuthGuard,ErrorFilter} from '../src/security';
 import {config} from '../src/config';
 import {documentDownloadToken,verifyDocumentDownload} from '../src/document-download';
 test('malformed and oversized JSON return safe responses without logging payload contents',()=>{
@@ -11,5 +11,7 @@ test('malformed and oversized JSON return safe responses without logging payload
 });
 test('download claims bind document, session version, signature purpose and expiry',()=>{
  const previous=config.jwtSecret;config.jwtSecret='isolated-download-claims-secret-12345';
- try{const doc=randomUUID(),user=randomUUID(),token=documentDownloadToken(doc,user,7);assert.deepEqual(verifyDocumentDownload(token,doc),{type:'document_download',document_id:doc,user_id:user,sv:7});for(const value of [undefined,[token],token+'x','x'.repeat(2049),documentDownloadToken(randomUUID(),user,7),jwt.sign({type:'access',document_id:doc,user_id:user,sv:7},config.jwtSecret,{issuer:'smart-lms',audience:'smart-lms-document'}),jwt.sign({type:'document_download',document_id:doc,user_id:user,sv:7},config.jwtSecret,{issuer:'smart-lms',audience:'other'}),jwt.sign({type:'document_download',document_id:doc,user_id:user},config.jwtSecret,{issuer:'smart-lms',audience:'smart-lms-document'}),jwt.sign({type:'document_download',document_id:doc,user_id:user,sv:7},config.jwtSecret,{issuer:'smart-lms',audience:'smart-lms-document',expiresIn:-1})])assert.throws(()=>verifyDocumentDownload(value,doc),(e:any)=>e.getStatus()===401);}finally{config.jwtSecret=previous;}
+ try{const doc=randomUUID(),user=randomUUID(),sid=randomUUID(),token=documentDownloadToken(doc,user,7,sid);assert.deepEqual(verifyDocumentDownload(token,doc),{type:'document_download',document_id:doc,user_id:user,sv:7,sid});for(const value of [undefined,[token],token+'x','x'.repeat(2049),documentDownloadToken(randomUUID(),user,7,sid),jwt.sign({type:'access',document_id:doc,user_id:user,sv:7},config.jwtSecret,{issuer:'smart-lms',audience:'smart-lms-document'}),jwt.sign({type:'document_download',document_id:doc,user_id:user,sv:7},config.jwtSecret,{issuer:'smart-lms',audience:'other'}),jwt.sign({type:'document_download',document_id:doc,user_id:user},config.jwtSecret,{issuer:'smart-lms',audience:'smart-lms-document'}),jwt.sign({type:'document_download',document_id:doc,user_id:user,sv:7},config.jwtSecret,{issuer:'smart-lms',audience:'smart-lms-document',expiresIn:-1})])assert.throws(()=>verifyDocumentDownload(value,doc),(e:any)=>e.getStatus()===401);}finally{config.jwtSecret=previous;}
 });
+
+test('refresh authentication uses its refresh credential even when an expired access header is present',async()=>{const guard=new AuthGuard({getAllAndOverride:()=>true} as any);assert.equal(await guard.canActivate({switchToHttp:()=>({getRequest:()=>({path:'/api/v1/auth/refresh',headers:{authorization:'Bearer expired'}})}),getHandler:()=>null,getClass:()=>null} as any),true);});

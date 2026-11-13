@@ -112,3 +112,5 @@ test('bad JSON and HTTP errors have readable messages, and 204 stays empty',asyn
   await assert.rejects(h.client.json('/bad'),/Phản hồi máy chủ không hợp lệ/);
   await assert.rejects(h.client.json('/invalid'),/Tên quá ngắn · Thiếu chủ đề/);
 });
+
+test('public authentication requests omit stale access headers while protected session requests keep them',async()=>{const seen:(string|null)[]=[];const h=harness(async(_url,init)=>{seen.push(new Headers(init.headers).get('Authorization'));return json({ok:true});});for(const path of ['/auth/login','/auth/register','/auth/refresh','/auth/forgot-password','/auth/reset-password','/auth/recovery-status'])await h.client.json(path,{headers:{Authorization:'Bearer stale'}});await h.client.json('/auth/sessions');assert.deepEqual(seen,[null,null,null,null,null,null,'Bearer old-access']);});

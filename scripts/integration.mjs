@@ -1,3 +1,4 @@
+import {testClassroomScale} from './classroom-scale-api.integration.mjs';
 import {testSecurityPerformance} from './security-performance-api.integration.mjs';
 import {testWorkflows} from './workflows-api.integration.mjs';
 import {testTeaching} from './teaching-api.integration.mjs';
@@ -247,4 +248,5 @@ checks+=await testReadiness({request,teacher,student,outsider,base});
 checks+=await testTeaching({request,teacher,student,outsider,base});
 checks+=await testWorkflows({request,teacher,student,outsider,base});
 checks+=await testSecurityPerformance({request,base,course,doc});
+checks+=await testClassroomScale({request,base,teacher,course,doc});
 console.log(`PASS ${checks} integration checks (API + database). Course test: ${course.id}`);
