@@ -5,7 +5,7 @@
 - Đăng nhập giữ giới hạn IP 20 yêu cầu/phút và bổ sung bộ đếm theo email chuẩn hóa, dùng khóa SHA-256 trong PostgreSQL. Tối đa 10 lượt thử chưa được xác nhận thành công trong cửa sổ 5 phút. Khóa được đặt trước khi so mật khẩu để các yêu cầu đồng thời không vượt giới hạn; thành công chỉ xóa đúng phiên bản bộ đếm của lượt đó. Email không tồn tại đi cùng đường kiểm tra và cùng thông báo. Bộ đếm tồn tại qua lần khởi động lại và dùng chung khi các tiến trình cùng dùng một database.
 - Hạn chế này có thể khiến chủ email phải chờ nếu người khác cố tình thử nhiều lần. Cửa sổ tự hết sau 5 phút, không khóa vĩnh viễn. Giới hạn IP và kiểm tra mật khẩu vẫn được giữ. Đây không phải MFA hoặc biện pháp chặn mọi kiểu tấn công đăng nhập.
 - Dọn theo lô tối đa 1.000 bộ đếm quá một ngày và 1.000 refresh token hết hạn quá một ngày, mỗi 10 phút, không phụ thuộc SMTP. Không xóa token còn hạn.
-- Liên kết tải **tài liệu lưu cục bộ** có mục đích JWT riêng, thuật toán cố định, hạn 5 phút, ID tài liệu/người dùng và phiên bản phiên đăng nhập. Máy chủ đối chiếu phiên bản hiện tại và quyền vào lớp mỗi lần tải. Đổi/khôi phục mật khẩu hoặc đăng xuất mọi phiên làm liên kết cũ không còn dùng được. Liên kết tải trực tiếp từ dịch vụ lưu trữ bên ngoài giữ hành vi/hạn riêng hiện có; thay đổi này không bổ sung thu hồi cho các URL đó.
+- Liên kết tải **tài liệu lưu cục bộ** có mục đích JWT riêng, thuật toán cố định, hạn 5 phút, ID tài liệu/người dùng và phiên bản phiên đăng nhập. Máy chủ đối chiếu phiên bản hiện tại và quyền vào lớp mỗi lần tải. Đổi/khôi phục mật khẩu hoặc đăng xuất mọi phiên làm liên kết cũ không còn dùng được. Liên kết cục bộ đã tạo bởi bản cũ không có các trường bảo vệ mới sẽ bị từ chối; mở lại nút tải để lấy liên kết mới. Liên kết tải trực tiếp từ dịch vụ lưu trữ bên ngoài giữ hành vi/hạn riêng hiện có; thay đổi này không bổ sung thu hồi cho các URL đó.
 - Giới hạn yêu cầu và mã theo dõi được áp dụng trước khi phân tích JSON. JSON hỏng/quá lớn trả lỗi 400/413 rõ ràng; không ghi thông báo parser có thể chứa mảnh mật khẩu/nội dung gửi lên vào log. Giới hạn nội dung 256 KB không đổi.
 
 ## Hiệu năng
@@ -24,7 +24,7 @@ Migration `SecurityPerformance1794614400000` tạo bảng bộ đếm đăng nh�
 - 111 unit tests; 28 kiểm tra database mới; 30 đối chiếu HTTP mới.
 - Hồi quy: 125 giảng dạy, 68 workflow và 48 readiness.
 - Đã kiểm tra bản đóng gói trên trình duyệt: đăng nhập không tải mã màn hình lớp/quản trị/thi/PDF; mô phỏng tải màn hình thất bại có nút phục hồi; mở lại lớp và biểu mẫu điện thoại thành công.
-- Các hành trình giao diện và CI đầy đủ được ghi kết quả sau khi hoàn tất trong [verification.md](verification.md).
+- Toàn bộ 8 hành trình giao diện trên Windows đã đạt (7,9 phút); Chromium/Linux cũng đạt cả 8 (7,8 phút). [CI bản `7534243` đã đạt](https://github.com/thedau/smart-lms/actions/runs/43355734349), gồm 608 kiểm tra API và 51 kiểm tra sao lưu/khôi phục đủ 43 bảng/tài liệu/pgvector thật. Chi tiết trong [verification.md](verification.md).
 
 Lệnh kiểm tra bổ sung: `node scripts/security-performance.integration.mjs` sau khi build backend, `node scripts/check-frontend-budget.mjs` sau khi build frontend. Các kiểm tra HTTP mới chạy ở cuối `scripts/integration.mjs`, giữ nguyên hạn mức API thực. Luôn chỉ định `TEST_API_URL` của môi trường kiểm thử khi chạy kiểm tra API.
 
