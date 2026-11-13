@@ -56,3 +56,13 @@ Hướng dẫn và bằng chứng: [course-workflows.md](course-workflows.md), [
 - [x] Chọn bài theo trang, đếm lựa chọn, bỏ chọn và chỉ bật tải khi đã chọn.
 
 Hướng dẫn thao tác: [user-guide.md](user-guide.md). Kết quả kiểm tra được ghi trong [verification.md](verification.md).
+
+## Bảo mật và hiệu năng — 13/11/2026
+
+- [x] Giới hạn đăng nhập theo email trong database, kiểm tra đồng thời và dọn bộ đếm cũ.
+- [x] Ràng buộc liên kết tải cục bộ với phiên đăng nhập; giữ kiểm tra quyền vào lớp.
+- [x] Xử lý JSON lỗi/quá lớn mà không đưa nội dung nhạy cảm vào log.
+- [x] Tách mã theo màn hình, phục hồi khi tải màn hình lỗi và kiểm tra ngân sách gói tải.
+- [x] Lọc phạm vi tổng quan trước khi tính thống kê và bổ sung chỉ mục phù hợp.
+
+Chi tiết, giới hạn và cách kiểm tra: [security-performance.md](security-performance.md).

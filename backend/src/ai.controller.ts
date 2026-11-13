@@ -1,3 +1,4 @@
+import {documentDownloadToken,verifyDocumentDownload} from './document-download';
 import {createHash} from 'node:crypto';
 import {boundedHistory,chatPrompt,retrievalQuestion} from './chat-context';
 import {listChatSessions,readChatMessages,recentChatTurns,runningChat} from './chat-history';
@@ -5,7 +6,6 @@ import {Body,Controller,Get,HttpCode,HttpException,Param,Post,Query,Req,Res,Stre
 import {FileInterceptor} from '@nestjs/platform-express';
 import {ApiBearerAuth,ApiBody,ApiConsumes,ApiTags} from '@nestjs/swagger';
 import {memoryStorage} from 'multer';
-import jwt from 'jsonwebtoken';
 import {z} from 'zod';
 import {db,one} from './db';
 import {accessCourse,fail,id,parse,Public,requireRole} from './security';
@@ -52,8 +52,8 @@ export class AiController {
    return {document_id:doc.id,job_id:job.id,status:'pending'};
   });
  }
- @Get('documents/:id/download') async download(@Req() req:any,@Param('id') did:string){const doc=await one(db,'SELECT * FROM documents WHERE id=$1',[id(did)]);if(!doc)fail(404,'Không tìm thấy tài liệu');await accessCourse(req.user,doc.course_id);if(config.storage!=='local')return {url:await signedObjectDownload(doc.storage_key,doc.filename),expires_in:300};const token=jwt.sign({type:'document_download',document_id:did,user_id:req.user.id},config.jwtSecret,{expiresIn:300,issuer:'smart-lms'});return {url:`/api/v1/documents/${did}/content?token=${token}`,expires_in:300};}
- @Public() @Get('documents/:id/content') async content(@Param('id') did:string,@Query('token') token:string,@Res({passthrough:true}) res:any){let data:any;try{data=jwt.verify(token,config.jwtSecret,{algorithms:['HS256'],issuer:'smart-lms'});}catch{fail(401,'Liên kết tải đã hết hạn');}if(data.type!=='document_download'||data.document_id!==id(did))fail(401,'Liên kết không hợp lệ');const doc=await one(db,'SELECT * FROM documents WHERE id=$1',[did]);if(!doc)fail(404,'Không tìm thấy tài liệu');const user=await one(db,'SELECT id,email,full_name,role FROM users WHERE id=$1',[data.user_id]);if(!user)fail(401,'Tài khoản không tồn tại');await accessCourse(user,doc.course_id);res.set({'Content-Type':'application/octet-stream','Content-Disposition':`attachment; filename*=UTF-8''${encodeURIComponent(doc.filename)}`,'Cache-Control':'private, no-store'});return new StreamableFile(await fileBuffer(doc.storage_key));}
+ @Get('documents/:id/download') async download(@Req() req:any,@Param('id') did:string){const doc=await one(db,'SELECT * FROM documents WHERE id=$1',[id(did)]);if(!doc)fail(404,'Không tìm thấy tài liệu');await accessCourse(req.user,doc.course_id);if(config.storage!=='local')return {url:await signedObjectDownload(doc.storage_key,doc.filename),expires_in:300};const token=documentDownloadToken(did,req.user.id,req.authVersion);return {url:`/api/v1/documents/${did}/content?token=${token}`,expires_in:300};}
+ @Public() @Get('documents/:id/content') async content(@Param('id') did:string,@Query('token') token:string,@Res({passthrough:true}) res:any){const data=verifyDocumentDownload(token,id(did));const doc=await one(db,'SELECT * FROM documents WHERE id=$1',[did]);if(!doc)fail(404,'Không tìm thấy tài liệu');const user=await one(db,'SELECT id,email,full_name,role,session_version FROM users WHERE id=$1',[data.user_id]);if(!user||user.session_version!==data.sv)fail(401,'Tài khoản không tồn tại');await accessCourse(user,doc.course_id);res.set({'Content-Type':'application/octet-stream','Content-Disposition':`attachment; filename*=UTF-8''${encodeURIComponent(doc.filename)}`,'Cache-Control':'private, no-store'});return new StreamableFile(await fileBuffer(doc.storage_key));}
  @Post('ai/quiz-jobs') @HttpCode(202) async quiz(@Req() req:any,@Body() body:unknown){const data=parse(z.object({course_id:z.uuid(),document_id:z.uuid(),count:z.number().int().min(1).max(15).default(5),topic:z.string().max(120).default('Tổng quan')}),body);await accessCourse(req.user,data.course_id,true);const doc=await one(db,`SELECT 1 FROM documents WHERE id=$1 AND course_id=$2 AND status='ready'`,[data.document_id,data.course_id]);if(!doc)fail(409,'Tài liệu chưa sẵn sàng hoặc không thuộc khóa học');const job=await createJob(req.user,'quiz',data.course_id,data);return {job_id:job.id,status:job.status,provider:config.llm};}
  @Post('ai/practice-jobs') @HttpCode(202) async practice(@Req() req:any,@Body() body:unknown){
   requireRole(req.user,'student');const data=parse(practiceSchema,body);await accessCourse(req.user,data.course_id);

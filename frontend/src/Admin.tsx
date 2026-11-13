@@ -1,3 +1,4 @@
+import {Metric} from './PagePrimitives';
 import {useEffect,useState,type ReactNode} from 'react';
 import {Activity,ArrowRight,BookOpen,Check,FileText,GraduationCap,RefreshCw,Search,ShieldCheck,Sparkles,Users} from 'lucide-react';
 import {patch,type Course,type Role,type User} from './api';
@@ -25,8 +26,6 @@ export function AdminDashboard(){
   </>}
  </>;
 }
-export function Metric({icon,value,label,detail,tone='mint'}:{icon:ReactNode;value:number|string;label:string;detail:string;tone?:string}){return <div className="stat-card"><div className={`stat-icon ${tone}`}>{icon}</div><span className="stat-value">{value}</span><strong>{label}</strong><small>{detail}</small></div>;}
-export function AccessDenied(){return <Empty title="Bạn không có quyền truy cập trang này" action={<LinkButton to="/">Về trang tổng quan</LinkButton>}>Chức năng này dành cho vai trò khác. Liên hệ quản trị viên nếu bạn cần được cấp quyền.</Empty>;}
 
 function useSearch(){const [search,setSearch]=useState(''),[query,setQuery]=useState(''),[page,setPage]=useState(1);useEffect(()=>{const timer=setTimeout(()=>{setQuery(search);setPage(1);},300);return()=>clearTimeout(timer);},[search]);return {search,setSearch,query,page,setPage};}
 function Pagination({page,total,limit=20,onPage}:{page:number;total:number;limit?:number;onPage:(page:number)=>void}){const pages=Math.max(1,Math.ceil(total/limit));return <div className="admin-pagination"><span>{total} kết quả · Trang {page}/{pages}</span><div className="button-group"><button className="button secondary small" disabled={page<=1} onClick={()=>onPage(page-1)}>Trước</button><button className="button secondary small" disabled={page>=pages} onClick={()=>onPage(page+1)}>Sau</button></div></div>;}

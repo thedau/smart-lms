@@ -1,3 +1,4 @@
+import {AuthenticationMaintenance} from './login-limits';
 import {CourseCopyController} from './course-copy.controller';
 import {AssignmentToolsController} from './assignment-tools.controller';
 import {ExtensionsController} from './extensions.controller';
@@ -31,18 +32,19 @@ import {QuestionTransferController} from './question-transfer.controller';
 import {CourseProgressController} from './course-progress.controller';
 import {MailWorker} from './account-security';
 import {JobWorker} from './jobs';
-@Module({controllers:[CourseCopyController,AssignmentToolsController,ExtensionsController,WorkItemsController,AppealsController,AssignmentsController,WeightedGradesController,DiscussionsController,ReviewNotificationsController,ReadinessController,CoreController,ExamsController,AiController,AdminController,ClassroomController,StudyToolsController,ScheduleController,QuestionTransferController,CourseProgressController],providers:[DeadlineReminderWorker,MailWorker,JobWorker,{provide:APP_GUARD,useClass:AuthGuard}]})
+@Module({controllers:[CourseCopyController,AssignmentToolsController,ExtensionsController,WorkItemsController,AppealsController,AssignmentsController,WeightedGradesController,DiscussionsController,ReviewNotificationsController,ReadinessController,CoreController,ExamsController,AiController,AdminController,ClassroomController,StudyToolsController,ScheduleController,QuestionTransferController,CourseProgressController],providers:[AuthenticationMaintenance,DeadlineReminderWorker,MailWorker,JobWorker,{provide:APP_GUARD,useClass:AuthGuard}]})
 class AppModule{}
 async function bootstrap(){
  validateConfig();await connect();
  const app=await NestFactory.create(AppModule,{bodyParser:false});
  const express=app.getHttpAdapter().getInstance();if(process.env.TRUST_PROXY==='1')express.set('trust proxy',1);
- app.use(helmet());app.use(json({limit:'256kb'}));
+ app.use(helmet());
  app.enableCors({origin:(process.env.CORS_ORIGINS || 'http://localhost:5173').split(',').map(v=>v.trim()),methods:['GET','POST','PUT','PATCH','DELETE','OPTIONS'],credentials:false});
  app.use((req:any,res:any,next:any)=>{const started=Date.now();const requestId=randomUUID();res.setHeader('X-Request-ID',requestId);res.setHeader('Cache-Control','no-store');res.on('finish',()=>console.log(JSON.stringify({event:'http_request',request_id:requestId,user_id:req.user?.id,method:req.method,path:req.path,status:res.statusCode,latency_ms:Date.now()-started})));next();});
  const limited={error:{code:'RATE_LIMITED',message:'Quá nhiều yêu cầu, vui lòng thử lại sau.'}};
  app.use(rateLimit({windowMs:60000,limit:150,standardHeaders:'draft-8',legacyHeaders:false,message:limited}));
  app.use('/api/v1/auth',rateLimit({windowMs:60000,limit:20,standardHeaders:'draft-8',legacyHeaders:false,message:limited}));
+ app.use(json({limit:'256kb'}));
  app.setGlobalPrefix('api/v1');app.useGlobalFilters(new ErrorFilter());app.enableShutdownHooks();
  if(process.env.ENABLE_SWAGGER==='true'){
   const swagger=SwaggerModule.createDocument(app,new DocumentBuilder().setTitle('Smart LMS API').setDescription('JWT Bearer auth. Roles admin / teacher / student. All payloads snake_case. AI demo mode is deterministic and requires teacher review.').setVersion('1.0').addBearerAuth().build());

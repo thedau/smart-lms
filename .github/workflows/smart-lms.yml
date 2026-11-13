@@ -55,6 +55,9 @@ jobs:
         run: npm run test:frontend
       - run: npm run build
         working-directory: frontend
+      - name: Check frontend loading budget
+        run: node scripts/check-frontend-budget.mjs
+        working-directory: .
       - run: npm run migration:run:prod && npm run seed:prod
         working-directory: backend
       - name: Test embedding configuration recovery with PostgreSQL
@@ -83,6 +86,8 @@ jobs:
         run: npm run test:readiness
       - name: Test result release, assignments, notifications, weights, Q&A and appeals
         run: node scripts/teaching.integration.mjs
+      - name: Test authentication limits and scoped dashboard performance
+        run: node scripts/security-performance.integration.mjs
       - name: Test work queue, unified deadlines and scoring workflows
         run: node scripts/workflows.integration.mjs
       - name: Restore database, pgvector and documents into fresh databases

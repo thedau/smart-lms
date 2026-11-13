@@ -1,3 +1,4 @@
+import {beginLogin,finishLogin} from './login-limits';
 import {ArgumentsHost,CanActivate,Catch,ExceptionFilter,ExecutionContext,HttpException,Injectable,SetMetadata} from '@nestjs/common';
 import {Reflector} from '@nestjs/core';
 import {createHash,randomBytes} from 'node:crypto';
@@ -38,6 +39,8 @@ export class AuthGuard implements CanActivate {
 export class ErrorFilter implements ExceptionFilter {
  catch(error:any,host:ArgumentsHost){
   const res=host.switchToHttp().getResponse();
+  const parserErrors:Record<string,[number,string]>={'entity.parse.failed':[400,'Nội dung JSON không hợp lệ'],'entity.too.large':[413,'Dữ liệu gửi lên vượt quá giới hạn'],'encoding.unsupported':[415,'Mã hóa nội dung không được hỗ trợ'],'request.aborted':[400,'Yêu cầu chưa được gửi đầy đủ']};
+  const parser=parserErrors[error?.type];if(parser)return res.status(parser[0]).json({error:{code:parser[0]===413?'PAYLOAD_TOO_LARGE':'INVALID_REQUEST',message:parser[1]}});
   if(error instanceof ZodError)return res.status(400).json({error:{code:'VALIDATION_ERROR',message:error.issues.map(e=>`${e.path.join('.')}: ${e.message}`).join('; ')}});
   if(error instanceof HttpException){const body=error.getResponse() as any;return res.status(error.getStatus()).json(body?.error?body:{error:{code:'REQUEST_ERROR',message:typeof body==='string'?body:body.message}});}
   if(error?.code==='23505')return res.status(409).json({error:{code:'CONFLICT',message:'Dữ liệu đã tồn tại'}});
@@ -67,10 +70,10 @@ export async function register(body:unknown){
  return tokens(u);
 }
 export async function login(body:unknown){
- const data=parse(credentials,body);const u=await one(db,'SELECT * FROM users WHERE email=$1',[data.email]);
+ const data=parse(credentials,body),ticket=await beginLogin(db,data.email);const u=await one(db,'SELECT * FROM users WHERE email=$1',[data.email]);
  // A fixed dummy hash keeps the expensive bcrypt operation on unknown-email paths.
  const valid=await bcrypt.compare(data.password,u?.password_hash || '$2b$12$gLhyGKuS66o3EPfVO7ovVukhBFFkXCk9J6VdckRDed01h0LkWSQ6O');
- if(!u||!valid)fail(401,'Email hoặc mật khẩu không đúng');return db.transaction(async tx=>{const current=await one(tx,'SELECT * FROM users WHERE id=$1 FOR UPDATE',[u.id]);if(current.password_hash!==u.password_hash)fail(401,'Mật khẩu đã đổi. Hãy đăng nhập lại.');return tokens(current,tx);});
+ if(!u||!valid)fail(401,'Email hoặc mật khẩu không đúng');return db.transaction(async tx=>{const current=await one(tx,'SELECT * FROM users WHERE id=$1 FOR UPDATE',[u.id]);if(current.password_hash!==u.password_hash)fail(401,'Mật khẩu đã đổi. Hãy đăng nhập lại.');await finishLogin(tx,ticket);return tokens(current,tx);});
 }
 export async function refresh(body:unknown){
  const {refresh_token}=parse(z.object({refresh_token:z.string().min(30).max(300)}),body);

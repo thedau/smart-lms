@@ -1,3 +1,4 @@
+import {testSecurityPerformance} from './security-performance-api.integration.mjs';
 import {testWorkflows} from './workflows-api.integration.mjs';
 import {testTeaching} from './teaching-api.integration.mjs';
 import {testReadiness} from './readiness-api.integration.mjs';
@@ -245,4 +246,5 @@ await request('/auth/refresh', { method: 'POST', body: { refresh_token: student.
 checks+=await testReadiness({request,teacher,student,outsider,base});
 checks+=await testTeaching({request,teacher,student,outsider,base});
 checks+=await testWorkflows({request,teacher,student,outsider,base});
+checks+=await testSecurityPerformance({request,base,course,doc});
 console.log(`PASS ${checks} integration checks (API + database). Course test: ${course.id}`);

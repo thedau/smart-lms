@@ -1,3 +1,11 @@
+# Bảo mật và hiệu năng — 13/11/2026
+
+Bổ sung giới hạn đăng nhập theo email trong database (giữ giới hạn IP), thu hồi liên kết tải cục bộ theo phiên, xử lý JSON hỏng/quá lớn an toàn và dọn token/bộ đếm cũ theo lô. Giao diện tách mã theo màn hình, có phục hồi khi tải màn hình lỗi và kiểm tra ngân sách gói tải; tổng quan lọc lớp đúng phạm vi trước khi tính thống kê, kèm chỉ mục hỗ trợ.
+
+Đã đạt cục bộ: build, 111 unit tests, 28 kiểm tra database mới, 30 đối chiếu HTTP mới, 125 kiểm tra giảng dạy, 68 workflow và 48 readiness. Audit runtime backend/frontend báo 0. JavaScript ban đầu đo được 308.522 byte/95.372 byte gzip. Trên fixture 502 lớp công khai, `EXPLAIN ANALYZE` giảm số lần tính thống kê tương quan từ 2.511 xuống 6, giữ nguyên dữ liệu theo vai trò. Đã xem bản đóng gói trên desktop/mobile, thử tải màn hình thất bại và phục hồi.
+
+Chi tiết, giới hạn và nguồn tham khảo: [security-performance.md](security-performance.md). Kết quả các hành trình giao diện và CI đầy đủ sẽ được bổ sung khi hoàn tất. Chưa triển khai AWS, chưa chạy migration trên máy chủ vận hành.
+
 # Cải thiện UI/UX — kiểm chứng 13/11/2026
 
 Điều hướng lớp được nhóm theo học tập, bài tập/kết quả và quản lý; desktop dùng danh sách bên trái, điện thoại dùng bộ chọn cố định. Menu lớp gom sao chép/lưu trữ/xóa. Khu vực việc cần làm có phân cấp rõ hơn và phản hồi tải/lỗi. Danh sách bài nộp có bộ lọc, chọn trên trang, bộ đếm xuyên trang và nút tải chỉ bật khi đã chọn.
