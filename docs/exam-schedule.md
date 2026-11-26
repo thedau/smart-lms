@@ -1,5 +1,7 @@
 # Lịch bài kiểm tra — đợt 7, ngày 05/11/2026
 
+> Cập nhật 26/11/2026: các mục AI/embedding trong tài liệu cũ không còn áp dụng. Xem [phạm vi LMS hiện tại](core-lms.md); các luồng giảng dạy thông thường được giữ.
+
 ## Xem lịch
 
 Mở “Lịch bài kiểm tra” trên thanh điều hướng. Sinh viên thấy bài trong các lớp đang đăng ký; giảng viên thấy lớp hiện phụ trách; admin thấy toàn bộ lớp. Không đưa lớp công khai chưa đăng ký vào lịch của sinh viên. Danh sách chọn lớp và tệp xuất dùng cùng phạm vi quyền; lớp riêng không bị lộ qua bộ lọc hoặc tệp lịch. Rời lớp, bị gỡ thành viên hoặc chuyển giáo viên sẽ thay phạm vi ở lần tải tiếp theo.

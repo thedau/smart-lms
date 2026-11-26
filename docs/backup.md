@@ -16,7 +16,7 @@ node scripts/backup.mjs create /private/backups/lms-20261112 /path/to/uploads --
 
 ## Phục hồi an toàn
 
-Tạo database mới/trống trên PostgreSQL có pgvector và một thư mục uploads trống. Trỏ `DATABASE_URL` sang database mới, kiểm tra lần nữa rồi chạy:
+Tạo database mới/trống trên PostgreSQL và một thư mục uploads trống. Trỏ `DATABASE_URL` sang database mới, kiểm tra lần nữa rồi chạy:
 
 ```sh
 node scripts/backup.mjs restore /private/backups/lms-20261112 /path/to/new-uploads
@@ -38,4 +38,4 @@ node scripts/backup.integration.mjs
 
 Cần `BACKUP_TEST_ADMIN_URL` (hoặc `DATABASE_URL`) trỏ tới PostgreSQL kiểm thử có quyền tạo database. Script tạo hai database tên ngẫu nhiên riêng, nâng schema, thêm tài liệu/điểm/ghi chú tổng hợp, sao lưu và phục hồi, đối chiếu mọi bảng/tệp, thử dữ liệu bị sửa và chặn ghi đè. Hai database do script tạo được xóa khi kết thúc; database cấu hình không bị phục hồi hoặc xóa.
 
-Đã diễn tập PostgreSQL 18 riêng trên máy: 26 bảng và byte tài liệu khớp. Máy đó chưa có pgvector, nên riêng trường embedding của fixture dùng `real[]`; kết quả này không xác minh index/vector production. CI dùng PostgreSQL 17 có extension thật, không cho phép bỏ qua pgvector; đã đạt 31 kiểm tra, đối chiếu 26 bảng cùng vector và tài liệu trong [run 43152077044](https://github.com/thedau/smart-lms/actions/runs/43152077044). Xem kết quả CI và [verification.md](verification.md) trước khi coi bản phát hành đã được kiểm chứng đầy đủ.
+Các kết quả có pgvector trong [verification.md](verification.md) thuộc phiên bản trước. Từ bản bỏ AI, diễn tập dùng PostgreSQL thông thường và vẫn đối chiếu mọi bảng cùng byte tài liệu. Khi restore bản sao cũ còn vector, cần extension tương ứng để đọc dữ liệu trước khi chạy migration chuyển đổi; không xóa extension bằng CASCADE.

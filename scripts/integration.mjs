@@ -31,8 +31,6 @@ const login = email => request('/auth/login', { method: 'POST', body: { email, p
 const teacher = await login('teacher@smartlms.local');
 const student = await login('student@smartlms.local');
 const t = teacher.access_token, s = student.access_token;
-await request('/ai/provider-status',{token:s,expected:403});
-await request('/ai/provider-status',{token:t,expected:403});
 const admin=await login('admin@smartlms.local');
 const a=admin.access_token;
 for(const token of [s,t]){
@@ -48,9 +46,6 @@ assert.equal(teacherList.items.length,1);assert.equal(teacherList.items[0].role,
 const literalSearch=await request('/admin/users?q=%25',{token:a});assert.equal(literalSearch.total,0);checks++;
 await request('/admin/users?page=0',{token:a,expected:400});
 await request('/users/'+admin.user.id+'/role',{token:a,method:'PATCH',body:{role:'student'},expected:400});
-const providerStatus=await request('/ai/provider-status',{token:admin.access_token});
-assert.equal(providerStatus.configured.embedding_provider,'demo');assert.ok(!JSON.stringify(providerStatus).includes('GEMINI_API_KEY'));checks++;
-assert.ok(Array.isArray(providerStatus.recent_failures));checks++;
 await request('/me', { token: s });
 await request('/users', { token: s, expected: 403 });
 const course = await request('/courses', { method: 'POST', token: t, body: { title: `Integration ${Date.now()}`, description: 'Khóa học kiểm thử tự động' }, expected: 201 });
@@ -80,10 +75,10 @@ const repeated = await request(`/submissions/${attempt.id}/submit`, { method: 'P
 assert.equal(Number(repeated.total_score), 10, 'Nộp lại không đổi điểm'); checks++;
 await request(`/courses/${course.id}/stats`, { token: t });
 await request(`/courses/${course.id}/learning-path`, { token: s });
-// Upload, durable worker jobs, retrieval isolation and teacher-reviewed essay grading.
+// Upload, durable worker jobs, document isolation and teacher-reviewed essay grading.
 async function jobDone(id, token=t) {
   for(let attempt=0;attempt<30;attempt++){
-    const job=await request(`/ai/jobs/${id}`,{token});
+    const job=await request(`/document-jobs/${id}`,{token});
     if(job.status==='failed')throw new Error(job.error);
     if(job.status==='done')return job;
     await new Promise(resolve=>setTimeout(resolve,600));
@@ -103,7 +98,7 @@ assert.equal(invalidUpload.status,202);checks++;
 const invalidDoc=await invalidUpload.json();
 async function expectFailedJob(id){
  for(let attempt=0;attempt<30;attempt++){
-  const job=await request(`/ai/jobs/${id}`,{token:t});
+  const job=await request(`/document-jobs/${id}`,{token:t});
   if(job.status==='failed')return job;
   await new Promise(resolve=>setTimeout(resolve,600));
  }
@@ -115,22 +110,12 @@ assert.equal(retry.document_id,invalidDoc.id);assert.notEqual(retry.job_id,inval
 await expectFailedJob(retry.job_id);
 const afterRetry=await request(`/courses/${course.id}/documents`,{token:t});
 assert.equal(afterRetry.filter(d=>d.filename==='too-short.txt').length,1,'Retry keeps the original document instead of uploading duplicates');checks++;
-const quiz=await request('/ai/quiz-jobs',{method:'POST',token:t,expected:202,body:{course_id:course.id,document_id:doc.id,count:2,topic:'AWS'}});
-await request(`/ai/jobs/${quiz.job_id}`,{token:s,expected:403});
-const generated=await jobDone(quiz.job_id);assert.equal(generated.result.questions.length,2);checks++;
-assert.ok(generated.result.questions.every(q=>q.status==='draft'));checks++;
-// Students read only enrolled course material and generate private practice, never official questions.
-const outsider=await request('/auth/register',{method:'POST',expected:201,body:{email:`practice-outsider-${Date.now()}@example.test`,password:'Test-only-Password-123',full_name:'Practice isolation test'}});
+await request(`/document-jobs/${doc.job_id}`,{token:s,expected:403});
+const outsider=await request('/auth/register',{method:'POST',expected:201,body:{email:`document-outsider-${Date.now()}@example.test`,password:'Test-only-Password-123',full_name:'Document isolation test'}});
 const study=await request(`/documents/${doc.id}/study`,{token:s});
 assert.ok(study.text.includes('Amazon S3'));assert.ok(!('embedding' in study));checks++;
 await request(`/documents/${doc.id}/study`,{token:outsider.access_token,expected:403});
 await request(`/documents/${doc.id}/study`,{expected:401});
-const beforePractice=await request(`/courses/${course.id}/questions`,{token:t});
-await request('/ai/practice-jobs',{method:'POST',token:outsider.access_token,expected:403,body:{course_id:course.id,document_id:doc.id}});
-await request('/ai/practice-jobs',{method:'POST',token:t,expected:403,body:{course_id:course.id,document_id:doc.id}});
-await request('/ai/practice-jobs',{method:'POST',token:s,expected:400,body:{course_id:course.id,document_id:doc.id,count:11}});
-await request('/ai/practice-jobs',{method:'POST',token:s,expected:409,body:{course_id:course.id,document_id:'22b92064-d7c4-44c2-a00f-16ef6a62be1d'}});
-await request('/ai/quiz-jobs',{method:'POST',token:s,expected:403,body:{course_id:course.id,document_id:doc.id}});
 const otherCourse=await request('/courses',{method:'POST',token:t,expected:201,body:{title:'Document boundary test'}});
 // Assignment and role updates are enforced on the server, including existing access tokens.
 const newTeacher=await request('/auth/register',{method:'POST',expected:201,body:{email:`teacher-role-${Date.now()}@example.test`,password:'Test-only-Password-123',full_name:'Assigned teacher test',role:'admin'}});
@@ -152,46 +137,10 @@ await request(`/courses/${course.id}/learning-path`,{token:t,expected:403});
 const adminCourses=await request('/admin/courses?q=Document%20boundary&limit=1',{token:a});
 assert.equal(adminCourses.items[0].id,otherCourse.id);checks++;
 await request(`/courses/${otherCourse.id}/enroll`,{method:'POST',token:s,expected:201});
-await request('/ai/practice-jobs',{method:'POST',token:s,expected:409,body:{course_id:otherCourse.id,document_id:doc.id}});
-const practice=await request('/ai/practice-jobs',{method:'POST',token:s,expected:202,body:{course_id:course.id,document_id:doc.id,count:2,topic:'AWS'}});
-await request(`/ai/jobs/${practice.job_id}`,{token:outsider.access_token,expected:403});
-await request(`/ai/jobs/${practice.job_id}`,{token:t,expected:403});
-const practiceDone=await jobDone(practice.job_id,s);
-assert.equal(practiceDone.result.is_practice,true);assert.equal(practiceDone.result.document.id,doc.id);checks++;
-assert.equal(practiceDone.result.questions.length,2);
-assert.ok(practiceDone.result.questions.every(q=>q.correct_answer&&q.explanation));checks++;
-const afterPractice=await request(`/courses/${course.id}/questions`,{token:t});
-assert.deepEqual(afterPractice,beforePractice,'Private practice does not change the teacher question bank');checks++;
-await request(`/courses/${course.id}/questions`,{token:s,expected:403});
-const answer=await request('/ai/chat',{method:'POST',token:s,body:{course_id:course.id,message:'Amazon S3 bucket private là gì?'}});
-assert.ok(answer.sources.some(source=>source.document_id===doc.id));checks++;
-
-// Chat histories are private even to other course members and administrators.
-const sessions=await request(`/courses/${course.id}/chat-sessions`,{token:s});
-assert.ok(sessions.items.some(session=>session.id===answer.session_id));checks++;
-assert.ok(!(await request(`/courses/${course.id}/chat-sessions`,{token:t})).items.some(session=>session.id===answer.session_id));checks++;
-await request(`/courses/${course.id}/chat-sessions`,{token:outsider.access_token,expected:403});
-await request(`/courses/${course.id}/chat-sessions?limit=101`,{token:s,expected:400});
-const history=await request(`/ai/chat-sessions/${answer.session_id}/messages?course_id=${course.id}`,{token:s});
-assert.deepEqual(history.items.map(message=>message.role),['user','assistant']);assert.equal(history.items[1].provider,'demo');checks++;
-for(const token of [t,a,outsider.access_token])await request(`/ai/chat-sessions/${answer.session_id}/messages`,{token,expected:404});
-await request(`/ai/chat-sessions/${answer.session_id}/messages?course_id=${otherCourse.id}`,{token:s,expected:404});
-const oneMessage=await request(`/ai/chat-sessions/${answer.session_id}/messages?limit=1`,{token:s});
-assert.equal(oneMessage.items[0].role,'assistant');assert.ok(oneMessage.next_cursor);checks++;
-const olderMessage=await request(`/ai/chat-sessions/${answer.session_id}/messages?limit=1&before=${oneMessage.next_cursor}`,{token:s});
-assert.equal(olderMessage.items[0].role,'user');assert.equal(olderMessage.next_cursor,null);checks++;
-await request('/ai/chat',{method:'POST',token:t,expected:403,body:{course_id:course.id,session_id:answer.session_id,message:'Read another user chat'}});
-await request('/ai/chat',{method:'POST',token:s,expected:403,body:{course_id:otherCourse.id,session_id:answer.session_id,message:'Mix course context'}});
-const turnId=crypto.randomUUID(),followup={course_id:course.id,session_id:answer.session_id,message:'Giải thích ví dụ về ý trên.',request_id:turnId};
-const followupAnswer=await request('/ai/chat',{method:'POST',token:s,body:followup});
-const repeatedChat=await request('/ai/chat',{method:'POST',token:s,body:followup});
-assert.deepEqual(repeatedChat,followupAnswer);checks++;
-const continued=await request(`/ai/chat-sessions/${answer.session_id}/messages`,{token:s});assert.equal(continued.items.length,4);checks++;
-await request('/ai/chat',{method:'POST',token:s,expected:409,body:{...followup,message:'Different content with the same request ID'}});
-await request(`/courses/${course.id}/enroll`,{method:'DELETE',token:s});
-await request(`/ai/chat-sessions/${answer.session_id}/messages`,{token:s,expected:403});
-await request(`/courses/${course.id}/chat-sessions`,{token:s,expected:403});
-await request(`/courses/${course.id}/enroll`,{method:'POST',token:s,expected:201});
+// Retired features have no active API, for any signed-in role.
+for(const token of [t,s,a])for(const path of ['/ai/chat','/ai/quiz-jobs','/ai/practice-jobs','/ai/grade-jobs'])await request(path,{method:'POST',token,body:{},expected:404});
+await request('/ai/provider-status',{token:a,expected:404});
+await request(`/courses/${course.id}/chat-sessions`,{token:s,expected:404});
 
 const download=await request(`/documents/${doc.id}/download`,{token:s});
 const content=await fetch(new URL(download.url,base));assert.equal(content.status,200);assert.ok((await content.text()).includes('Amazon S3'));checks++;
@@ -214,11 +163,9 @@ const essay=await request(`/courses/${course.id}/questions`,{method:'POST',token
 const essayExam=await request(`/courses/${course.id}/exams`,{method:'POST',token:t,expected:201,body:{title:'Tự luận',duration_min:10,open_at:new Date(Date.now()-60000).toISOString(),close_at:new Date(Date.now()+3600000).toISOString(),questions:[{question_id:essay.id,points:5}]}});
 const essayAttempt=await request(`/exams/${essayExam.id}/start`,{method:'POST',token:s,expected:201});
 const essaySubmission=await request(`/submissions/${essayAttempt.id}/submit`,{method:'POST',token:s,expected:201,body:{expected_version:essayAttempt.draft_version,answers:[{question_id:essay.id,answer_text:'Dùng S3 private và IAM Role, RDS private subnet.'}]}});
-const grade=await request('/ai/grade-jobs',{method:'POST',token:t,expected:202,body:{submission_id:essayAttempt.id}});await jobDone(grade.job_id);
-const suggested=await request(`/submissions/${essayAttempt.id}`,{token:t});assert.ok(suggested.answers[0].ai_suggestion);assert.equal(suggested.answers[0].score,null);checks++;
+const ungraded=await request(`/submissions/${essayAttempt.id}`,{token:t});assert.equal(ungraded.answers[0].score,null);checks++;
 await request(`/answers/${essaySubmission.answers[0].id}/grade`,{method:'PATCH',token:s,body:{score:5},expected:403});
 const marked=await request(`/answers/${essaySubmission.answers[0].id}/grade`,{method:'PATCH',token:t,body:{score:4,feedback:'Giảng viên xác nhận'}});assert.equal(Number(marked.total_score),4);checks++;
-const again=await request('/ai/grade-jobs',{method:'POST',token:t,expected:202,body:{submission_id:essayAttempt.id}});await jobDone(again.job_id);
 const preserved=await request(`/submissions/${essayAttempt.id}`,{token:s});assert.equal(preserved.answers[0].graded_by,'teacher');assert.equal(Number(preserved.total_score),4);checks++;
 const classroomAssertions=await testClassroom({request,course,otherCourse,exam,essay,teacher,student,admin,outsider});
 checks+=classroomAssertions;

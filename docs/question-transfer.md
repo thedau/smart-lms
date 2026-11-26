@@ -1,5 +1,7 @@
 # Nhập và xuất ngân hàng câu hỏi — đợt 8, ngày 05/11/2026
 
+> Cập nhật 26/11/2026: các mục AI/embedding trong tài liệu cũ không còn áp dụng. Xem [phạm vi LMS hiện tại](core-lms.md); các luồng giảng dạy thông thường được giữ.
+
 ## Nhập câu hỏi
 
 Trong tab “Ngân hàng câu hỏi” của lớp, giảng viên sở hữu lớp/admin bấm “Nhập tệp”. Có nút tải tệp mẫu gồm trắc nghiệm và tự luận; mẫu cũng có tại [sample-questions.json](sample-questions.json). Chọn tệp JSON tối đa 100 câu, 200 KiB.

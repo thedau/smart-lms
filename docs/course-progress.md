@@ -1,5 +1,7 @@
 # Theo dõi tiến độ học tập của lớp — đợt 9, ngày 05/11/2026
 
+> Cập nhật 26/11/2026: các mục AI/embedding trong tài liệu cũ không còn áp dụng. Xem [phạm vi LMS hiện tại](core-lms.md); các luồng giảng dạy thông thường được giữ.
+
 ## Bảng tiến độ
 
 Chủ lớp/admin mở tab “Tiến độ học tập”. Bảng liệt kê thành viên **đang đăng ký** trong lớp, gồm tên/email, số bài giảng đã đánh dấu, tỷ lệ hoàn thành, bài kiểm tra đã nộp, bài chờ chấm, bài đang làm/chờ xác nhận hết giờ, điểm trung bình chính thức và lần đánh dấu bài giảng gần nhất.

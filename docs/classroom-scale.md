@@ -1,5 +1,7 @@
 # Hoàn thiện mục 1–5 — 13/11/2026
 
+> Cập nhật 26/11/2026: các mục AI/embedding trong tài liệu cũ không còn áp dụng. Xem [phạm vi LMS hiện tại](core-lms.md); các luồng giảng dạy thông thường được giữ.
+
 ## 1. Phiên đăng nhập theo thiết bị
 
 Mỗi lần đăng nhập tạo một phiên riêng. Làm mới token giữ nguyên mã phiên và luân chuyển refresh token. Máy chủ kiểm tra trạng thái/hạn phiên trên các yêu cầu được bảo vệ; thu hồi một phiên chặn access token, refresh token và liên kết tải tài liệu cục bộ thuộc phiên đó. Các phiên khác vẫn hoạt động. Đổi/khôi phục mật khẩu và đăng xuất mọi thiết bị thu hồi tất cả phiên như trước.

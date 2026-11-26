@@ -1,5 +1,7 @@
 # Tài liệu private trên Cloudflare R2
 
+> Cập nhật 26/11/2026: các mục AI/embedding trong tài liệu cũ không còn áp dụng. Xem [phạm vi LMS hiện tại](core-lms.md); các luồng giảng dạy thông thường được giữ.
+
 Đây là phương án tùy chọn. Từ 24/10/2026, cấu hình deploy mặc định dùng [Supabase Storage](supabase-storage.md) để tránh bước đăng ký thanh toán R2.
 
 Mã hỗ trợ `STORAGE_PROVIDER=local|s3|r2|supabase`. R2 dùng S3 API, endpoint riêng, region `auto` và credentials riêng, không dùng AWS IAM Role của phương án EC2. Cách cấu hình dựa trên [Cloudflare SDK example](https://developers.cloudflare.com/r2/examples/aws/aws-sdk-js-v3/) và [R2 authentication](https://developers.cloudflare.com/r2/api/tokens/).

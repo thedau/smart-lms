@@ -1,5 +1,7 @@
 # Cloudflare Pages + Render + Neon + Supabase Storage
 
+> Cập nhật 26/11/2026: các mục AI/embedding trong tài liệu cũ không còn áp dụng. Xem [phạm vi LMS hiện tại](core-lms.md); các luồng giảng dạy thông thường được giữ.
+
 Đối chiếu gói dịch vụ ngày 24/10/2026. Chưa tạo tài khoản, database hay deployment trên dịch vụ ngoài. Phương án mặc định đổi R2 thành Supabase Storage để tránh bước đăng ký thanh toán R2; database vẫn ở Neon và đăng nhập vẫn do NestJS quản lý.
 
 ## Phương án đề xuất

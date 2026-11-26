@@ -1,5 +1,7 @@
 # Soạn và tái sử dụng bài kiểm tra — đợt 10, ngày 05/11/2026
 
+> Cập nhật 26/11/2026: các mục AI/embedding trong tài liệu cũ không còn áp dụng. Xem [phạm vi LMS hiện tại](core-lms.md); các luồng giảng dạy thông thường được giữ.
+
 ## Trình soạn đề
 
 Trong tab “Bài kiểm tra”, chủ lớp/admin bấm “Tạo bài kiểm tra”. Form mới dùng cơ chế nháp như bài giảng/câu hỏi: giữ tên, thời lượng, lịch, danh sách câu theo thứ tự, điểm từng câu và mã lần tạo. Có tìm nội dung/chủ đề và lọc trắc nghiệm/tự luận trong các câu đã duyệt.

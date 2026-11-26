@@ -1,5 +1,7 @@
 # Use case chính
 
+> Cập nhật 26/11/2026: các mục AI/embedding trong tài liệu cũ không còn áp dụng. Xem [phạm vi LMS hiện tại](core-lms.md); các luồng giảng dạy thông thường được giữ.
+
 ```mermaid
 flowchart LR
     T[Giảng viên] --> C[Tạo khóa học và bài giảng]

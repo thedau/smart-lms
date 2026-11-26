@@ -1,5 +1,7 @@
 # Tài liệu riêng tư trên Supabase Storage
 
+> Cập nhật 26/11/2026: các mục AI/embedding trong tài liệu cũ không còn áp dụng. Xem [phạm vi LMS hiện tại](core-lms.md); các luồng giảng dạy thông thường được giữ.
+
 Phương án mặc định từ 24/10/2026: Cloudflare Pages → Render → Neon; file PDF/DOCX/TXT nằm trong Supabase Storage. Thay R2 vì bước đăng ký R2 yêu cầu phương thức thanh toán. Supabase có gói Free dùng được không cần thẻ, gồm 1 GB file storage; project Free có thể pause sau một tuần không hoạt động. Nguồn: [pricing](https://supabase.com/pricing), [Free plan không cần thẻ](https://supabase.com/blog/observability-for-every-supabase-project-with-grafana-cloud).
 
 Chỉ sử dụng Storage của Supabase. Database ứng dụng, pgvector và tài khoản LMS vẫn do Neon/NestJS quản lý; không cần chuyển sang Supabase Auth hoặc di chuyển database.

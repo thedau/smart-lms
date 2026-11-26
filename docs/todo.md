@@ -1,6 +1,6 @@
-# Danh sách hoàn thiện — cập nhật 12/11/2026
+# Danh sách hoàn thiện — cập nhật 26/11/2026
 
-Phạm vi: hoàn thiện chức năng, giữ nguyên AI và chưa triển khai AWS. Runtime trực tiếp bằng Node.js/PGlite khi demo, PostgreSQL đầy đủ khi vận hành. Cấu hình email thật cần được cấp qua môi trường riêng.
+Phạm vi hiện tại: hoàn thiện chức năng LMS, đã gỡ AI theo yêu cầu ngày 26/11/2026 và chưa triển khai AWS. Runtime trực tiếp bằng Node.js/PGlite khi demo, PostgreSQL đầy đủ khi vận hành. Cấu hình email thật cần được cấp qua môi trường riêng.
 
 - [x] Chốt nội dung đề chung và bảo toàn bài làm cũ khi nâng cấp.
 - [x] Lịch sử chấm/sửa điểm, lý do và kiểm tra phiên bản để chống ghi đè.
@@ -76,3 +76,12 @@ Chi tiết, giới hạn và cách kiểm tra: [security-performance.md](securit
 - [x] Đo mô phỏng 20 sinh viên và Web Vitals trên bản đóng gói desktop/mobile.
 
 Chi tiết và giới hạn: [classroom-scale.md](classroom-scale.md). Đăng nhập đồng thời và INP điện thoại còn dư địa cải thiện; chưa có số đo máy chủ vận hành hoặc nghiệm thu người dùng thật.
+
+## Bỏ AI, tập trung LMS — 26/11/2026
+
+- [x] Gỡ chatbot, sinh câu hỏi/ôn tập/chấm gợi ý và chẩn đoán AI khỏi giao diện/API.
+- [x] Tách xử lý tài liệu thành hàng đợi độc lập, giữ giới hạn xử lý tệp và kiểm tra quyền.
+- [x] Bỏ cấu hình model và quyền Bedrock; database mới không cần pgvector.
+- [x] Bảo toàn dữ liệu học tập cũ và kiểm thử migration.
+- [x] Giữ soạn/nhập câu hỏi, thi, bài tập, chấm điểm, hỏi đáp giảng viên, tiến độ và các công cụ lớp học.
+- Kiểm chứng bản phát hành: [verification.md](verification.md). Các bước vận hành thật đã hoãn vẫn chưa thực hiện.

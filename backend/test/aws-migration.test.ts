@@ -6,22 +6,20 @@ import { copyVerified } from '../src/storage-copy';
 const aws = (): NodeJS.ProcessEnv => ({
  DEPLOYMENT_TARGET:'aws', NODE_ENV:'production', DATABASE_URL:'postgresql://lms_user:encoded-password@db.abc.ap-southeast-2.rds.amazonaws.com:5432/lms',
  DB_SSL:'true', DB_SSL_CA:'/certs/global-bundle.pem', JWT_SECRET:'a'.repeat(64), AWS_REGION:'ap-southeast-2', S3_DOCS_BUCKET:'private-docs',
- STORAGE_PROVIDER:'s3', LLM_PROVIDER:'bedrock', EMBEDDING_PROVIDER:'bedrock', BEDROCK_MODEL_ID:'amazon.nova-lite-v1:0',
- EMBEDDING_MODEL_ID:'amazon.titan-embed-text-v2:0', EMBEDDING_DIMENSIONS:'1024', ORIGIN_SECRET:'b'.repeat(48),
+ STORAGE_PROVIDER:'s3', ORIGIN_SECRET:'b'.repeat(48),
  BACKEND_LOG_GROUP:'/smart-lms/backend', TRUST_PROXY:'1',
 });
 
-test('AWS profile rejects other Regions and cross-Region inference profiles',()=>{
+test('AWS profile rejects other Regions and mismatched database endpoints',()=>{
  for (const change of [
   {AWS_REGION:'us-east-1'}, {AWS_DEFAULT_REGION:'ap-southeast-1'},
   {DATABASE_URL:aws().DATABASE_URL!.replace('ap-southeast-2','ap-southeast-1')},
-  ...['apac.amazon.nova-lite-v1:0','global.amazon.nova-2-lite-v1:0','au.amazon.nova-lite-v1:0','arn:aws:bedrock:us-east-1::foundation-model/amazon.nova-lite-v1:0'].map(BEDROCK_MODEL_ID=>({BEDROCK_MODEL_ID})),
  ]) assert.throws(()=>validateAwsProfile({...aws(),...change}));
 });
 test('AWS profile accepts configured AWS services and leaves local mode available',()=>{
  assert.doesNotThrow(()=>validateAwsProfile(aws()));
  assert.doesNotThrow(()=>validateAwsProfile({}));
- for (const change of [{STORAGE_PROVIDER:'supabase'},{LLM_PROVIDER:'gemini'},{DB_SSL:'false'},{EMBEDDING_DIMENSIONS:'768'},{SEED_DEMO:'true'},{S3_DOCS_BUCKET:'REPLACE_DOCS_BUCKET'},{TRUST_PROXY:'0'},{DATABASE_URL:aws().DATABASE_URL+'?sslmode=no-verify'},{DATABASE_URL:'postgresql://user:secret@neon.example/lms'}]) {
+ for (const change of [{STORAGE_PROVIDER:'supabase'},{DB_SSL:'false'},{SEED_DEMO:'true'},{S3_DOCS_BUCKET:'REPLACE_DOCS_BUCKET'},{TRUST_PROXY:'0'},{DATABASE_URL:aws().DATABASE_URL+'?sslmode=no-verify'},{DATABASE_URL:'postgresql://user:secret@neon.example/lms'}]) {
   assert.throws(()=>validateAwsProfile({...aws(),...change}));
  }
 });

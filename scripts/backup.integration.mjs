@@ -13,19 +13,14 @@ await mkdir('.data',{recursive:true});const root=await mkdtemp(resolve('.data','
 const source=new pg.Client({connectionString:urlFor(sourceName)}),target=new pg.Client({connectionString:urlFor(targetName)});let checks=0,sourceCreated=false,targetCreated=false;
 try{
  await admin.connect();await admin.query(`CREATE DATABASE ${sourceName}`);sourceCreated=true;await admin.query(`CREATE DATABASE ${targetName}`);targetCreated=true;await source.connect();
- const vector=(await source.query("SELECT 1 FROM pg_available_extensions WHERE name='vector'")).rowCount>0;
- if(!vector&&process.env.BACKUP_TEST_NO_VECTOR!=='true')throw Error('pgvector unavailable. Only native local drills may explicitly set BACKUP_TEST_NO_VECTOR=true; CI requires pgvector.');
- for(const Migration of db.options.migrations)await new Migration().up({query:async(text,params)=>{
-  if(!vector)text=text.replace('CREATE EXTENSION IF NOT EXISTS vector;','').replace(/embedding vector\(\d+\)/g,'embedding real[]').replace('CREATE INDEX idx_chunks_embedding ON document_chunks USING hnsw (embedding vector_cosine_ops);','');
-  return source.query(text,params);
- }});
+ for(const Migration of db.options.migrations)await new Migration().up({query:(text,params)=>source.query(text,params)});
  const teacher=randomUUID(),student=randomUUID(),course=randomUUID(),lesson=randomUUID(),doc=randomUUID(),exam=randomUUID(),submission=randomUUID(),answer=randomUUID(),question=randomUUID();
  await source.query("INSERT INTO users(id,email,password_hash,full_name,role) VALUES($1,'teacher@example.test','test-hash','Giảng viên','teacher'),($2,'student@example.test','test-hash','Sinh viên','student')",[teacher,student]);
  await source.query("INSERT INTO courses(id,teacher_id,title) VALUES($1,$2,'Lớp sao lưu')",[course,teacher]);await source.query('INSERT INTO enrollments(course_id,student_id) VALUES($1,$2)',[course,student]);
  await source.query("INSERT INTO lessons(id,course_id,title,topic,content) VALUES($1,$2,'Bài học','Kiến thức','Bài giảng cần phục hồi')",[lesson,course]);await source.query('INSERT INTO lesson_progress(lesson_id,student_id) VALUES($1,$2)',[lesson,student]);
  const bytes=Buffer.from('Tài liệu thử nghiệm khôi phục\nDữ liệu UTF-8 và byte: 12345');await writeFile(join(uploads,'courses','restored.txt'),bytes);
  await source.query("INSERT INTO documents(id,course_id,filename,storage_key,mime_type,status) VALUES($1,$2,'restored.txt','courses/restored.txt','text/plain','ready')",[doc,course]);
- if(vector)await source.query('INSERT INTO document_chunks(document_id,chunk_index,content,embedding) VALUES($1,0,$2,$3)',[doc,'Nội dung vector khôi phục','['+Array(1024).fill('0.1').join(',')+']']);
+ await source.query('INSERT INTO document_chunks(document_id,chunk_index,content) VALUES($1,0,$2)',[doc,'Nội dung tài liệu khôi phục']);
  await source.query("INSERT INTO questions(id,course_id,type,topic,content,options,correct_answer,status) VALUES($1,$2,'mcq','Kiến thức','Câu hỏi phục hồi','{}','A','approved')",[question,course]);const snapshot=JSON.stringify([{id:question,type:'mcq',content:'Câu đã chốt',correct_answer:'A',points:10}]);
  await source.query("INSERT INTO exams(id,course_id,title,duration_min,open_at,close_at,content_snapshot) VALUES($1,$2,'Đề phục hồi',30,now(),now()+interval '1 hour',$3)",[exam,course,snapshot]);await source.query('INSERT INTO exam_questions VALUES($1,$2,10,0)',[exam,question]);
  await source.query("INSERT INTO submissions(id,exam_id,student_id,status,deadline_at,max_score,total_score,snapshot) VALUES($1,$2,$3,'graded',now(),10,8,$4)",[submission,exam,student,snapshot]);await source.query("INSERT INTO answers(id,submission_id,question_id,score,feedback,graded_by,grade_revision) VALUES($1,$2,$3,8,'Điểm chính thức','teacher',1)",[answer,submission,question]);
@@ -54,7 +49,7 @@ try{
  for(const view of ['assignment_deadlines','exam_deadlines']){assert.deepEqual((await target.query(`SELECT row_to_json(t) AS row FROM ${view} t ORDER BY row_to_json(t)::text`)).rows,(await source.query(`SELECT row_to_json(t) AS row FROM ${view} t ORDER BY row_to_json(t)::text`)).rows);checks++;}
  assert.deepEqual(await readFile(join(restored,'courses','assignment.txt')),assignmentBytes);checks++;
  assert.deepEqual(await readFile(join(restored,'courses','restored.txt')),bytes);checks++;await assert.rejects(restoreBackup({url:urlFor(targetName),bundle,uploads:restored,pgBin:process.env.PG_BIN}),/uploads directory must be empty/);checks++;
- console.log(`PASS: ${checks} PostgreSQL backup/restore checks; all ${tables.length} tables and document bytes match. pgvector=${vector?'included':'unavailable; native local drill uses real[] fixture for embeddings only'}`);
+ console.log(`PASS: ${checks} PostgreSQL backup/restore checks; all ${tables.length} tables and document bytes match.`);
 }finally{
  await source.end().catch(()=>{});await target.end().catch(()=>{});
  if(targetCreated)await admin.query(`DROP DATABASE ${targetName}`).catch(()=>{});if(sourceCreated)await admin.query(`DROP DATABASE ${sourceName}`).catch(()=>{});await admin.end().catch(()=>{});

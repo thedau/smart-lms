@@ -1,5 +1,7 @@
 # Bảo mật và hiệu năng — 13/11/2026
 
+> Cập nhật 26/11/2026: các mục AI/embedding trong tài liệu cũ không còn áp dụng. Xem [phạm vi LMS hiện tại](core-lms.md); các luồng giảng dạy thông thường được giữ.
+
 ## Thay đổi bảo mật
 
 - Đăng nhập giữ giới hạn IP 20 yêu cầu/phút và bổ sung bộ đếm theo email chuẩn hóa, dùng khóa SHA-256 trong PostgreSQL. Tối đa 10 lượt thử chưa được xác nhận thành công trong cửa sổ 5 phút. Khóa được đặt trước khi so mật khẩu để các yêu cầu đồng thời không vượt giới hạn; thành công chỉ xóa đúng phiên bản bộ đếm của lượt đó. Email không tồn tại đi cùng đường kiểm tra và cùng thông báo. Bộ đếm tồn tại qua lần khởi động lại và dùng chung khi các tiến trình cùng dùng một database.

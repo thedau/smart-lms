@@ -2,17 +2,14 @@ import {freezeExam} from './exam-authoring';
 import bcrypt from 'bcryptjs';
 import {db,one} from './db';
 import {storeUpload} from './storage';
-import {embed} from './ai.provider';
 import {chunkText} from './domain';
 import {insertQuestion} from './core.controller';
-import {config} from './config';
-import {vector} from './jobs';
 const curricula=[
  {title:'Điện toán đám mây trên AWS',description:'Từ kiến trúc cloud đến hệ thống thực tế: EC2, S3, RDS, IAM, VPC và vận hành an toàn. Học bằng tình huống của Smart LMS.',lessons:[
   ['Nền tảng điện toán đám mây','Cloud fundamentals','Điện toán đám mây cung cấp tài nguyên CNTT theo nhu cầu qua Internet. Người dùng trả tiền theo mức sử dụng. IaaS cung cấp máy chủ, mạng và lưu trữ; PaaS quản lý nền tảng ứng dụng; SaaS cung cấp phần mềm hoàn chỉnh. AWS Region là vùng địa lý độc lập, gồm nhiều Availability Zone. Thiết kế đa AZ giúp tăng khả năng sẵn sàng.'],
   ['Vận hành ứng dụng với Amazon EC2','Compute','Amazon EC2 cung cấp máy chủ ảo có thể thay đổi kích thước. Instance chạy backend NestJS và nginx bằng dịch vụ hệ thống. Security Group là tường lửa trạng thái ở cấp tài nguyên. Chỉ mở cổng cần thiết, sử dụng Systems Manager để quản trị thay SSH công khai. IAM Role cấp quyền tạm thời cho EC2 để truy cập dịch vụ AWS.'],
   ['Lưu trữ tài liệu với Amazon S3','Storage','Amazon S3 là dịch vụ lưu trữ đối tượng. Bucket giữ các object gồm dữ liệu, key và metadata. Bật Block Public Access, mã hóa SSE-S3 và giới hạn quyền IAM. Pre-signed URL cho phép tải tài liệu private trong thời gian ngắn. Versioning giúp khôi phục khi ghi đè hoặc xóa nhầm. CloudFront kết hợp Origin Access Control để phân phối frontend từ bucket private.'],
-  ['Cơ sở dữ liệu và mạng riêng','Database & Networking','Amazon RDS quản lý PostgreSQL, backup và bảo trì hệ quản trị cơ sở dữ liệu. Đặt RDS trong private subnet với Public access bằng No. Security Group của RDS chỉ nhận TCP 5432 từ Security Group backend. VPC là mạng ảo riêng. Public subnet có route tới Internet Gateway; private subnet không có route Internet trực tiếp. pgvector lưu embedding và tìm kiếm tương đồng cosine.'],
+  ['Cơ sở dữ liệu và mạng riêng','Database & Networking','Amazon RDS quản lý PostgreSQL, backup và bảo trì hệ quản trị cơ sở dữ liệu. Đặt RDS trong private subnet với Public access bằng No. Security Group của RDS chỉ nhận TCP 5432 từ Security Group backend. VPC là mạng ảo riêng. Public subnet có route tới Internet Gateway; private subnet không có route Internet trực tiếp.'],
   ['Bảo mật theo mô hình trách nhiệm chung','Security','AWS bảo vệ hạ tầng vật lý của cloud; khách hàng bảo vệ dữ liệu, danh tính và cấu hình tài nguyên trong cloud. Nguyên tắc đặc quyền tối thiểu chỉ cấp quyền cần thiết. Bật MFA cho tài khoản root, không lưu access key trong mã nguồn. JWT cần thời hạn ngắn, refresh token phải được băm và có thể thu hồi. Mật khẩu được băm bằng bcrypt.'],
   ['Quan sát và kiểm soát chi phí','Operations','Amazon CloudWatch thu thập logs, metrics và alarms. Theo dõi CPU, RAM, disk và lỗi HTTP 5xx. AWS Budgets gửi cảnh báo khi chi phí đạt ngưỡng, nhưng không tự dừng mọi tài nguyên. Backup phải có kế hoạch kiểm thử khôi phục. Cần xem giá hiện tại trong AWS Pricing Calculator và điều kiện tài khoản trước khi triển khai.']
  ]},
@@ -21,9 +18,9 @@ const curricula=[
   ['JWT và phân quyền tài nguyên','Security','JWT access token chứng minh danh tính trong thời gian ngắn. Guard kiểm tra quyền truy cập ở backend. Kiểm tra vai trò chưa đủ: giảng viên phải sở hữu khóa học, sinh viên phải có enrollment. Refresh token được xoay vòng và băm trước khi lưu.'],
   ['Giao dịch cho hệ thống thi','Database','Transaction đảm bảo các thay đổi thành công cùng nhau hoặc hoàn tác cùng nhau. Row lock ngăn hai yêu cầu nộp bài đồng thời. Snapshot câu hỏi giữ nguyên đề thi đang làm khi ngân hàng câu hỏi được sửa. Đồng hồ máy chủ quyết định hạn nộp bài.']
  ]},
- {title:'AI ứng dụng trong giáo dục',description:'Hiểu RAG, đánh giá đầu ra mô hình và vai trò kiểm duyệt của giảng viên.',lessons:[
-  ['RAG: truy xuất trước khi trả lời','RAG','Retrieval Augmented Generation kết hợp tìm kiếm tài liệu với mô hình ngôn ngữ. Tài liệu được chia đoạn, chuyển thành embedding và lưu vào vector database. Khi có câu hỏi, truy xuất các đoạn gần nhất và đưa vào ngữ cảnh. Câu trả lời cần dẫn nguồn và thừa nhận khi không đủ thông tin.'],
-  ['Đánh giá và kiểm duyệt AI','Evaluation','Câu hỏi do AI tạo phải được giảng viên duyệt trước khi đưa vào bài thi. Điểm tự luận do AI đề xuất cần được kiểm tra theo rubric. So sánh điểm AI và điểm giảng viên trên tập bài làm thực tế để đo sai lệch. Không coi chế độ demo bằng quy tắc là mô hình AI thật.']
+ {title:'Kỹ năng học tập và làm việc nhóm',description:'Lập kế hoạch học tập, sử dụng tài liệu, nộp bài đúng hạn và phản hồi theo tiêu chí.',lessons:[
+  ['Lập kế hoạch theo tuần','Kế hoạch','Kiểm tra lịch học và hạn nộp bài vào đầu tuần. Chia bài tập thành các bước nhỏ, ghi chú các nội dung chưa hiểu và đánh dấu bài giảng đã hoàn thành.'],
+  ['Trao đổi và tự đánh giá','Phản hồi','Đặt câu hỏi trong lớp kèm tên bài giảng và nội dung cần làm rõ. Đối chiếu bài làm với rubric trước khi nộp. Sau khi nhận điểm, đọc nhận xét và xem lại câu sai để cải thiện.']
  ]}
 ];
 async function seed(){
@@ -39,7 +36,7 @@ async function seed(){
    const corpus=c.lessons.map(([title,topic,content])=>`${title}\nChủ đề: ${topic}\n${content}`).join('\n\n');const buffer=Buffer.from(corpus,'utf8');
    const stored=await storeUpload(course.id,{originalname:`giao-trinh-${index+1}.txt`,buffer,size:buffer.length,mimetype:'text/plain'} as Express.Multer.File);
    const doc=await one(db,"INSERT INTO documents(course_id,filename,storage_key,mime_type,status) VALUES($1,$2,$3,'text/plain','ready') RETURNING *",[course.id,stored.filename,stored.key]);const chunks=chunkText(corpus);
-   for(const [i,chunk] of chunks.entries())await db.query('INSERT INTO document_chunks(document_id,chunk_index,content,embedding) VALUES($1,$2,$3,$4::vector)',[doc.id,i,chunk,vector(await embed(chunk))]);await db.query('UPDATE documents SET chunk_count=$1 WHERE id=$2',[chunks.length,doc.id]);
+   for(const [i,chunk] of chunks.entries())await db.query('INSERT INTO document_chunks(document_id,chunk_index,content) VALUES($1,$2,$3)',[doc.id,i,chunk]);await db.query('UPDATE documents SET chunk_count=$1 WHERE id=$2',[chunks.length,doc.id]);
    if(index===0){
     const bank=[
      {topic:'Cloud fundamentals',content:'Mô hình nào cung cấp máy chủ, mạng và lưu trữ dưới dạng tài nguyên?',options:{A:'SaaS',B:'IaaS',C:'DNS',D:'CDN'},correct_answer:'B',explanation:'IaaS cung cấp hạ tầng theo nhu cầu.'},

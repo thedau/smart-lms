@@ -10,7 +10,7 @@ npm run setup
 npm run dev
 ```
 
-Mở `http://127.0.0.1:5173`. Runner tự tạo cơ sở dữ liệu PGlite có pgvector, migration, tài khoản mẫu và thư mục tài liệu. Dữ liệu nằm trong `.data/`; đóng cửa sổ hoặc Ctrl+C dừng ứng dụng. Chỉ chạy một runner cùng lúc. Không xóa `.data/` nếu cần giữ dữ liệu học tập.
+Mở `http://127.0.0.1:5173`. Runner tự tạo cơ sở dữ liệu PGlite, migration, tài khoản mẫu và thư mục tài liệu. Dữ liệu nằm trong `.data/`; đóng cửa sổ hoặc Ctrl+C dừng ứng dụng. Chỉ chạy một runner cùng lúc. Không xóa `.data/` nếu cần giữ dữ liệu học tập.
 
 Nếu cổng mặc định đang được ứng dụng khác dùng, đặt `LOCAL_API_PORT` và `LOCAL_WEB_PORT` trước khi chạy; proxy giao diện tự đi theo cổng API. `LOCAL_DB_PORT` đổi cổng PGlite. Ví dụ PowerShell: `$env:LOCAL_API_PORT='3001'; $env:LOCAL_WEB_PORT='5174'; npm run dev`. Không cần thay mã nguồn.
 
@@ -58,4 +58,4 @@ npm run test:ui
 
 Bộ giao diện tự tạo database và tài khoản tạm, chạy trên cổng 3011/5175, không ghi vào dữ liệu `.data/postgres` đang học. Windows có thể dùng Edge sẵn có bằng biến `UI_TEST_BROWSER_CHANNEL=msedge`.
 
-Khi API thử nghiệm đang chạy, đặt `TEST_API_URL` tới đúng API rồi chạy `npm run test:integration`. Bộ này có ghi dữ liệu kiểm thử; không chạy vào hệ thống thật. CI dùng PostgreSQL 17 và pgvector cài trực tiếp trên máy Linux tạm; thư viện và tiến trình được dọn khi runner kết thúc.
+Khi API thử nghiệm đang chạy, đặt `TEST_API_URL` tới đúng API rồi chạy `npm run test:integration`. Bộ này có ghi dữ liệu kiểm thử; không chạy vào hệ thống thật. CI dùng PostgreSQL 17 cài trực tiếp trên máy Linux tạm; thư viện và tiến trình được dọn khi runner kết thúc.

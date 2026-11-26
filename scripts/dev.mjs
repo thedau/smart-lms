@@ -15,7 +15,7 @@ try { secret = await readFile('.data/jwt-secret', 'utf8'); }
 catch { secret = randomBytes(48).toString('hex'); await writeFile('.data/jwt-secret', secret, { mode: 0o600 }); }
 const database = await startDatabase();
 const env = { ...process.env, NODE_ENV: 'development', DEPLOYMENT_TARGET:'local', PORT:String(apiPort), VITE_API_BASE:'/api/v1', VITE_API_PROXY:`http://127.0.0.1:${apiPort}`, DATABASE_URL: database.url, DB_SSL: 'false', DB_POOL_SIZE: '1', JWT_SECRET: secret,
-  STORAGE_PROVIDER: 'local', UPLOAD_DIR: resolve(root, '.data/uploads'), LLM_PROVIDER: 'demo', EMBEDDING_PROVIDER: 'demo', EMBEDDING_DIMENSIONS: '1024', ENABLE_SWAGGER: 'true', SEED_DEMO: 'true' };
+  STORAGE_PROVIDER: 'local', UPLOAD_DIR: resolve(root, '.data/uploads'), ENABLE_SWAGGER: 'true', SEED_DEMO: 'true' };
 const children = new Set();
 let stopping = false;
 async function stop(code = 0) {
@@ -41,5 +41,5 @@ try {
   await run(process.execPath, ['dist/seed.js'], backend);
   run(process.execPath, ['dist/main.js'], backend, false);
   run(process.execPath, ['node_modules/vite/bin/vite.js', '--host', '127.0.0.1', '--port',String(webPort)], resolve(root, 'frontend'), false);
-  console.log(`\nSmart LMS local • http://127.0.0.1:${webPort} • AI minh họa, dữ liệu lưu trong .data/\n`);
+  console.log(`\nSmart LMS local • http://127.0.0.1:${webPort} • dữ liệu lưu trong .data/\n`);
 } catch (error) { console.error(error.message); await stop(1); }

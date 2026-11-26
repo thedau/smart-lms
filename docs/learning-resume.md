@@ -1,5 +1,7 @@
 # Học tiếp — đợt 2, ngày 02/11/2026
 
+> Cập nhật 26/11/2026: các mục AI/embedding trong tài liệu cũ không còn áp dụng. Xem [phạm vi LMS hiện tại](core-lms.md); các luồng giảng dạy thông thường được giữ.
+
 ## Hành vi mới
 
 - Thẻ khóa học của sinh viên đã đăng ký mở lại bài giảng hoặc tài liệu vừa đọc trên trình duyệt này. Khi chưa có vị trí cũ, mở bài chưa hoàn thành đầu tiên; xem bài không tự đánh dấu hoàn thành.

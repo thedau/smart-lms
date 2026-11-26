@@ -24,13 +24,11 @@ jobs:
       JWT_SECRET: ci-only-test-secret-at-least-thirty-two-characters
       SEED_DEMO: 'true'
       STORAGE_PROVIDER: local
-      LLM_PROVIDER: demo
-      EMBEDDING_PROVIDER: demo
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: {node-version: '22', cache: npm, cache-dependency-path: '**/package-lock.json'}
-      - name: Start native PostgreSQL with pgvector
+      - name: Start native PostgreSQL
         run: bash scripts/setup-ci-postgres.sh
       - name: Check native release scripts
         run: bash -n deploy/release.sh scripts/setup-ci-postgres.sh
@@ -60,14 +58,10 @@ jobs:
         working-directory: .
       - run: npm run migration:run:prod && npm run seed:prod
         working-directory: backend
-      - name: Test embedding configuration recovery with PostgreSQL
-        run: node scripts/embedding-state.integration.cjs
       - name: Install isolated migration test runtime
         run: npm ci
-      - name: Test AWS reindex transaction rollback with pgvector
-        run: node scripts/aws-migration.integration.mjs
-      - name: Test chat history pagination and ownership
-        run: node scripts/chat-history.integration.mjs
+      - name: Test no-AI migration and document worker
+        run: node scripts/core-lms.integration.mjs
       - name: Test exam draft revisions and deadline checks
         run: node scripts/exam-draft.integration.mjs
       - name: Test classroom gradebook and announcement state
@@ -94,14 +88,12 @@ jobs:
         run: node scripts/security-performance.integration.mjs
       - name: Test work queue, unified deadlines and scoring workflows
         run: node scripts/workflows.integration.mjs
-      - name: Restore database, pgvector and documents into fresh databases
+      - name: Restore database and documents into fresh databases
         run: node scripts/backup.integration.mjs
       - name: Install browser for UI tests
         run: npx playwright install --with-deps chromium
       - name: Test teacher, student and mobile journeys
         run: npm run test:ui
-      - name: Test multi-turn chat and recovery with local provider
-        run: node scripts/chat-provider.integration.mjs
       - name: Test first-admin bootstrap with PostgreSQL
         run: node scripts/bootstrap-admin.integration.cjs
       - name: Test full API with PostgreSQL

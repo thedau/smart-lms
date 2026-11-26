@@ -3,7 +3,6 @@ import {ApiBearerAuth,ApiTags} from '@nestjs/swagger';
 import {z} from 'zod';
 import {db,one} from './db';
 import {fail,id,parse,requireRole} from './security';
-import {config} from './config';
 
 const paging=z.object({q:z.string().trim().max(200).default(''),page:z.coerce.number().int().min(1).default(1),limit:z.coerce.number().int().min(1).max(100).default(20)});
 // Escape SQL wildcard characters so a name search is literal and predictable.
@@ -13,13 +12,13 @@ export class AdminController {
  @Get('dashboard') async dashboard(@Req() req:any){
   requireRole(req.user,'admin');
   const users=await one(db,`SELECT count(*)::int AS total,count(*) FILTER(WHERE role='admin')::int AS admins,count(*) FILTER(WHERE role='teacher')::int AS teachers,count(*) FILTER(WHERE role='student')::int AS students FROM users`);
-  const content=await one(db,`SELECT (SELECT count(*)::int FROM courses) AS courses,(SELECT count(*)::int FROM lessons) AS lessons,(SELECT count(*)::int FROM enrollments) AS enrollments,(SELECT count(*)::int FROM questions WHERE status='draft') AS draft_questions,(SELECT count(*)::int FROM submissions WHERE status='submitted') AS pending_grading`);
+  const content=await one(db,`SELECT (SELECT count(*)::int FROM courses) AS courses,(SELECT count(*)::int FROM lessons) AS lessons,(SELECT count(*)::int FROM enrollments) AS enrollments,(SELECT count(*)::int FROM questions WHERE status='draft') AS draft_questions,(SELECT count(*)::int FROM submissions WHERE status='submitted') AS pending_grading,(SELECT count(*)::int FROM assignment_submissions WHERE status='submitted') AS pending_assignments`);
   const documents=await one(db,`SELECT count(*)::int AS total,count(*) FILTER(WHERE status='ready')::int AS ready,count(*) FILTER(WHERE status='failed')::int AS failed,count(*) FILTER(WHERE status IN ('uploaded','processing'))::int AS processing FROM documents`);
-  const jobs=await one(db,`SELECT count(*)::int AS total,count(*) FILTER(WHERE status='done')::int AS done,count(*) FILTER(WHERE status='failed')::int AS failed,count(*) FILTER(WHERE status IN ('pending','running'))::int AS processing FROM ai_jobs WHERE created_at>now()-interval '24 hours'`);
+  const jobs=await one(db,`SELECT count(*)::int AS total,count(*) FILTER(WHERE status='done')::int AS done,count(*) FILTER(WHERE status='failed')::int AS failed,count(*) FILTER(WHERE status IN ('pending','running'))::int AS processing FROM document_jobs WHERE created_at>now()-interval '24 hours'`);
   const recent_users=await db.query('SELECT id,full_name,email,role,created_at FROM users ORDER BY created_at DESC,id LIMIT 5');
   const recent_courses=await db.query(`SELECT c.id,c.title,u.full_name AS teacher_name,(SELECT count(*)::int FROM enrollments en WHERE en.course_id=c.id) AS student_count FROM courses c JOIN users u ON u.id=c.teacher_id ORDER BY c.created_at DESC,c.id LIMIT 5`);
-  const recent_failures=await db.query(`SELECT j.id,j.type,j.error,j.created_at,c.title AS course_title FROM ai_jobs j LEFT JOIN courses c ON c.id=j.course_id WHERE j.status='failed' AND j.created_at>now()-interval '24 hours' ORDER BY j.created_at DESC,j.id LIMIT 5`);
-  return {users,content,documents,jobs,recent_users,recent_courses,recent_failures,providers:{llm:config.llm,embedding:config.embedding},generated_at:new Date().toISOString()};
+  const recent_failures=await db.query(`SELECT j.id,j.document_id,j.error,j.created_at,c.title AS course_title FROM document_jobs j LEFT JOIN courses c ON c.id=j.course_id WHERE j.status='failed' AND j.created_at>now()-interval '24 hours' ORDER BY j.created_at DESC,j.id LIMIT 5`);
+  return {users,content,documents,jobs,recent_users,recent_courses,recent_failures,generated_at:new Date().toISOString()};
  }
  @Get('users') async users(@Req() req:any,@Query() query:unknown){
   requireRole(req.user,'admin');const v=parse(paging.extend({role:z.enum(['all','admin','teacher','student']).default('all')}),query);

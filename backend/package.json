@@ -7,7 +7,7 @@
   },
   "scripts": {
     "dev": "npm run build && node --watch dist/main.js",
-    "build": "node ./node_modules/typescript/bin/tsc -p tsconfig.build.json",
+    "build": "node scripts/build.cjs",
     "start:prod": "node dist/main.js",
     "start": "node dist/main.js",
     "migration:run": "tsx src/migrate.ts",
@@ -17,13 +17,10 @@
     "test": "node --import tsx --test test/*.test.ts",
     "typecheck": "node ./node_modules/typescript/bin/tsc --noEmit",
     "storage:check": "node dist/check-storage.js",
-    "ai:check": "node dist/check-ai.js",
     "config:check": "node dist/check-config.js",
-    "storage:migrate": "node dist/migrate-storage.js",
-    "embeddings:reindex": "node dist/reindex.js"
+    "storage:migrate": "node dist/migrate-storage.js"
   },
   "dependencies": {
-    "@aws-sdk/client-bedrock-runtime": "^3.900.0",
     "@aws-sdk/client-s3": "^3.900.0",
     "@aws-sdk/s3-request-presigner": "^3.900.0",
     "@nestjs/common": "^11.1.0",

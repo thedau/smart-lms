@@ -1,5 +1,19 @@
 # Mục 1–5: phiên, tệp, phân trang và đo tải — 13/11/2026
 
+## Bỏ AI, giữ hoàn chỉnh chức năng LMS — 26/11/2026
+
+- Gỡ giao diện/API/provider/CLI AI và Bedrock SDK; hàng đợi xử lý tài liệu độc lập, tải lên + tạo job cùng transaction. Giữ câu hỏi/bài làm/điểm/lịch sử cũ.
+- Database mới không cần extension. Migration thử với cột pgvector thật, job đang chạy và dữ liệu điểm cũ: 30 kiểm tra đạt. Kiểm tra đối chiếu nguyên bản câu hỏi, snapshot, bài làm và nhận xét/điểm.
+- Build backend/frontend đạt; 97 unit test đạt (42 backend, 55 frontend). Kiểm thử AI cũ đã gỡ cùng chức năng; không tính chúng vào tổng mới.
+- Các bộ độc lập đạt: 68 workflow, 125 teaching, 48 readiness, 103 classroom-scale, 28 security/performance; thêm các kiểm tra nháp đề, lớp, ghi chú, lịch, nhập câu hỏi, tiến độ và soạn đề.
+- JavaScript tải đầu 311.548 byte, gzip 95.955 byte; không đóng gói màn hình AI.
+- `cfn-lint` 1.58.0 không báo lỗi; cfn-guard 3.2.1 đạt ba quy tắc S3 public-read, S3 encryption, RDS private. Đây là kiểm tra cục bộ, chưa xác nhận triển khai AWS.
+- Backend `npm install`/audit báo 0 lỗ hổng. Không triển khai hoặc đổi traffic AWS.
+- Kiểm thử toàn bộ trình duyệt, API PostgreSQL thật, sao lưu/khôi phục và CI đang được chạy; kết quả sẽ được cập nhật sau khi hoàn tất.
+
+Các kết quả AI/pgvector phía dưới thuộc phiên bản lịch sử; không phải chức năng của bản hiện tại.
+
+
 Hoàn thiện phiên riêng theo thiết bị, thu hồi token/URL tải cục bộ; DOCX kiểm tra cấu trúc/CRC/kích thước thực; PDF parser cập nhật và xử lý bằng tiến trình con có giới hạn; danh mục cursor tại máy chủ; slot giới hạn ZIP/tài liệu và tải tệp. Bổ sung kịch bản 20 sinh viên và phép đo trình duyệt trên bản đóng gói.
 
 Đã đạt cục bộ: build, 113 unit tests, 103 kiểm tra mới, các đối chiếu HTTP mới, toàn bộ 9 hành trình giao diện Windows (9,1 phút), 125 giảng dạy, 68 workflow và 48 readiness. Fixture 20 sinh viên không có lỗi, 20/20 kết quả đúng, p95 lưu đáp án khoảng 138 ms. Đăng nhập đồng thời p95 8,58 giây còn cần tối ưu. Điện thoại giả lập ba lượt: LCP trung vị 1.720 ms, CLS 0,074, INP 216 ms (còn mức cần cải thiện). Đây là phép đo lab/PGlite localhost, không phải sức chứa máy chủ thật.

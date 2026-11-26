@@ -1,7 +1,6 @@
 // Self-contained fixture: never connects to a user/production database or application.
 import assert from 'node:assert/strict';
 import {PGlite} from '@electric-sql/pglite';
-import {vector} from '@electric-sql/pglite-pgvector';
 import {PGLiteSocketServer} from '@electric-sql/pglite-socket';
 import {createRequire} from 'node:module';
 import {randomUUID,randomBytes} from 'node:crypto';
@@ -9,8 +8,8 @@ import {mkdir,mkdtemp,writeFile,open} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {fork} from 'node:child_process';
 const root=resolve('.'),count=Number(process.env.CLASSROOM_STUDENTS||20);assert.ok(Number.isInteger(count)&&count>=2&&count<=40);
-await mkdir('.data',{recursive:true});const dir=await mkdtemp(resolve('.data/classroom-load-')),database=await PGlite.create({extensions:{vector}}),q=async(t,p)=>(await database.query(t,p)).rows,socket=new PGLiteSocketServer({db:database,host:'127.0.0.1',port:55438});let child,log;const memory=[];
-const env={...process.env,NODE_ENV:'development',DEPLOYMENT_TARGET:'local',DATABASE_URL:'postgresql://postgres:postgres@127.0.0.1:55438/postgres',DB_POOL_SIZE:'1',DB_SSL:'false',JWT_SECRET:randomBytes(48).toString('hex'),STORAGE_PROVIDER:'local',UPLOAD_DIR:resolve(dir,'uploads'),LLM_PROVIDER:'demo',EMBEDDING_PROVIDER:'demo',EMBEDDING_DIMENSIONS:'1024',SMTP_HOST:'',PUBLIC_APP_URL:'',SEED_DEMO:'false',ENABLE_SWAGGER:'false',PORT:'3013'};
+await mkdir('.data',{recursive:true});const dir=await mkdtemp(resolve('.data/classroom-load-')),database=await PGlite.create(),q=async(t,p)=>(await database.query(t,p)).rows,socket=new PGLiteSocketServer({db:database,host:'127.0.0.1',port:55438});let child,log;const memory=[];
+const env={...process.env,NODE_ENV:'development',DEPLOYMENT_TARGET:'local',DATABASE_URL:'postgresql://postgres:postgres@127.0.0.1:55438/postgres',DB_POOL_SIZE:'1',DB_SSL:'false',JWT_SECRET:randomBytes(48).toString('hex'),STORAGE_PROVIDER:'local',UPLOAD_DIR:resolve(dir,'uploads'),SMTP_HOST:'',PUBLIC_APP_URL:'',SEED_DEMO:'false',ENABLE_SWAGGER:'false',PORT:'3013'};
 Object.assign(process.env,env);const require=createRequire(import.meta.url),{db}=require('../backend/dist/db.js'),bcrypt=require('../backend/node_modules/bcryptjs'),{ExamsController}=require('../backend/dist/exams.controller.js');db.query=q;db.transaction=(...args)=>database.transaction(tx=>args.at(-1)({query:async(t,p)=>(await tx.query(t,p)).rows}));const base='http://127.0.0.1:3013/api/v1',durations={},started=performance.now();let pacingMs=0;
 const percentile=(values,p)=>values.slice().sort((a,b)=>a-b)[Math.max(0,Math.ceil(values.length*p)-1)];
 async function call(phase,path,token,body,method=body?'POST':'GET'){const start=performance.now(),r=await fetch(base+path,{method,headers:{'Content-Type':'application/json',...(token?{Authorization:`Bearer ${token}`}:{})},...(body?{body:JSON.stringify(body)}:{})}),bytes=await r.arrayBuffer();(durations[phase]??=[]).push(performance.now()-start);assert.ok(r.ok,`${phase}: HTTP ${r.status}`);return r.headers.get('content-type')?.includes('json')?JSON.parse(Buffer.from(bytes).toString()):Buffer.from(bytes);}

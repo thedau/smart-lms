@@ -25,7 +25,7 @@ import {ReviewNotificationsController} from './review-notifications.controller';
 import {ReadinessController} from './readiness.controller';
 import {CoreController} from './core.controller';
 import {ExamsController} from './exams.controller';
-import {AiController} from './ai.controller';
+import {DocumentsController} from './documents.controller';
 import {AdminController} from './admin.controller';
 import {ClassroomController} from './classroom.controller';
 import {StudyToolsController} from './study-tools.controller';
@@ -33,8 +33,8 @@ import {ScheduleController} from './schedule.controller';
 import {QuestionTransferController} from './question-transfer.controller';
 import {CourseProgressController} from './course-progress.controller';
 import {MailWorker} from './account-security';
-import {JobWorker} from './jobs';
-@Module({controllers:[CatalogController,SessionsController,CourseCopyController,AssignmentToolsController,ExtensionsController,WorkItemsController,AppealsController,AssignmentsController,WeightedGradesController,DiscussionsController,ReviewNotificationsController,ReadinessController,CoreController,ExamsController,AiController,AdminController,ClassroomController,StudyToolsController,ScheduleController,QuestionTransferController,CourseProgressController],providers:[AuthenticationMaintenance,DeadlineReminderWorker,MailWorker,JobWorker,{provide:APP_GUARD,useClass:AuthGuard}]})
+import {DocumentWorker} from './document-jobs';
+@Module({controllers:[CatalogController,SessionsController,CourseCopyController,AssignmentToolsController,ExtensionsController,WorkItemsController,AppealsController,AssignmentsController,WeightedGradesController,DiscussionsController,ReviewNotificationsController,ReadinessController,CoreController,ExamsController,DocumentsController,AdminController,ClassroomController,StudyToolsController,ScheduleController,QuestionTransferController,CourseProgressController],providers:[AuthenticationMaintenance,DeadlineReminderWorker,MailWorker,DocumentWorker,{provide:APP_GUARD,useClass:AuthGuard}]})
 class AppModule{}
 async function bootstrap(){
  validateConfig();await connect();
@@ -49,10 +49,10 @@ async function bootstrap(){
  app.use(json({limit:'256kb'}));
  app.setGlobalPrefix('api/v1');app.useGlobalFilters(new ErrorFilter());app.enableShutdownHooks();
  if(process.env.ENABLE_SWAGGER==='true'){
-  const swagger=SwaggerModule.createDocument(app,new DocumentBuilder().setTitle('Smart LMS API').setDescription('JWT Bearer auth. Roles admin / teacher / student. All payloads snake_case. AI demo mode is deterministic and requires teacher review.').setVersion('1.0').addBearerAuth().build());
+  const swagger=SwaggerModule.createDocument(app,new DocumentBuilder().setTitle('Smart LMS API').setDescription('JWT Bearer auth. Roles admin / teacher / student. All payloads snake_case. Essay grades are reviewed by the teacher.').setVersion('1.0').addBearerAuth().build());
   SwaggerModule.setup('api/v1/docs',app,swagger);
  }
- await app.listen(config.port,config.host);console.log(JSON.stringify({event:'started',port:config.port,llm_provider:config.llm,embedding_provider:config.embedding}));
+ await app.listen(config.port,config.host);console.log(JSON.stringify({event:'started',port:config.port,storage:config.storage}));
  for(const signal of ['SIGTERM','SIGINT'] as const)process.once(signal,()=>{void db.destroy().catch(()=>undefined);});
 }
 bootstrap().catch(error=>{console.error(error);process.exitCode=1;});

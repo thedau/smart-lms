@@ -1,5 +1,7 @@
 # Dashboard và phân quyền
 
+> Cập nhật 26/11/2026: các mục AI/embedding trong tài liệu cũ không còn áp dụng. Xem [phạm vi LMS hiện tại](core-lms.md); các luồng giảng dạy thông thường được giữ.
+
 Đăng nhập bằng tài khoản quản trị sẽ mở `#/admin`. Tài khoản tự đăng ký luôn có vai trò Sinh viên; không có lựa chọn tự cấp quyền trên màn hình đăng ký.
 
 | Vai trò | Chức năng |

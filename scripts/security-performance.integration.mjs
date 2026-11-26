@@ -2,11 +2,10 @@ import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {randomUUID} from 'node:crypto';
 import {PGlite} from '@electric-sql/pglite';
-import {vector} from '@electric-sql/pglite-pgvector';
 process.env.JWT_SECRET='isolated-security-performance-test-secret';
 process.env.STORAGE_PROVIDER='local';
 const require=createRequire(import.meta.url),{db}=require('../backend/dist/db.js'),{beginLogin,finishLogin,pruneAuthentication}=require('../backend/dist/login-limits.js'),{login}=require('../backend/dist/security.js'),{listCourses}=require('../backend/dist/core.controller.js');
-const database=await PGlite.create({extensions:{vector}}),q=async(t,p)=>(await database.query(t,p)).rows;
+const database=await PGlite.create(),q=async(t,p)=>(await database.query(t,p)).rows;
 db.query=q;db.transaction=(...args)=>database.transaction(tx=>args.at(-1)({query:async(t,p)=>(await tx.query(t,p)).rows}));
 let checks=0;const eq=(a,b)=>{assert.deepEqual(a,b);checks++;},ok=v=>{assert.ok(v);checks++;},reject=async(fn,status)=>{await assert.rejects(fn,e=>e.getStatus?.()===status);checks++;};
 try{

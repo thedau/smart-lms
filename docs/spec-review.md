@@ -1,5 +1,7 @@
 # Rà soát và bổ sung đặc tả
 
+> Cập nhật 26/11/2026: các mục AI/embedding trong tài liệu cũ không còn áp dụng. Xem [phạm vi LMS hiện tại](core-lms.md); các luồng giảng dạy thông thường được giữ.
+
 Ngày rà soát: 23/10/2026. Bản gốc được lưu tại `original-spec.md`; các đoạn mã trong tài liệu là ví dụ cần hoàn thiện, không phải một ứng dụng đã triển khai.
 
 Tài liệu đủ để bắt đầu xây dựng. Những bổ sung sau cần được áp dụng trong mã và khi triển khai:

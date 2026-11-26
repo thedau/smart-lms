@@ -1,14 +1,13 @@
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {PGlite} from '@electric-sql/pglite';
-import {vector} from '@electric-sql/pglite-pgvector';
 import {startSmtpSink} from './test-smtp.mjs';
 import {randomUUID,randomBytes} from 'node:crypto';
 process.env.JWT_SECRET='readiness-test-secret-not-used-outside-this-process';
 process.env.SMTP_HOST='127.0.0.1';process.env.SMTP_PORT='2525';process.env.SMTP_FROM='noreply@example.test';process.env.SMTP_LOCAL_TEST='true';process.env.PUBLIC_APP_URL='http://localhost:5175';process.env.NODE_ENV='test';
 const smtp=await startSmtpSink();process.env.SMTP_PORT=String(smtp.port);
 const require=createRequire(import.meta.url),{db}=require('../backend/dist/db.js'),security=require('../backend/dist/security.js'),accounts=require('../backend/dist/account-security.js'),{ReadinessController}=require('../backend/dist/readiness.controller.js'),{ExamsController}=require('../backend/dist/exams.controller.js'),authoring=require('../backend/dist/exam-authoring.js'),{listCourses}=require('../backend/dist/core.controller.js');
-const database=await PGlite.create({extensions:{vector}}),sql={query:async(text,params)=>(await database.query(text,params)).rows};
+const database=await PGlite.create(),sql={query:async(text,params)=>(await database.query(text,params)).rows};
 db.query=sql.query;db.transaction=(...args)=>database.transaction(conn=>args.at(-1)({query:async(text,params)=>(await conn.query(text,params)).rows}));
 const q=sql.query,uuid=()=>randomUUID();let checks=0;const check=(value,message)=>{assert.ok(value,message);checks++;},reject=async(fn,status)=>{await assert.rejects(fn,e=>e.getStatus?.()===status);checks++;};
 try{

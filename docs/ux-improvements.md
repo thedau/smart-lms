@@ -1,5 +1,7 @@
 # Cải thiện trải nghiệm — đợt 1, ngày 02/11/2026
 
+> Cập nhật 26/11/2026: các mục AI/embedding trong tài liệu cũ không còn áp dụng. Xem [phạm vi LMS hiện tại](core-lms.md); các luồng giảng dạy thông thường được giữ.
+
 ## Đã thực hiện
 
 - HTTP client có thời hạn cho cả kết nối và đọc response: 30 giây cho đăng nhập/dữ liệu thường, 15 giây cho refresh, 90 giây cho upload/preview và 120 giây cho chat AI. Không tự gửi lại thao tác khi mất mạng hoặc timeout; thông báo thao tác ghi có thể đã được xử lý và cần kiểm tra trước khi gửi lại.

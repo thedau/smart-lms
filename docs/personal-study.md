@@ -1,5 +1,7 @@
 # Lớp riêng và ôn tập cá nhân — đợt 6, ngày 05/11/2026
 
+> Cập nhật 26/11/2026: các mục AI/embedding trong tài liệu cũ không còn áp dụng. Xem [phạm vi LMS hiện tại](core-lms.md); các luồng giảng dạy thông thường được giữ.
+
 ## Lớp riêng và mã mời
 
 Khi tạo khóa học, giảng viên chọn công khai hoặc riêng tư. Trong tab “Thành viên & quyền vào lớp”, chủ lớp/admin có thể đổi chế độ, mở/đóng đăng ký, tạo/đổi/tắt mã mời, tìm thành viên theo tên/email và gỡ đăng ký. Danh sách thành viên phân trang 10 người mặc định.

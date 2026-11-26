@@ -6,7 +6,7 @@ Metadata:
   com.aws.cloudformation.Context:
     ref: [docs/aws-deployment.md]
     must:
-      - Regional resources and model inference stay in ap-southeast-2.
+      - Regional resources stay in ap-southeast-2.
       - RDS and S3 remain private; origin ingress is CloudFront only.
 Parameters:
   Project:
@@ -39,16 +39,7 @@ Parameters:
     Type: String
     Default: ''
     Description: Existing IAM OIDC provider ARN for token.actions.githubusercontent.com
-  BedrockModelArn:
-    Type: String
-    Default: arn:aws:bedrock:ap-southeast-2::foundation-model/amazon.nova-lite-v1:0
-    AllowedPattern: 'arn:aws:bedrock:ap-southeast-2::foundation-model/[a-zA-Z0-9.:-]+'
-    Description: In-Region generation model; cross-Region profiles are excluded
-  EmbeddingModelArn:
-    Type: String
-    Default: arn:aws:bedrock:ap-southeast-2::foundation-model/amazon.titan-embed-text-v2:0
-    AllowedValues: ['arn:aws:bedrock:ap-southeast-2::foundation-model/amazon.titan-embed-text-v2:0']
-    Description: Enabled embedding model ARN
+
 Rules:
   SelectedRegion:
     Assertions:
@@ -165,6 +156,10 @@ Resources:
     Properties: {LogGroupName: !Sub '/${Project}/backend', RetentionInDays: 14}
   AppRole:
     Type: AWS::IAM::Role
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Runtime accesses private documents, release artifacts and logs; AI inference has been retired.
+        must: [No model invocation permissions, document objects limited to courses prefix]
     Properties:
       AssumeRolePolicyDocument:
         Version: '2012-10-17'
@@ -187,9 +182,6 @@ Resources:
               - Effect: Allow
                 Action: [logs:CreateLogStream, logs:PutLogEvents]
                 Resource: !GetAtt Logs.Arn
-              - Effect: Allow
-                Action: bedrock:InvokeModel
-                Resource: [!Ref BedrockModelArn, !Ref EmbeddingModelArn]
   InstanceProfile:
     Type: AWS::IAM::InstanceProfile
     Properties: {Roles: [!Ref AppRole]}

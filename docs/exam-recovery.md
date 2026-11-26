@@ -1,5 +1,7 @@
 # Lưu bài thi và thời gian máy chủ — đợt 4, ngày 03/11/2026
 
+> Cập nhật 26/11/2026: các mục AI/embedding trong tài liệu cũ không còn áp dụng. Xem [phạm vi LMS hiện tại](core-lms.md); các luồng giảng dạy thông thường được giữ.
+
 ## Hành vi
 
 - Hiển thị rõ đáp án đang chờ lưu, đang lưu, đã được máy chủ xác nhận, lỗi chưa xác nhận hoặc xung đột. Thời điểm lưu lấy từ máy chủ; số câu đã trả lời không được coi là bằng chứng đã lưu.

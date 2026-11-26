@@ -100,9 +100,9 @@ test('a pending request is not replayed under a different signed-in account',asy
   await assert.rejects(request,/đã thay đổi/);assert.equal(calls,1);assert.equal(h.tokens().access,'other-access');
 });
 
-test('timeouts differ for ordinary requests, refresh, PDF, upload and chat',()=>{
+test('timeouts differ for ordinary requests, refresh, PDF and upload',()=>{
   assert.equal(requestTimeout('/auth/login'),30000);assert.equal(requestTimeout('/auth/refresh'),15000);
-  assert.equal(requestTimeout('/ai/chat'),120000);assert.equal(requestTimeout('/documents/a/preview'),90000);
+  assert.equal(requestTimeout('/documents/a/preview'),90000);
   assert.equal(requestTimeout('/courses/a/documents',new FormData()),90000);
 });
 

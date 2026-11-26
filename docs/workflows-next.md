@@ -1,5 +1,7 @@
 # Đợt tối ưu quy trình giảng dạy
 
+> Cập nhật 26/11/2026: các mục AI/embedding trong tài liệu cũ không còn áp dụng. Xem [phạm vi LMS hiện tại](core-lms.md); các luồng giảng dạy thông thường được giữ.
+
 - [x] Trang Việc cần làm theo vai trò, gắn trang tổng quan.
 - [x] Lịch chung bài thi/bài tập, xuất ICS và nhắc hạn trong web.
 - [x] Tiêu chí chấm bài tập có điểm riêng, tự cộng tổng và lưu lịch sử/phúc khảo.

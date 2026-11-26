@@ -1,5 +1,7 @@
 # Kiểm tra trước triển khai AWS — 02/11/2026
 
+> Cập nhật 26/11/2026: các mục AI/embedding trong tài liệu cũ không còn áp dụng. Xem [phạm vi LMS hiện tại](core-lms.md); các luồng giảng dạy thông thường được giữ.
+
 ## Trạng thái thực tế
 
 - Profile `smart-lms`, selected Region **ap-southeast-2 (Sydney)**, đã xác minh danh tính qua STS.

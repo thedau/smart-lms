@@ -1,5 +1,7 @@
 # Sáu luồng giảng dạy — 12/11/2026
 
+> Cập nhật 26/11/2026: các mục AI/embedding trong tài liệu cũ không còn áp dụng. Xem [phạm vi LMS hiện tại](core-lms.md); các luồng giảng dạy thông thường được giữ.
+
 - [x] Lịch công bố đáp án và chặn các đường xem sớm.
 - [x] Bài tập nộp tệp, hạn nộp/nộp muộn, lịch sử và chấm điểm.
 - [x] Thông báo tập trung trong web theo quyền lớp.

@@ -1,5 +1,7 @@
 # Hướng dẫn theo vai trò
 
+Phiên bản hiện tại tập trung chức năng LMS, đã gỡ trợ lý, tạo câu hỏi, ôn tập và gợi ý chấm bằng AI. Soạn/nhập câu hỏi, sổ câu sai, ghi chú và hỏi đáp giảng viên vẫn hoạt động.
+
 ## Điều hướng và thao tác trên điện thoại
 
 Trong lớp, các mục được nhóm thành **Học tập**, **Bài tập & kết quả** và **Quản lý lớp** tùy quyền. Trên máy tính dùng danh sách bên trái; phím mũi tên chuyển mục, Home/End về đầu/cuối. Trên điện thoại chọn mục ở ô **Nội dung lớp học**, giữ ngay dưới thanh đầu trang khi cuộn.
@@ -15,7 +17,7 @@ Giảng viên dùng **Tuỳ chọn lớp** để sao chép, lưu trữ/khôi ph�
 3. Dùng Tìm nội dung để tìm bài giảng/tài liệu trong lớp đã tham gia. Kết quả chỉ gồm nội dung được phép đọc. Bật Bao gồm lớp đã lưu trữ khi cần xem lại lớp cũ.
 4. Vào Bài kiểm tra hoặc Lịch bài kiểm tra. Nháp của giảng viên chưa xuất hiện. Nhấn Bắt đầu / tiếp tục làm bài để bắt đầu tính giờ.
 5. Theo dõi trạng thái Đã lưu trên máy chủ. Khi tải lại trang, nhấn tiếp tục để mở bài đang làm. Hết hạn, máy chủ dùng đáp án đã nhận trước hạn; rời trang không dừng đồng hồ.
-6. Xem lại bài làm sau nộp. Đáp án, nhận xét và điểm xuất hiện theo thời điểm giảng viên chọn; đề mới mặc định sau khi đóng đề. Trắc nghiệm chấm tự động, tự luận chờ giảng viên xác nhận. Điểm gợi ý AI chưa phải điểm chính thức.
+6. Xem lại bài làm sau nộp. Đáp án, nhận xét và điểm xuất hiện theo thời điểm giảng viên chọn; đề mới mặc định sau khi đóng đề. Trắc nghiệm chấm tự động, tự luận chờ giảng viên xác nhận.
 7. Giữ ghi chú riêng, xem sổ câu sai và thử lại để ôn tập. Các thao tác ôn tập không thay điểm bài nộp.
 
 Khi nâng cấp, các bài làm cũ giữ bản nội dung riêng ban đầu. Với đề cũ đã có bài làm, bản chung cho lượt làm mới lấy từ lượt đầu tiên; không sửa lại các bài đã nộp hoặc điểm cũ.
@@ -54,7 +56,7 @@ Triển khai khôi phục tham khảo [OWASP Forgot Password](https://cheatsheet
 5. Tìm nội dung bài học, tạo ghi chú, lưu trữ lớp, xem lại điểm và khôi phục lớp.
 6. Mở trang tài khoản và giới thiệu chức năng bảo mật. Chỉ đổi mật khẩu trên tài khoản thử nghiệm; không dùng tài khoản thật trong demo.
 
-Các tài khoản mẫu chỉ dành cho môi trường riêng. Không trình bày AI demo như kết quả từ mô hình thật.
+Các tài khoản mẫu chỉ dành cho môi trường riêng.
 
 ## Sáu chức năng giảng dạy mới
 

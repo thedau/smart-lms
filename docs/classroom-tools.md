@@ -1,5 +1,7 @@
 # Bảng điểm và thông báo lớp — đợt 5, ngày 03/11/2026
 
+> Cập nhật 26/11/2026: các mục AI/embedding trong tài liệu cũ không còn áp dụng. Xem [phạm vi LMS hiện tại](core-lms.md); các luồng giảng dạy thông thường được giữ.
+
 ## Bảng điểm
 
 Tab “Bảng điểm & chấm bài” của giảng viên/admin thay danh sách bài nộp cũ. Chọn bài kiểm tra, tìm tên/email và lọc trạng thái; mỗi trang 25 sinh viên. Danh sách gồm người đang đăng ký và người có bài làm của bài kiểm tra đó, kể cả đã rời lớp. Không coi chưa làm bài là điểm 0.

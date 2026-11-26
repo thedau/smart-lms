@@ -1,5 +1,7 @@
 # Đăng Bài 1 và ôn tập AI
 
+> Cập nhật 26/11/2026: các mục AI/embedding trong tài liệu cũ không còn áp dụng. Xem [phạm vi LMS hiện tại](core-lms.md); các luồng giảng dạy thông thường được giữ.
+
 ## Chuẩn bị tài khoản
 
 Đăng ký trên Smart LMS luôn tạo sinh viên. Sinh viên không thể upload tài liệu, cấp vai trò hoặc ghi vào ngân hàng câu hỏi. Không bật SEED_DEMO trên website công khai.

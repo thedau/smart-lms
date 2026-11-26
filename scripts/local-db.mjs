@@ -17,6 +17,7 @@ export async function startDatabase() {
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const database = await startDatabase();
-  console.log('PostgreSQL WASM + pgvector local: 127.0.0.1:55432. Chỉ dùng phát triển.');
+  // The vector loader above is retained only to open databases from older releases.
+  console.log('PostgreSQL WASM local: 127.0.0.1:55432. Chỉ dùng phát triển.');
   for (const signal of ['SIGINT', 'SIGTERM']) process.once(signal, async () => { await database.close(); process.exit(0); });
 }

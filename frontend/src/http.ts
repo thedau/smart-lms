@@ -25,7 +25,6 @@ export class RequestTimeoutError extends Error {
 export function requestTimeout(path: string, body?: BodyInit | null) {
   if(path.endsWith('/submissions.zip')||/^\/courses\/[^/]+\/copy$/.test(path))return 180_000;
   if (path === '/auth/refresh') return 15_000;
-  if (path === '/ai/chat') return 120_000;
   if (body instanceof FormData || /\/preview$/.test(path)) return 90_000;
   return 30_000;
 }
