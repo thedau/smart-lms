@@ -13,7 +13,7 @@ export function AuthPage({onLogin,brand}:{onLogin:(user:User)=>void;brand:ReactN
       <h1>Học điều mới.<br/>Mở lối <em>tương lai.</em></h1>
       <p>Kết nối kiến thức, theo dõi từng bước tiến và tìm cách học phù hợp với bạn.</p>
       <div className="auth-visual"><div className="orbit orbit-one"/><div className="orbit orbit-two"/>
-        <span className="orbit-icon icon-book"><BookOpen size={34}/></span><span className="orbit-icon icon-ai"><Sparkles size={30}/></span><span className="orbit-icon icon-trophy"><Trophy size={28}/></span>
+        <span className="orbit-icon icon-book"><BookOpen size={34}/></span><span className="orbit-icon icon-study"><Sparkles size={30}/></span><span className="orbit-icon icon-trophy"><Trophy size={28}/></span>
         <div className="learning-card"><span className="mini-kicker">HÀNH TRÌNH CỦA BẠN</span><div className="learning-line"><span className="number">01</span><div><strong>Khám phá kiến thức</strong><small>Được dẫn dắt, theo cách riêng.</small></div><Check size={19}/></div><div className="visual-progress"><span/></div><div className="learning-caption"><span>Học. Thực hành. Tiến bộ.</span><ArrowDownRight size={22}/></div></div>
       </div>
     </div><div className="auth-story-footer"><span><ShieldCheck size={17}/> Không gian học tập an toàn</span><span>Được xây dựng cho sự tiến bộ</span></div></section>
