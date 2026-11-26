@@ -6,10 +6,14 @@
 - Database mới không cần extension. Migration thử với cột pgvector thật, job đang chạy và dữ liệu điểm cũ: 30 kiểm tra đạt. Kiểm tra đối chiếu nguyên bản câu hỏi, snapshot, bài làm và nhận xét/điểm.
 - Build backend/frontend đạt; 97 unit test đạt (42 backend, 55 frontend). Kiểm thử AI cũ đã gỡ cùng chức năng; không tính chúng vào tổng mới.
 - Các bộ độc lập đạt: 68 workflow, 125 teaching, 48 readiness, 103 classroom-scale, 28 security/performance; thêm các kiểm tra nháp đề, lớp, ghi chú, lịch, nhập câu hỏi, tiến độ và soạn đề.
-- JavaScript tải đầu 311.548 byte, gzip 95.955 byte; không đóng gói màn hình AI.
+- JavaScript tải đầu 311.551 byte, gzip 95.957 byte; không đóng gói màn hình AI.
 - `cfn-lint` 1.58.0 không báo lỗi; cfn-guard 3.2.1 đạt ba quy tắc S3 public-read, S3 encryption, RDS private. Đây là kiểm tra cục bộ, chưa xác nhận triển khai AWS.
 - Backend `npm install`/audit báo 0 lỗ hổng. Không triển khai hoặc đổi traffic AWS.
-- Kiểm thử toàn bộ trình duyệt, API PostgreSQL thật, sao lưu/khôi phục và CI đang được chạy; kết quả sẽ được cập nhật sau khi hoàn tất.
+- Cục bộ: 10/10 hành trình trình duyệt desktop/mobile đạt (9 phút). Bản chỉnh mô tả cuối đã build và kiểm tra lại hành trình cả ba vai trò (22 giây).
+- API trên PostgreSQL 18 thật, database thử nghiệm riêng: 566 kiểm tra đạt; 0 HTTP 5xx trong log. Sao lưu/khôi phục: 54 kiểm tra đạt, đối chiếu đủ 46 bảng và byte tài liệu. Database thử nghiệm do runner tạo đã được xóa và máy chủ thử nghiệm đã dừng.
+- Mã nguồn `75261b9` đã được [CI Linux xác nhận thành công](https://github.com/thedau/smart-lms/actions/runs/45776576961): 97 unit test, 30 kiểm tra migration/tài liệu mới, 10 hành trình UI (9,6 phút), 565 kiểm tra API PostgreSQL 17, 54 kiểm tra backup/restore và đủ 46 bảng. Số kiểm tra API cục bộ là 566 vì số lần thăm dò trạng thái job phụ thuộc thời gian xử lý.
+- Tải lớp học trên CI: 20 sinh viên đồng thời, 0 lỗi, 20/20 điểm cuối đúng. Đây là môi trường PGlite riêng qua giao thức PostgreSQL, không đại diện năng lực vận hành thật.
+- Bước deploy AWS được bỏ qua đúng điều kiện workflow; không cấp phát tài nguyên hoặc chuyển traffic. Run trước `45776116667` được hủy sau khi bản chỉnh mô tả cuối thay thế.
 
 Các kết quả AI/pgvector phía dưới thuộc phiên bản lịch sử; không phải chức năng của bản hiện tại.
 

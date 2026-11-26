@@ -24,3 +24,5 @@ Biến model/AI cũ trong cấu hình riêng không còn được đọc; có th
 `npm run build`, `npm test`, `node scripts/core-lms.integration.mjs`, `npm run test:ui`, `npm run test:integration` (cần API thử nghiệm và dữ liệu demo riêng). Bộ kiểm thử nâng cấp dùng vector cũ để chứng minh bảo toàn dữ liệu; bộ kiểm thử database mới và CI runtime dùng PostgreSQL không có extension.
 
 Email thật, vận hành Linux thật, sao lưu định kỳ tại nơi vận hành và nghiệm thu người dùng thật vẫn tạm hoãn theo yêu cầu trước đó. Kết quả thực chạy ghi tại [verification.md](verification.md).
+
+Bản mã `75261b9` đã qua [CI Linux](https://github.com/thedau/smart-lms/actions/runs/45776576961): 97 unit test, 10 hành trình trình duyệt và 565 kiểm tra API, cùng kiểm tra migration và sao lưu/khôi phục. Không triển khai AWS.

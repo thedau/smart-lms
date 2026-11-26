@@ -84,4 +84,5 @@ Chi tiết và giới hạn: [classroom-scale.md](classroom-scale.md). Đăng nh
 - [x] Bỏ cấu hình model và quyền Bedrock; database mới không cần pgvector.
 - [x] Bảo toàn dữ liệu học tập cũ và kiểm thử migration.
 - [x] Giữ soạn/nhập câu hỏi, thi, bài tập, chấm điểm, hỏi đáp giảng viên, tiến độ và các công cụ lớp học.
-- Kiểm chứng bản phát hành: [verification.md](verification.md). Các bước vận hành thật đã hoãn vẫn chưa thực hiện.
+- [x] Kiểm chứng bản phát hành trên [CI Linux](https://github.com/thedau/smart-lms/actions/runs/45776576961): 97 unit, 10 UI, 565 API, 54 kiểm tra backup/restore và 30 kiểm tra chuyển đổi/tài liệu.
+- Chi tiết: [verification.md](verification.md). Các bước vận hành thật đã hoãn vẫn chưa thực hiện.
