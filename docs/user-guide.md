@@ -27,7 +27,7 @@ Lớp đã lưu trữ vẫn giữ nội dung, điểm, ghi chú và quyền củ
 ## Giảng viên
 
 1. Tạo lớp, chọn công khai/riêng tư, thêm bài giảng và tài liệu. Trong Thành viên & quyền vào lớp có thể đóng đăng ký, thay mã mời hoặc quản lý thành viên.
-2. Thêm câu hỏi hoặc nhập JSON; kiểm tra và duyệt các câu đủ điều kiện.
+2. Thêm câu hỏi hoặc nhập JSON/Excel/CSV; kiểm tra và duyệt các câu đủ điều kiện.
 3. Tạo bài kiểm tra: chọn câu, thứ tự, điểm, thời lượng và lịch mở. Đề mới lưu thành bản nháp trên máy chủ; nháp đang nhập trên tab là bản lưu tạm riêng, chưa phải đề đã tạo.
 4. Chọn Công bố trên thẻ đề. Máy chủ chốt một bộ nội dung/đáp án chung. Sửa ngân hàng sau đó không đổi đề đã chốt hoặc bài làm cũ.
 5. Trước lượt làm đầu tiên, có thể sửa đề đã công bố; lần sửa chốt lại từ ngân hàng hiện tại. Có thể Thu hồi công bố khi chưa có lượt làm. Sau khi có lượt làm, tạo bản sao nếu cần đề khác.
@@ -73,3 +73,7 @@ Mở Tài khoản → Thiết bị đang đăng nhập để xem phiên hiện t
 Danh mục và Khóa học của tôi tìm kiếm/sắp xếp tại máy chủ, tối đa 12 lớp mỗi trang. Dùng Trang trước/Trang sau; thay từ khóa hoặc trạng thái sẽ về trang đầu.
 
 DOCX phải có cấu trúc hợp lệ, tối đa 30 MB sau giải nén và không mã hóa/chứa macro. PDF dùng để đọc nội dung tối đa 200 trang; tài liệu quá lớn hoặc xử lý quá lâu cần chia nhỏ. Khi máy chủ báo đang xử lý tác vụ lớn, giữ nguyên bản soạn và thử lại sau vài giây.
+
+## Chấm tự luận và nhập Excel/CSV
+
+Xem [hướng dẫn mới](teaching-efficiency.md) để dùng rubric thành phần, nháp nhận xét, Lưu và chấm tiếp và nhập tệp câu hỏi theo dòng. Điểm chính thức chỉ thay đổi khi lưu thành công; dữ liệu đã chốt giữ nguyên.

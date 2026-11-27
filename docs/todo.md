@@ -86,3 +86,13 @@ Chi tiết và giới hạn: [classroom-scale.md](classroom-scale.md). Đăng nh
 - [x] Giữ soạn/nhập câu hỏi, thi, bài tập, chấm điểm, hỏi đáp giảng viên, tiến độ và các công cụ lớp học.
 - [x] Kiểm chứng bản phát hành trên [CI Linux](https://github.com/thedau/smart-lms/actions/runs/45776576961): 97 unit, 10 UI, 565 API, 54 kiểm tra backup/restore và 30 kiểm tra chuyển đổi/tài liệu.
 - Chi tiết: [verification.md](verification.md). Các bước vận hành thật đã hoãn vẫn chưa thực hiện.
+
+## Chấm tự luận và nhập Excel/CSV — 27/11/2026
+
+- [x] Rubric thành phần, quy đổi điểm và giữ lịch sử theo snapshot.
+- [x] Nháp nhận xét riêng và lưu/chấm tiếp trong câu/bài của cùng đề.
+- [x] Nhập CSV UTF-8 và Excel .xlsx, tải mẫu, báo lỗi theo dòng, xác nhận trước khi lưu.
+- [x] Giới hạn xử lý tệp và giữ kiểm tra quyền/phiên bản/receipt.
+- [ ] Trộn đề theo sinh viên, phân tích chất lượng từng câu và tối ưu phản hồi điện thoại trong đợt tiếp theo.
+
+Chi tiết và giới hạn: [teaching-efficiency.md](teaching-efficiency.md).

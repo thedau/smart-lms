@@ -2,7 +2,7 @@ import {fork} from 'node:child_process';
 import {resolve,extname} from 'node:path';
 import {HeavyBusy} from './heavy-work';
 let active=0;
-export function runFileTask<T>(task:'validate'|'extract'|'zip',payload:unknown,timeoutMs=15000,signal?:AbortSignal):Promise<T>{
+export function runFileTask<T>(task:'validate'|'extract'|'zip'|'question-sheet',payload:unknown,timeoutMs=15000,signal?:AbortSignal):Promise<T>{
  if(active>=2)throw new HeavyBusy();signal?.throwIfAborted();active++;
  return new Promise<T>((resolveTask,reject)=>{
   const source=extname(__filename)==='.ts',file=resolve(__dirname,'file-task.worker.'+(source?'ts':'js'));let child:ReturnType<typeof fork>;

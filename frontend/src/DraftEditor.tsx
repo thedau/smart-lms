@@ -8,12 +8,14 @@ type Props<T extends DraftValues> = {
   context: string;
   initialValues: T;
   isNew?: boolean;
+  submitLabel?:string;
+  onNext?:()=>void|Promise<void>;
   onClose: () => void;
   onSubmit: (values: T) => Promise<void>;
   children: (values: T, change: (field: keyof T, value: string) => void) => ReactNode;
 };
 
-export function DraftEditor<T extends DraftValues>({ title, context, initialValues, isNew = false, onClose, onSubmit, children }: Props<T>) {
+export function DraftEditor<T extends DraftValues>({ title, context, initialValues, isNew = false, submitLabel, onNext, onClose, onSubmit, children }: Props<T>) {
   const { user } = useSession();
   const [initial] = useState(initialValues);
   const [storage] = useState(draftStorage);
@@ -58,13 +60,14 @@ export function DraftEditor<T extends DraftValues>({ title, context, initialValu
     <p className="draft-policy">Bản nháp giữ trong tab này, theo tài khoản và form, tối đa 24 giờ.</p>
     {notice && <p className="draft-notice" role="status">{notice}</p>}
     {dirty && saved && <p className="draft-status" role="status">Đã lưu bản nháp trong tab này.</p>}
-    <Form onSubmit={async () => {
+    <Form onSubmit={async data => {
       setBusy(true);
       try {
         await onSubmit(values);
         removeDraft(storage, key);
         setSaved(false);
         onClose();
+        if(data.get('_next')==='yes')await onNext?.();
       } finally { setBusy(false); }
     }}>
       {submitting => <>
@@ -72,7 +75,8 @@ export function DraftEditor<T extends DraftValues>({ title, context, initialValu
           {children(values, change)}
           <div className="form-actions">
             <button type="button" className="button secondary" onClick={requestClose}>Đóng</button>
-            <SubmitButton busy={submitting}/>
+            <SubmitButton busy={submitting}>{submitLabel}</SubmitButton>
+            {onNext&&<button className="button primary" type="submit" name="_next" value="yes" disabled={submitting}>Lưu và chấm tiếp</button>}
           </div>
         </fieldset>
         {confirmClose && <div className="draft-confirm" ref={confirmRef} role="group" aria-label="Form có thay đổi chưa lưu lên máy chủ">

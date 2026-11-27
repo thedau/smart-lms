@@ -1,5 +1,6 @@
 import {validateDocx} from './docx-validation';
 async function run(workerData:any){const data=workerData.payload;const buffer=data.buffer?Buffer.from(data.buffer.buffer,data.buffer.byteOffset,data.buffer.byteLength):undefined;
+ if(workerData.task==='question-sheet')return require('./question-sheet').readQuestionSheet(buffer!,data.ext);
  if(workerData.task==='validate'){await validateDocx(buffer!);return true;}
  if(workerData.task==='extract'){
   let text:string;if(data.ext==='.docx'){await validateDocx(buffer!);text=(await require('mammoth').extractRawText({buffer})).value;}else if(data.ext==='.pdf'){const {PDFParse}=require('pdf-parse'),parser=new PDFParse({data:new Uint8Array(buffer!),isEvalSupported:false,disableFontFace:true,enableXfa:false,useSystemFonts:false});try{const info=await parser.getInfo();if(info.total>200)throw Error('PDF vượt quá 200 trang; hãy chia nhỏ tài liệu.');text=(await parser.getText({first:200})).text;}finally{await parser.destroy();}}else text=new TextDecoder('utf-8',{fatal:true}).decode(buffer);

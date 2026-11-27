@@ -25,7 +25,7 @@ export async function createAuthoredExam(sql:Sql,user:User,courseId:string,input
 }
 export async function managedExam(sql:Sql,user:User,examId:string){
  const exam=await publicExam(sql,id(examId));if(!exam)fail(404,'Không tìm thấy bài kiểm tra');await accessCourse(user,exam.course_id,true,sql);
- const live=await sql.query('SELECT q.id,q.type,q.topic,q.content,q.options,q.correct_answer,q.rubric,q.explanation,q.status,eq.points FROM exam_questions eq JOIN questions q ON q.id=eq.question_id WHERE eq.exam_id=$1 ORDER BY eq.order_no,q.id',[examId]);const frozen=await one(sql,'SELECT content_snapshot FROM exams WHERE id=$1',[examId]);return {exam,questions:exam.publication_state==='draft'?live:frozen.content_snapshot};
+ const live=await sql.query('SELECT q.id,q.type,q.topic,q.content,q.options,q.correct_answer,q.rubric,q.rubric_criteria,q.explanation,q.status,eq.points FROM exam_questions eq JOIN questions q ON q.id=eq.question_id WHERE eq.exam_id=$1 ORDER BY eq.order_no,q.id',[examId]);const frozen=await one(sql,'SELECT content_snapshot FROM exams WHERE id=$1',[examId]);return {exam,questions:exam.publication_state==='draft'?live:frozen.content_snapshot};
 }
 export async function updateAuthoredExam(sql:Sql,user:User,examId:string,input:ExamInput,expectedRevision:number){
  const target=await one(sql,'SELECT course_id FROM exams WHERE id=$1',[id(examId)]);if(!target)fail(404,'Không tìm thấy bài kiểm tra');await lockCourse(sql,user,target.course_id);
@@ -39,7 +39,7 @@ export async function updateAuthoredExam(sql:Sql,user:User,examId:string,input:E
 }
 
 export async function freezeExam(sql:Sql,examId:string){
- const snapshot=await sql.query('SELECT q.id,q.type,q.topic,q.content,q.options,q.correct_answer,q.rubric,q.explanation,eq.points FROM exam_questions eq JOIN questions q ON q.id=eq.question_id WHERE eq.exam_id=$1 ORDER BY eq.order_no,q.id',[examId]);
+ const snapshot=await sql.query('SELECT q.id,q.type,q.topic,q.content,q.options,q.correct_answer,q.rubric,q.rubric_criteria,q.explanation,eq.points FROM exam_questions eq JOIN questions q ON q.id=eq.question_id WHERE eq.exam_id=$1 ORDER BY eq.order_no,q.id',[examId]);
  if(!snapshot.length)fail(409,'Đề chưa có câu hỏi');
  await sql.query('UPDATE exams SET content_snapshot=$1,published_at=clock_timestamp() WHERE id=$2',[JSON.stringify(snapshot),examId]);
 }

@@ -34,7 +34,7 @@ Chỉ seed tài khoản mẫu khi bật `SEED_DEMO=true`. Không sử dụng tà
 
 - Giảng viên quản lý khóa học, bài giảng, tài liệu TXT/PDF/DOCX, câu hỏi, duyệt câu nháp và tạo bài kiểm tra.
 - Sinh viên đăng ký khóa học, đọc tài liệu, làm bài có thời hạn, xem điểm và lộ trình theo chủ đề.
-- Tài liệu được trích xuất nội dung bằng hàng đợi riêng; câu hỏi do giảng viên soạn/nhập JSON, trắc nghiệm chấm theo đáp án, tự luận do giảng viên chấm.
+- Tài liệu được trích xuất nội dung bằng hàng đợi riêng; câu hỏi do giảng viên soạn/nhập JSON/Excel/CSV, trắc nghiệm chấm theo đáp án, tự luận do giảng viên chấm.
 - Giảng viên xem bài nộp và sửa điểm tự luận. Admin quản lý người dùng/vai trò.
 
 Form bài giảng/câu hỏi tự giữ bản nháp trong sessionStorage của tab hiện tại, riêng theo tài khoản và form, tối đa 24 giờ. Nháp được xóa khi lưu thành công, bỏ thay đổi, đăng xuất hoặc hết phiên. Nếu trình duyệt chặn lưu trữ, form thông báo để người dùng giữ trang mở. Đăng nhập có thời hạn chờ/thử lại; lỗi mạng tạm thời không tự xóa phiên. Xem [cải thiện trải nghiệm](docs/ux-improvements.md).
@@ -104,3 +104,5 @@ Công bố đáp án theo lịch/thủ công; bài tập PDF/DOCX/TXT có lịch
 ### Công việc và công cụ lớp học
 
 Việc cần làm theo vai trò; lịch chung bài thi/bài tập; chấm bài tập theo tiêu chí; gia hạn riêng; lọc/tải nhiều bài nộp và nhận xét mẫu; sao chép nội dung sang lớp mới. Xem [hướng dẫn](docs/course-workflows.md).
+
+Rubric thành phần cho câu tự luận, nháp chấm và Lưu và chấm tiếp; nhập câu hỏi Excel/CSV có mẫu và xem lỗi theo dòng: [hướng dẫn](docs/teaching-efficiency.md).
