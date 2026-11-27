@@ -34,4 +34,6 @@ API: `GET /exams/:id/analysis` và `GET /exams/:id/analysis.csv`. Máy chủ ki�
 
 Chạy `npm test`, `npm run build`, `node scripts/exam-insights.integration.mjs`, `node scripts/exam-authoring.integration.mjs` và `npx playwright test tests/ui/exam-insights.spec.ts tests/ui/learning.spec.ts`. Bộ API PostgreSQL trong `scripts/integration.mjs` có luồng trộn/lưu/tiếp tục/chấm, báo cáo, phân quyền, CSV và sao chép lớp. CI chạy lại toàn bộ kiểm tra trên Linux.
 
-Không thêm AI hoặc Docker. Chưa triển khai bản thay đổi lên môi trường vận hành. Email thật, vận hành Linux thật, vị trí sao lưu định kỳ và nghiệm thu với giảng viên/sinh viên thật vẫn đang hoãn.
+Bản mã `2434a56` đã qua [CI Linux](https://github.com/thedau/smart-lms/actions/runs/45991075772): 105 unit, 108 kiểm tra mới, 12 hành trình trình duyệt, 627 kiểm tra API và 54 kiểm tra backup/restore.
+
+Không thêm AI hoặc Docker. Không chạy triển khai AWS trong đợt này. Email thật, vận hành Linux thật, vị trí sao lưu định kỳ và nghiệm thu với giảng viên/sinh viên thật vẫn đang hoãn.

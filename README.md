@@ -106,3 +106,5 @@ Công bố đáp án theo lịch/thủ công; bài tập PDF/DOCX/TXT có lịch
 Việc cần làm theo vai trò; lịch chung bài thi/bài tập; chấm bài tập theo tiêu chí; gia hạn riêng; lọc/tải nhiều bài nộp và nhận xét mẫu; sao chép nội dung sang lớp mới. Xem [hướng dẫn](docs/course-workflows.md).
 
 Rubric thành phần cho câu tự luận, nháp chấm và Lưu và chấm tiếp; nhập câu hỏi Excel/CSV có mẫu và xem lỗi theo dòng: [hướng dẫn](docs/teaching-efficiency.md).
+
+Trộn thứ tự câu hỏi/đáp án theo từng lượt sinh viên, giữ đề khi tiếp tục; báo cáo từng phiên bản câu với tỷ lệ đúng, bỏ trống, phân bố lựa chọn và xuất CSV: [hướng dẫn](docs/exam-insights.md).

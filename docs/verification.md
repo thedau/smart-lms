@@ -7,7 +7,8 @@
 - PostgreSQL 18 cục bộ: bộ API đầy đủ đạt; sao lưu/khôi phục đạt 54 kiểm tra đủ 46 bảng/tài liệu. Luồng mới chạy riêng thêm 32 yêu cầu HTTP và 34 đối chiếu, trên API mới sau sửa chuẩn hóa khoảng trắng. Tất cả dùng database và cổng kiểm thử riêng.
 - Ba hành trình giao diện liên quan đạt (1,5 phút): tạo/công bố/chấm/lưu trữ đề cũ; tài khoản/điện thoại; bật trộn, tiếp tục sau tải lại, chấm đúng, cấm sinh viên xem báo cáo, lọc và tải CSV. Ảnh desktop và điện thoại 390 px đã được xem; không tràn ngang.
 - Hồi quy liên quan đạt: 30 core-LMS, 49 teaching-efficiency, 14 exam-authoring, 12 personal-study và 14 course-progress.
-- Kiểm tra Linux toàn bộ sẽ được ghi bổ sung sau khi push; chưa triển khai AWS. Các mục vận hành thật đã hoãn giữ nguyên.
+- [CI Linux bản mã `2434a56` đã đạt](https://github.com/thedau/smart-lms/actions/runs/45991075772): 105 unit (49 backend, 56 frontend), 108 kiểm tra mới, 12 hành trình Chromium (10,8 phút), 627 kiểm tra API PostgreSQL 17 và 54 kiểm tra backup/restore đủ 46 bảng/tài liệu. Kiểm tra thư viện báo 0 lỗ hổng. Mô phỏng 20 sinh viên có 0 lỗi và 20/20 điểm cuối đúng; không phải số đo năng lực máy chủ vận hành.
+- Các dịch vụ kiểm thử cục bộ đã dừng và database thử riêng đã được dọn. Bước triển khai AWS trên CI được bỏ qua; các mục vận hành thật đã hoãn giữ nguyên.
 
 ## Chấm tự luận và nhập Excel/CSV — 27/11/2026
 

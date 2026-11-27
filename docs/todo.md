@@ -108,5 +108,6 @@ Chi tiết và giới hạn: [teaching-efficiency.md](teaching-efficiency.md).
 - [x] Tổng hợp từ nội dung đã chốt; quy phương án trộn về đáp án gốc, tách phiên bản lịch sử.
 - [x] Bộ lọc, phân trang, xuất CSV giới hạn dung lượng và chống công thức bảng tính.
 - [x] Luồng trình duyệt làm/tiếp tục/nộp/xem báo cáo và bố cục điện thoại.
+- [x] [CI Linux đạt](https://github.com/thedau/smart-lms/actions/runs/45991075772): 105 unit, 108 kiểm tra mới, 12 UI, 627 API và 54 kiểm tra backup/restore.
 
 Chi tiết và giới hạn: [exam-insights.md](exam-insights.md). Trạng thái kiểm chứng cuối ghi tại [verification.md](verification.md).
