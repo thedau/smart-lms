@@ -27,3 +27,5 @@ Xem trước báo lỗi theo dòng; một câu lỗi chặn cả tệp. Tệp h�
 `npm run build`, `npm test`, `node scripts/teaching-efficiency.integration.mjs`, `npm run test:ui`. Bộ mới kiểm tra rubric chốt, quy đổi điểm, chống ghi đè, quyền truy cập, công bố kết quả, phúc khảo, hàng đợi chấm, nháp, CSV nhiều dòng, Excel mẫu/công thức, giới hạn giải nén và receipt nhập.
 
 Đợt này hoàn thiện mục chấm tự luận và nhập câu hỏi. Trộn đề, phân tích từng câu và tối ưu phản hồi điện thoại nằm ở các đợt sau. Không dùng AI, không dùng Docker và chưa triển khai AWS.
+
+Bản mã `560f018` đã qua [CI Linux](https://github.com/thedau/smart-lms/actions/runs/45977248819): 100 unit, 11 hành trình UI, 49 kiểm tra chức năng mới, 566 kiểm tra API PostgreSQL và kiểm tra sao lưu/khôi phục. Xem [kết quả chi tiết](verification.md).

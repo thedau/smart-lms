@@ -6,8 +6,10 @@
 - 49 kiểm tra mới đạt: rubric được chốt, quy đổi điểm, lịch sử thành phần, chống ghi đè đồng thời, phân quyền, thời điểm công bố, sửa điểm qua yêu cầu xem lại, hàng đợi chấm, CSV nhiều dòng/nháy, Excel mẫu/công thức, giới hạn giải nén và receipt nhập.
 - Bộ trình duyệt riêng cho chức năng mới đạt (24 giây): tải mẫu Excel, lỗi theo dòng CSV, nhập nháp, soạn rubric, giữ/mở lại nháp chấm, điểm quy đổi, chuyển bài tiếp theo và xem lịch sử; kiểm tra bố cục điện thoại. Tệp mẫu .xlsx được tạo bằng Artifact Tool, render kiểm tra và đọc lại bằng bộ đọc của ứng dụng.
 - Hồi quy độc lập đã qua: 103 classroom-scale, 125 teaching, 68 workflows, 12 question-transfer, 48 readiness, 14 exam-authoring và 30 core-LMS. Giữ nguyên đối chiếu dữ liệu cũ; fixture rút gọn của hai bộ cũ đã thêm cột rubric mới.
-- Gói JavaScript đầu 311.838 byte, gzip 96.071 byte, nằm trong ngân sách. Rubric và bộ nhập vẫn thuộc màn hình tải sau.
-- Toàn bộ 11 hành trình giao diện cục bộ đã đạt (9,1 phút). Các tiến trình kiểm thử cục bộ đã dừng. Bản sửa thêm bảo vệ điều hướng khi tải bài đến muộn đã qua kiểm thử trình duyệt riêng. CI bản cuối đang được chạy để xác nhận Linux/API PostgreSQL; chưa triển khai AWS, email thật hoặc máy chủ vận hành.
+- Gói JavaScript đầu 311.838 byte, gzip 96.073 byte, nằm trong ngân sách. Rubric và bộ nhập vẫn thuộc màn hình tải sau.
+- Toàn bộ 11 hành trình giao diện cục bộ đạt (9,1 phút); bảo vệ phản hồi tải bài đến muộn được kiểm tra lại riêng sau sửa (25 giây), kể cả rời trang rồi mở lại cùng bài. Các tiến trình kiểm thử cục bộ đã dừng.
+- [CI Linux bản mã `560f018` đã đạt](https://github.com/thedau/smart-lms/actions/runs/45977248819): 100 unit (45 backend, 55 frontend), 49 kiểm tra mới, 11 hành trình Chromium (8,8 phút), 566 kiểm tra API PostgreSQL 17 và 54 kiểm tra backup/restore đủ 46 bảng/tài liệu. Mô phỏng 20 sinh viên có 0 lỗi và 20/20 điểm cuối đúng; chỉ là môi trường kiểm thử riêng, không phải năng lực máy chủ vận hành.
+- Audit 0; bước deploy AWS được bỏ qua. Lượt CI `45974795404` hủy sau khi được thay bằng bản bảo vệ điều hướng cuối. Chưa triển khai AWS, email thật hoặc máy chủ vận hành.
 
 
 ## Bỏ AI, giữ hoàn chỉnh chức năng LMS — 26/11/2026

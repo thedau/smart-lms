@@ -1,4 +1,4 @@
-# Danh sách hoàn thiện — cập nhật 26/11/2026
+# Danh sách hoàn thiện — cập nhật 27/11/2026
 
 Phạm vi hiện tại: hoàn thiện chức năng LMS, đã gỡ AI theo yêu cầu ngày 26/11/2026 và chưa triển khai AWS. Runtime trực tiếp bằng Node.js/PGlite khi demo, PostgreSQL đầy đủ khi vận hành. Cấu hình email thật cần được cấp qua môi trường riêng.
 
@@ -93,6 +93,8 @@ Chi tiết và giới hạn: [classroom-scale.md](classroom-scale.md). Đăng nh
 - [x] Nháp nhận xét riêng và lưu/chấm tiếp trong câu/bài của cùng đề.
 - [x] Nhập CSV UTF-8 và Excel .xlsx, tải mẫu, báo lỗi theo dòng, xác nhận trước khi lưu.
 - [x] Giới hạn xử lý tệp và giữ kiểm tra quyền/phiên bản/receipt.
+- [x] Chặn phản hồi tải bài đến muộn điều hướng sau khi đã rời màn hình.
+- [x] [CI Linux đạt](https://github.com/thedau/smart-lms/actions/runs/45977248819): 100 unit, 11 UI, 49 kiểm tra mới và 566 kiểm tra API PostgreSQL.
 - [ ] Trộn đề theo sinh viên, phân tích chất lượng từng câu và tối ưu phản hồi điện thoại trong đợt tiếp theo.
 
 Chi tiết và giới hạn: [teaching-efficiency.md](teaching-efficiency.md).
