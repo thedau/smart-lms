@@ -7,7 +7,7 @@
 - Bộ trình duyệt riêng cho chức năng mới đạt (24 giây): tải mẫu Excel, lỗi theo dòng CSV, nhập nháp, soạn rubric, giữ/mở lại nháp chấm, điểm quy đổi, chuyển bài tiếp theo và xem lịch sử; kiểm tra bố cục điện thoại. Tệp mẫu .xlsx được tạo bằng Artifact Tool, render kiểm tra và đọc lại bằng bộ đọc của ứng dụng.
 - Hồi quy độc lập đã qua: 103 classroom-scale, 125 teaching, 68 workflows, 12 question-transfer, 48 readiness, 14 exam-authoring và 30 core-LMS. Giữ nguyên đối chiếu dữ liệu cũ; fixture rút gọn của hai bộ cũ đã thêm cột rubric mới.
 - Gói JavaScript đầu 311.838 byte, gzip 96.071 byte, nằm trong ngân sách. Rubric và bộ nhập vẫn thuộc màn hình tải sau.
-- Toàn bộ 11 hành trình giao diện và CI bản phát hành đang được chạy; sẽ cập nhật kết quả sau khi hoàn tất. Chưa triển khai AWS, email thật hoặc máy chủ vận hành.
+- Toàn bộ 11 hành trình giao diện cục bộ đã đạt (9,1 phút). Các tiến trình kiểm thử cục bộ đã dừng. Bản sửa thêm bảo vệ điều hướng khi tải bài đến muộn đã qua kiểm thử trình duyệt riêng. CI bản cuối đang được chạy để xác nhận Linux/API PostgreSQL; chưa triển khai AWS, email thật hoặc máy chủ vận hành.
 
 
 ## Bỏ AI, giữ hoàn chỉnh chức năng LMS — 26/11/2026

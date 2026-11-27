@@ -8,7 +8,7 @@ Rubric được chốt cùng nội dung đề khi công bố. Sửa ngân hàng 
 
 Mở Chấm / sửa điểm để đọc câu hỏi và bài làm ngay trong form. Nháp điểm/nhận xét giữ riêng trong tab và tài khoản, tối đa 24 giờ; nút Đóng cho phép giữ nháp hoặc bỏ thay đổi. Nháp không cập nhật điểm máy chủ. Nếu điểm gốc hoặc phiên bản đã thay đổi, bản nháp cũ không được tự áp vào bản mới. Đăng xuất xóa nháp.
 
-Xác nhận điểm chỉ lưu câu hiện tại. Lưu và chấm tiếp lưu thành công rồi mở câu tự luận còn chờ trong cùng bài; khi đã hết, mở một bài nộp đang chờ khác của cùng đề. Không có bài tiếp theo thì thông báo đã hoàn tất hàng đợi hiện tại. Nếu người khác chấm bài đó trước, máy chủ vẫn kiểm tra phiên bản khi lưu. Tải bài tiếp theo thất bại không làm mất điểm đã lưu.
+Xác nhận điểm chỉ lưu câu hiện tại. Lưu và chấm tiếp lưu thành công rồi mở câu tự luận còn chờ trong cùng bài; khi đã hết, mở một bài nộp đang chờ khác của cùng đề. Không có bài tiếp theo thì thông báo đã hoàn tất hàng đợi hiện tại. Nếu người khác chấm bài đó trước, máy chủ vẫn kiểm tra phiên bản khi lưu. Tải bài tiếp theo thất bại không làm mất điểm đã lưu. Rời trang trong lúc chờ sẽ ngăn phản hồi muộn tự điều hướng về bài chấm, kể cả khi mở lại cùng bài.
 
 Khi chấp nhận yêu cầu xem lại điểm bằng một điểm tổng nhập trực tiếp, điểm thành phần cũ được giữ trong lịch sử và xóa khỏi phân rã hiện tại để tránh hiển thị tổng không khớp. Muốn lập phân rã mới, chấm lại đủ tiêu chí qua form rubric; lịch sử vẫn giữ cả hai lần.
 
@@ -18,9 +18,9 @@ Ngân hàng câu hỏi → Nhập tệp. Có các mẫu JSON, CSV và Excel .xls
 
 Tên cột: `type`, `topic`, `content`, `option_A`, `option_B`, `option_C`, `option_D`, `correct_answer`, `rubric`, `explanation`; tùy chọn `rubric_criteria` chứa mảng JSON tiêu chí. `type` là `mcq` hoặc `essay`. Trắc nghiệm cần đủ bốn phương án và đáp án A–D; tự luận cần mô tả rubric. Có thể sửa/thêm tiêu chí trong giao diện sau khi nhập.
 
-Tối đa 100 câu/tệp; JSON 200 KiB, CSV/Excel 256 KiB, nội dung chuẩn hóa vẫn tối đa 200 KiB. Excel giải nén tối đa 2 MiB/100 thành phần; quá giới hạn, CRC hỏng hoặc XML không hợp lệ bị chặn trước khi đọc. Xử lý chạy trong tiến trình con, bộ nhớ 128 MiB và hạn 15 giây, dùng slot tài liệu chung và giới hạn upload hiện có. Không thêm thư viện Excel vào gói JavaScript của trình duyệt.
+Tối đa 100 câu/tệp; JSON 200 KiB, CSV/Excel 256 KiB, nội dung chuẩn hóa vẫn tối đa 200 KiB. Excel giải nén tối đa 2 MiB/100 thành phần, vùng dữ liệu tối đa 1.001 dòng và 32 cột (kể cả vùng định dạng/tham chiếu); quá giới hạn, CRC hỏng hoặc XML không hợp lệ bị chặn trước khi đọc. Xử lý chạy trong tiến trình con, bộ nhớ 128 MiB và hạn 15 giây, dùng slot tài liệu chung và giới hạn upload hiện có. Không thêm thư viện Excel vào gói JavaScript của trình duyệt.
 
-Xem trước báo lỗi theo dòng; một câu lỗi chặn cả tệp. Tệp hợp lệ vẫn chưa lưu cho đến khi người dùng xác nhận. Nội dung trùng trong tệp hoặc đã có trong lớp được cảnh báo, không tự sửa/gộp/xóa. Xác nhận có thể tạo các câu riêng. Mã lần nhập và giao dịch được giữ như quy trình JSON: gửi lại cùng mã/nội dung không tạo trùng; tất cả câu mới ở trạng thái chờ duyệt. Xuất JSON giữ rubric thành phần; bản cũ không có tiêu chí giữ nguyên cách chuẩn hóa và digest lần nhập.
+Xem trước báo lỗi theo dòng; một câu lỗi chặn cả tệp. Tệp hợp lệ vẫn chưa lưu cho đến khi người dùng xác nhận. Nội dung trùng trong tệp được cảnh báo; với Excel/CSV, xem trước cũng cảnh báo nội dung đã có trong lớp. Không tự sửa/gộp/xóa. Xác nhận có thể tạo các câu riêng. Mã lần nhập và giao dịch được giữ như quy trình JSON: gửi lại cùng mã/nội dung không tạo trùng; tất cả câu mới ở trạng thái chờ duyệt. Xuất JSON giữ rubric thành phần; bản cũ không có tiêu chí giữ nguyên cách chuẩn hóa và digest lần nhập.
 
 ## Kiểm tra
 
