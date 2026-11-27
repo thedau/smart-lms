@@ -17,6 +17,6 @@ export async function listWrongAnswers(sql:Sql,userId:string,courseId:string,opt
  const filtered=`${wrongBase} AND ($3='all' OR ($3='reviewed' AND r.answer_id IS NOT NULL) OR ($3='unreviewed' AND r.answer_id IS NULL)) AND (q->>'content' ILIKE $4 ESCAPE '\\' OR q->>'topic' ILIKE $4 ESCAPE '\\')`;
  const counts=await one(sql,`SELECT count(*)::int AS total ${filtered}`,params);
  const summary=await one(sql,`SELECT count(*)::int AS total,count(r.answer_id)::int AS reviewed ${wrongBase}`,[userId,courseId]);
- const items=await sql.query(`SELECT a.id AS answer_id,s.id AS submission_id,e.title AS exam_title,s.submitted_at,a.answer_text,a.score,q AS question,r.answer_id IS NOT NULL AS reviewed ${filtered} ORDER BY s.submitted_at DESC,a.id DESC LIMIT $5 OFFSET $6`,[...params,options.limit,(options.page-1)*options.limit]);
+ const items=await sql.query(`SELECT a.id AS answer_id,s.id AS submission_id,e.title AS exam_title,s.submitted_at,a.answer_text,a.score,q-'option_map' AS question,r.answer_id IS NOT NULL AS reviewed ${filtered} ORDER BY s.submitted_at DESC,a.id DESC LIMIT $5 OFFSET $6`,[...params,options.limit,(options.page-1)*options.limit]);
  return {items,...counts,summary,page:options.page,limit:options.limit};
 }

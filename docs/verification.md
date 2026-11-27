@@ -1,5 +1,14 @@
 # Mục 1–5: phiên, tệp, phân trang và đo tải — 13/11/2026
 
+## Trộn đề và phân tích câu hỏi — 27/11/2026
+
+- 105 unit test đạt (49 backend, 56 frontend); build hai phần đạt. Gói JavaScript đầu khoảng 312 KB, gzip 96 KB, nằm trong ngân sách. Không thêm thư viện runtime cho trộn/thống kê.
+- 108 kiểm tra riêng đạt: lưu thứ tự lượt làm, đáp án sau trộn, nội dung chốt, phiên bản lịch sử, câu bỏ trống, tự luận chờ chấm, phân quyền, bộ lọc ký tự đặc biệt, phân trang và CSV. Có kiểm tra khoảng trắng trong đáp án khớp cách chấm điểm.
+- PostgreSQL 18 cục bộ: bộ API đầy đủ đạt; sao lưu/khôi phục đạt 54 kiểm tra đủ 46 bảng/tài liệu. Luồng mới chạy riêng thêm 32 yêu cầu HTTP và 34 đối chiếu, trên API mới sau sửa chuẩn hóa khoảng trắng. Tất cả dùng database và cổng kiểm thử riêng.
+- Ba hành trình giao diện liên quan đạt (1,5 phút): tạo/công bố/chấm/lưu trữ đề cũ; tài khoản/điện thoại; bật trộn, tiếp tục sau tải lại, chấm đúng, cấm sinh viên xem báo cáo, lọc và tải CSV. Ảnh desktop và điện thoại 390 px đã được xem; không tràn ngang.
+- Hồi quy liên quan đạt: 30 core-LMS, 49 teaching-efficiency, 14 exam-authoring, 12 personal-study và 14 course-progress.
+- Kiểm tra Linux toàn bộ sẽ được ghi bổ sung sau khi push; chưa triển khai AWS. Các mục vận hành thật đã hoãn giữ nguyên.
+
 ## Chấm tự luận và nhập Excel/CSV — 27/11/2026
 
 - Build backend/frontend đạt; 100 unit test đạt (45 backend, 55 frontend). Backend audit sau khi thêm bộ đọc Excel vẫn 0 lỗ hổng; không thêm thư viện Excel vào frontend.

@@ -1,7 +1,9 @@
+import {analysisCsv,analysisFilter,examAnalysis} from './exam-analysis';
+import {attemptSnapshot} from './exam-presentation';
 import {criteriaScoresSchema,essayGrade} from './essay-rubric';
 import {lockCourse} from './course-access';
 import {notify,notifyCourse,coursePath,reviewAvailable} from './teaching-common';
-import {Body,Controller,Get,Param,Patch,Post,Req} from '@nestjs/common';
+import {Body,Controller,Get,Param,Patch,Post,Req,Query,Res} from '@nestjs/common';
 import {ApiBearerAuth,ApiTags} from '@nestjs/swagger';
 import {z} from 'zod';
 import {db,one,Sql} from './db';
@@ -13,6 +15,8 @@ import {changeExamState,createAuthoredExam,examFields,managedExam,updateAuthored
 export class ExamsController {
  @Get('courses/:id/exams') async list(@Req() req:any,@Param('id') cid:string){const course=await accessCourse(req.user,cid),manage=req.user.role==='admin'||req.user.role==='teacher'&&course.teacher_id===req.user.id;return db.query(`SELECT ${examFields.replace('e.close_at',"CASE WHEN $3::boolean THEN e.close_at ELSE COALESCE(d.close_at,e.close_at) END AS close_at")},(SELECT count(*)::int FROM exam_questions q WHERE q.exam_id=e.id) AS question_count,(SELECT sum(points)::float FROM exam_questions q WHERE q.exam_id=e.id) AS total_points,s.id AS submission_id,s.status AS submission_status,CASE WHEN $3::boolean THEN EXISTS(SELECT 1 FROM submissions all_s WHERE all_s.exam_id=e.id) ELSE false END AS has_submissions FROM exams e LEFT JOIN submissions s ON s.exam_id=e.id AND s.student_id=$2 LEFT JOIN exam_deadlines d ON d.exam_id=e.id AND d.student_id=$2 WHERE e.course_id=$1 AND ($3::boolean OR e.publication_state='published' OR s.id IS NOT NULL) ORDER BY e.created_at DESC,e.id`,[cid,req.user.id,manage]);}
  @Post('courses/:id/exams') create(@Req() req:any,@Param('id') cid:string,@Body() body:unknown){const data=parse(examSchema,body),receipt=parse(z.object({request_id:z.uuid().optional()}),body);return db.transaction(async tx=>{const exam=await createAuthoredExam(tx,req.user,cid,data,receipt.request_id);if(exam.publication_state==='published')await notifyCourse(tx,cid,req.user.id,`exam:${exam.id}:created`,'Có bài kiểm tra mới',coursePath(cid,'exams'));return exam;});}
+ @Get('exams/:id/analysis') analysis(@Req() req:any,@Param('id') eid:string,@Query() raw:unknown){const filter=parse(analysisFilter,raw);return db.transaction('REPEATABLE READ',tx=>examAnalysis(tx,req.user,eid,filter));}
+ @Get('exams/:id/analysis.csv') async analysisExport(@Req() req:any,@Param('id') eid:string,@Query() raw:unknown,@Res() res:any){const filter=parse(analysisFilter,raw),file=await db.transaction('REPEATABLE READ',async tx=>analysisCsv(await examAnalysis(tx,req.user,eid,filter,true)));res.set({'Content-Type':'text/csv; charset=utf-8','Content-Disposition':'attachment; filename="phan-tich-cau-hoi.csv"','Cache-Control':'private, no-store'}).send(file);}
  @Get('exams/:id/manage') manage(@Req() req:any,@Param('id') eid:string){return db.transaction('REPEATABLE READ',tx=>managedExam(tx,req.user,eid));}
  @Patch('exams/:id') edit(@Req() req:any,@Param('id') eid:string,@Body() body:unknown){const data=parse(examSchema,body),version=parse(z.object({expected_revision:z.number().int().min(0).max(2147483646)}),body);return db.transaction(tx=>updateAuthoredExam(tx,req.user,eid,data,version.expected_revision));}
  @Post('exams/:id/state') state(@Req() req:any,@Param('id') eid:string,@Body() body:unknown){const v=parse(z.object({state:z.enum(['draft','published','archived']),expected_revision:z.number().int().min(0)}),body);return db.transaction(async tx=>{const exam=await changeExamState(tx,req.user,eid,v.state,v.expected_revision);if(v.state==='published')await notifyCourse(tx,exam.course_id,req.user.id,`exam:${eid}:published:${exam.revision}`,'Bài kiểm tra đã được công bố',coursePath(exam.course_id,'exams'));return exam;});}
@@ -22,7 +26,7 @@ export class ExamsController {
   const existing=await one(tx,'SELECT id FROM submissions WHERE exam_id=$1 AND student_id=$2',[eid,req.user.id]);if(existing)return existing.id;
   if(exam.publication_state!=='published'||course.archived_at)fail(409,'Đề chưa công bố hoặc đã lưu trữ');
   const clock=await one(tx,'SELECT clock_timestamp() AS now');const now=new Date(clock.now);if(now<new Date(exam.open_at)||now>=new Date(exam.close_at))fail(409,'Bài kiểm tra chưa mở hoặc đã kết thúc');
-  const snapshot=exam.content_snapshot;
+  let snapshot:any[]=[];try{snapshot=attemptSnapshot(exam.content_snapshot,exam);}catch{fail(409,'Cấu trúc đề chưa hợp lệ. Hãy nhờ giảng viên kiểm tra trước khi làm bài');}
   if(!snapshot.length)fail(409,'Bài kiểm tra chưa có câu hỏi');
   const s=await one(tx,'INSERT INTO submissions(exam_id,student_id,started_at,deadline_at,max_score,snapshot) VALUES($1,$2,$3,$4,$5,$6) RETURNING id',[eid,req.user.id,now,calculateDeadline(now,exam.duration_min,new Date(exam.close_at)),snapshot.reduce((n:number,q:any)=>n+q.points,0),JSON.stringify(snapshot)]);return s.id;
  });return submissionResult(req.user,sid);}

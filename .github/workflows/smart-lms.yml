@@ -62,6 +62,8 @@ jobs:
         run: npm ci
       - name: Test no-AI migration and document worker
         run: node scripts/core-lms.integration.mjs
+      - name: Test stable shuffled attempts and frozen question analysis
+        run: node scripts/exam-insights.integration.mjs
       - name: Test structured essay grading and safe Excel CSV imports
         run: node scripts/teaching-efficiency.integration.mjs
       - name: Test exam draft revisions and deadline checks

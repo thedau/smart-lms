@@ -1,3 +1,4 @@
+import {testExamInsights} from './exam-insights-api.integration.mjs';
 import {testClassroomScale} from './classroom-scale-api.integration.mjs';
 import {testSecurityPerformance} from './security-performance-api.integration.mjs';
 import {testWorkflows} from './workflows-api.integration.mjs';
@@ -177,6 +178,7 @@ const transferAssertions=await testQuestionTransfer({request,teacher,student,adm
 checks+=transferAssertions;
 const progressAssertions=await testCourseProgress({request,teacher,student,admin,outsider,course,otherCourse});
 checks+=progressAssertions;
+const insightsAssertions=await testExamInsights({request,teacher,student,admin,outsider});checks+=insightsAssertions;
 const authoringAssertions=await testExamAuthoring({request,teacher,student,admin,outsider});
 checks+=authoringAssertions;
 // Keep the short deadline scenario inside one rate-limit window.

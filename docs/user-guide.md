@@ -77,3 +77,7 @@ DOCX phải có cấu trúc hợp lệ, tối đa 30 MB sau giải nén và khô
 ## Chấm tự luận và nhập Excel/CSV
 
 Xem [hướng dẫn mới](teaching-efficiency.md) để dùng rubric thành phần, nháp nhận xét, Lưu và chấm tiếp và nhập tệp câu hỏi theo dòng. Điểm chính thức chỉ thay đổi khi lưu thành công; dữ liệu đã chốt giữ nguyên.
+
+## Trộn đề và phân tích câu hỏi
+
+Xem [hướng dẫn trộn đề và báo cáo](exam-insights.md). Trong form đề, bật trộn câu hoặc đáp án khi phù hợp; thứ tự của mỗi lượt được giữ khi tiếp tục. Giảng viên mở **Phân tích câu hỏi** trong lớp để xem tỷ lệ đúng, phân bố lựa chọn, câu bỏ trống, tình trạng chấm tự luận và xuất CSV theo bộ lọc.

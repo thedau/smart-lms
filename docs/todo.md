@@ -95,6 +95,18 @@ Chi tiết và giới hạn: [classroom-scale.md](classroom-scale.md). Đăng nh
 - [x] Giới hạn xử lý tệp và giữ kiểm tra quyền/phiên bản/receipt.
 - [x] Chặn phản hồi tải bài đến muộn điều hướng sau khi đã rời màn hình.
 - [x] [CI Linux đạt](https://github.com/thedau/smart-lms/actions/runs/45977248819): 100 unit, 11 UI, 49 kiểm tra mới và 566 kiểm tra API PostgreSQL.
-- [ ] Trộn đề theo sinh viên, phân tích chất lượng từng câu và tối ưu phản hồi điện thoại trong đợt tiếp theo.
+- [x] Trộn thứ tự câu/đáp án theo lượt sinh viên; tiếp tục bài giữ nguyên đề đã nhận.
+- [x] Báo cáo mô tả từng phiên bản câu: đúng, bỏ trống, lựa chọn gốc A–D, tự luận chờ/đã chấm và CSV có bộ lọc.
+- [ ] Tối ưu phản hồi thao tác điện thoại dựa trên đo INP và kiểm thử người dùng trong đợt tiếp theo.
 
 Chi tiết và giới hạn: [teaching-efficiency.md](teaching-efficiency.md).
+
+## Trộn đề và phân tích — 27/11/2026
+
+- [x] Hai tùy chọn trộn độc lập, mặc định tắt; giữ lựa chọn khi sao chép đề/lớp.
+- [x] Phân quyền báo cáo giảng viên/admin, không đưa bài đang làm hoặc câu trả lời tự luận vào thống kê.
+- [x] Tổng hợp từ nội dung đã chốt; quy phương án trộn về đáp án gốc, tách phiên bản lịch sử.
+- [x] Bộ lọc, phân trang, xuất CSV giới hạn dung lượng và chống công thức bảng tính.
+- [x] Luồng trình duyệt làm/tiếp tục/nộp/xem báo cáo và bố cục điện thoại.
+
+Chi tiết và giới hạn: [exam-insights.md](exam-insights.md). Trạng thái kiểm chứng cuối ghi tại [verification.md](verification.md).

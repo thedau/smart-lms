@@ -1,5 +1,5 @@
 export type ExamSelection={question_id:string;points:number};
-export type ExamValues={title:string;duration_min:string;open_at:string;close_at:string;questions:string;request_id:string;revision:string;feedback_policy?:string};
+export type ExamValues={title:string;duration_min:string;open_at:string;close_at:string;questions:string;request_id:string;revision:string;shuffle_questions?:string;shuffle_options?:string;feedback_policy?:string};
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export function readExamSelection(value:string):ExamSelection[]{try{const items=JSON.parse(value);if(!Array.isArray(items)||items.length>100||items.some(q=>!q||!uuid.test(q.question_id)||typeof q.points!=='number'||!Number.isFinite(q.points))||new Set(items.map(q=>q.question_id)).size!==items.length)return [];return items.map(q=>({question_id:q.question_id,points:q.points}));}catch{return [];}}
 export function moveExamQuestion(items:ExamSelection[],index:number,delta:number){const next=[...items],target=index+delta;if(index<0||index>=items.length||target<0||target>=items.length)return next;[next[index],next[target]]=[next[target],next[index]];return next;}
@@ -11,5 +11,5 @@ export function examPayload(values:ExamValues){
  if(!Number.isFinite(open.getTime())||!Number.isFinite(close.getTime())||close<=open)throw Error('Chọn thời gian hợp lệ; giờ đóng phải sau giờ mở.');
  if(!questions.length)throw Error('Chọn từ 1 đến 100 câu hỏi.');
  if(questions.some(q=>q.points<=0||q.points>100))throw Error('Mỗi câu cần điểm lớn hơn 0 và tối đa 100.');
- return {feedback_policy:values.feedback_policy||'after_close',title,duration_min:duration,open_at:open.toISOString(),close_at:close.toISOString(),questions};
+ return {...(values.shuffle_questions==='true'?{shuffle_questions:true}:{}),...(values.shuffle_options==='true'?{shuffle_options:true}:{}),feedback_policy:values.feedback_policy||'after_close',title,duration_min:duration,open_at:open.toISOString(),close_at:close.toISOString(),questions};
 }
