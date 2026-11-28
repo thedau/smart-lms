@@ -41,7 +41,7 @@ async function bootstrap(){
  const app=await NestFactory.create(AppModule,{bodyParser:false});
  const express=app.getHttpAdapter().getInstance();if(process.env.TRUST_PROXY==='1')express.set('trust proxy',1);
  app.use(helmet());
- app.enableCors({origin:(process.env.CORS_ORIGINS || 'http://localhost:5173').split(',').map(v=>v.trim()),methods:['GET','POST','PUT','PATCH','DELETE','OPTIONS'],credentials:false});
+ app.enableCors({origin:(process.env.CORS_ORIGINS || (process.env.DEPLOYMENT_TARGET==='aws'?process.env.PUBLIC_APP_URL:'') || 'http://localhost:5173').split(',').map(v=>v.trim()),methods:['GET','POST','PUT','PATCH','DELETE','OPTIONS'],credentials:false});
  app.use((req:any,res:any,next:any)=>{const started=Date.now();const requestId=randomUUID();res.setHeader('X-Request-ID',requestId);res.setHeader('Cache-Control','no-store');res.on('finish',()=>console.log(JSON.stringify({event:'http_request',request_id:requestId,user_id:req.user?.id,method:req.method,path:req.path,status:res.statusCode,latency_ms:Date.now()-started})));next();});
  const limited={error:{code:'RATE_LIMITED',message:'Quá nhiều yêu cầu, vui lòng thử lại sau.'}};
  app.use(rateLimit({windowMs:60000,limit:150,standardHeaders:'draft-8',legacyHeaders:false,message:limited}));

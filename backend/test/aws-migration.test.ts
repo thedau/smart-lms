@@ -6,7 +6,7 @@ import { copyVerified } from '../src/storage-copy';
 const aws = (): NodeJS.ProcessEnv => ({
  DEPLOYMENT_TARGET:'aws', NODE_ENV:'production', DATABASE_URL:'postgresql://lms_user:encoded-password@db.abc.ap-southeast-2.rds.amazonaws.com:5432/lms',
  DB_SSL:'true', DB_SSL_CA:'/certs/global-bundle.pem', JWT_SECRET:'a'.repeat(64), AWS_REGION:'ap-southeast-2', S3_DOCS_BUCKET:'private-docs',
- STORAGE_PROVIDER:'s3', ORIGIN_SECRET:'b'.repeat(48),
+ HOST:'127.0.0.1',PORT:'3000',PUBLIC_APP_URL:'https://d123example.cloudfront.net',STORAGE_PROVIDER:'s3', ORIGIN_SECRET:'b'.repeat(64),
  BACKEND_LOG_GROUP:'/smart-lms/backend', TRUST_PROXY:'1',
 });
 
@@ -22,6 +22,10 @@ test('AWS profile accepts configured AWS services and leaves local mode availabl
  for (const change of [{STORAGE_PROVIDER:'supabase'},{DB_SSL:'false'},{SEED_DEMO:'true'},{S3_DOCS_BUCKET:'REPLACE_DOCS_BUCKET'},{TRUST_PROXY:'0'},{DATABASE_URL:aws().DATABASE_URL+'?sslmode=no-verify'},{DATABASE_URL:'postgresql://user:secret@neon.example/lms'}]) {
   assert.throws(()=>validateAwsProfile({...aws(),...change}));
  }
+});
+test('AWS release rejects an exposed listener, inconsistent proxy port, unsafe public origins and startup migrations',()=>{
+ for(const change of [{HOST:'0.0.0.0'},{PORT:'3001'},{PUBLIC_APP_URL:'https://127.0.0.1'},{PUBLIC_APP_URL:'https://d123example.cloudfront.net/'},{PUBLIC_APP_URL:'http://d123example.cloudfront.net'},{PUBLIC_APP_URL:'https://d123example.cloudfront.net/path'},{PUBLIC_APP_URL:'https://user:secret@d123example.cloudfront.net'},{CORS_ORIGINS:'*'},{CORS_ORIGINS:'http://localhost:5173'},{CORS_ORIGINS:'https://*.example.com'},{RUN_MIGRATIONS:'true'},{ENABLE_SWAGGER:'true'},{ORIGIN_SECRET:'a'.repeat(48)}])assert.throws(()=>validateAwsProfile({...aws(),...change}));
+ assert.doesNotThrow(()=>validateAwsProfile({...aws(),CORS_ORIGINS:'https://d123example.cloudfront.net,https://web.example.com'}));
 });
 
 function stores(initial?: string) {

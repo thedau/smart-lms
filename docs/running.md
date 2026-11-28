@@ -34,7 +34,7 @@ Chạy giao diện ở cửa sổ khác bằng `npm run dev --prefix frontend`, 
 
 ## Chạy liên tục trên Linux
 
-`deploy/smart-lms.service` chạy Node.js bằng người dùng hệ thống riêng, tự khởi động lại khi lỗi và ghi log vào journal. `deploy/release.sh` cài dependencies, build, kiểm tra cấu hình, chạy migration, cập nhật bản phát hành, khởi động dịch vụ và kiểm tra API/proxy. Script dành cho máy chủ riêng đã được chuẩn bị; không chạy trên máy cá nhân hoặc tự động trong build/test.
+`deploy/smart-lms.service` chạy Node.js bằng người dùng hệ thống riêng, tự khởi động lại khi lỗi; stdout/stderr ghi vào `/var/log/smart-lms/backend.log`, journal giữ vòng đời dịch vụ. `deploy/release.sh` cài dependencies, build, kiểm tra cấu hình, chạy migration, cập nhật bản phát hành, khởi động dịch vụ và kiểm tra API/proxy. Script dành cho máy chủ riêng đã được chuẩn bị; không chạy trên máy cá nhân hoặc tự động trong build/test.
 
 Với Amazon Linux 2023, mẫu hạ tầng chuẩn bị Node.js 22, npm, nginx và CA cho database. Tài liệu chính thức: [Node.js trên Amazon Linux](https://docs.aws.amazon.com/linux/al2023/ug/nodejs.html). Chưa thực hiện triển khai AWS trong đợt này.
 
@@ -44,7 +44,7 @@ sudo journalctl -u smart-lms -n 100 --no-pager
 sudo systemctl restart smart-lms
 ```
 
-Các lệnh trên chỉ dùng trên máy chủ đã cài dịch vụ. Log không tự chuyển tới CloudWatch: cần cấu hình bộ thu log riêng trước khi vận hành AWS thật. Dữ liệu và cấu hình nằm ngoài thư mục release; phục hồi database phải làm theo quy trình sao lưu.
+Các lệnh trên chỉ dùng trên máy chủ đã cài dịch vụ. Release AWS cài CloudWatch Agent và timer logrotate, đọc BACKEND_LOG_GROUP từ cấu hình riêng; cần xác nhận log/metrics tới AWS thật sau triển khai. Dữ liệu và cấu hình nằm ngoài thư mục release; phục hồi database phải làm theo quy trình sao lưu.
 
 ## Kiểm tra
 

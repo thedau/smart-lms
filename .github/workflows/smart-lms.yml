@@ -32,6 +32,19 @@ jobs:
         run: bash scripts/setup-ci-postgres.sh
       - name: Check native release scripts
         run: bash -n deploy/release.sh scripts/setup-ci-postgres.sh
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Validate domainless AWS infrastructure and readiness gates
+        run: |
+          python -m venv /tmp/lms-cfn-tools
+          /tmp/lms-cfn-tools/bin/pip install -r deploy/requirements-validation.txt
+          /tmp/lms-cfn-tools/bin/python scripts/validate-aws-template.py
+          node --test scripts/aws-readiness.test.mjs
+      - name: Verify actual nginx forwarding and request limits
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y nginx
+          node scripts/aws-proxy.integration.mjs
       - name: Install backend build tools in production environment
         run: npm ci --include=dev
         working-directory: backend
@@ -62,6 +75,8 @@ jobs:
         run: npm ci
       - name: Test no-AI migration and document worker
         run: node scripts/core-lms.integration.mjs
+      - name: Preserve course and historical assignment files during AWS migration
+        run: node scripts/aws-storage-migration.integration.mjs
       - name: Test stable shuffled attempts and frozen question analysis
         run: node scripts/exam-insights.integration.mjs
       - name: Test structured essay grading and safe Excel CSV imports
@@ -129,10 +144,18 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: {node-version: '22'}
+      - name: Require deployment settings for Sydney
+        run: |
+          test "$AWS_REGION" = ap-southeast-2
+          for name in WEB_BUCKET DOCS_BUCKET INSTANCE_ID CF_ID; do
+            test -n "${!name}" || { echo "Missing deployment setting: $name"; exit 1; }
+          done
       - run: npm ci && npm run build
         working-directory: frontend
         env:
           VITE_API_BASE: /api/v1
+      - name: Stamp the compiled frontend release
+        run: node scripts/stamp-frontend.mjs "$GITHUB_SHA"
       - uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: ${{ vars.LMS_DEPLOY_ROLE_ARN }}
@@ -141,7 +164,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          tar -czf /tmp/lms.tgz --exclude=node_modules --exclude=dist --exclude=.env --exclude=uploads --exclude=certs -C . backend deploy
+          git archive --format=tar.gz --output=/tmp/lms.tgz "$GITHUB_SHA" backend deploy
           aws s3 cp /tmp/lms.tgz "s3://$DOCS_BUCKET/deploy-artifacts/$GITHUB_SHA.tgz"
           commands=$(jq -nc --arg bucket "$DOCS_BUCKET" --arg sha "$GITHUB_SHA" '{commands:["set -eu",("mkdir -p /opt/smart-lms/releases/"+$sha),("aws s3 cp s3://"+$bucket+"/deploy-artifacts/"+$sha+".tgz /tmp/lms-release.tgz"),("tar -xzf /tmp/lms-release.tgz -C /opt/smart-lms/releases/"+$sha),("bash /opt/smart-lms/releases/"+$sha+"/deploy/release.sh")]}')
           command_id=$(aws ssm send-command --instance-ids "$INSTANCE_ID" --document-name AWS-RunShellScript --parameters "$commands" --query 'Command.CommandId' --output text)
@@ -153,6 +176,10 @@ jobs:
           echo 'SSM command did not complete within 15 minutes'; exit 1
       - name: Publish frontend
         run: |
-          aws s3 sync frontend/dist/ "s3://$WEB_BUCKET/" --delete --cache-control 'public,max-age=300'
+          aws s3 sync frontend/dist/assets/ "s3://$WEB_BUCKET/assets/" --cache-control 'public,max-age=31536000,immutable'
+          aws s3 sync frontend/dist/ "s3://$WEB_BUCKET/" --exclude 'assets/*' --exclude 'index.html' --cache-control 'public,max-age=300'
           aws s3 cp frontend/dist/index.html "s3://$WEB_BUCKET/index.html" --cache-control 'no-cache'
-          aws cloudfront create-invalidation --distribution-id "$CF_ID" --paths '/*'
+          invalidation=$(aws cloudfront create-invalidation --distribution-id "$CF_ID" --paths '/*' --query Invalidation.Id --output text)
+          aws cloudfront wait invalidation-completed --distribution-id "$CF_ID" --id "$invalidation"
+      - name: Verify the public release
+        run: node scripts/aws-smoke.mjs "https://$(aws cloudfront get-distribution --id "$CF_ID" --query Distribution.DomainName --output text)" --expect-revision "$GITHUB_SHA"

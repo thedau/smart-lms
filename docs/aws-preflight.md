@@ -1,5 +1,7 @@
 # Kiểm tra trước triển khai AWS — 02/11/2026
 
+> Lịch sử: kiến trúc và change set dưới đây đã được thay bằng phương án CloudFront VPC origin ngày 28/11/2026. Không execute change set này. Dùng template hiện tại và [quy trình mới](aws-deployment.md); trạng thái plan/credit ngày 02/11 không phải xác nhận hiện tại.
+
 > Cập nhật 26/11/2026: các mục AI/embedding trong tài liệu cũ không còn áp dụng. Xem [phạm vi LMS hiện tại](core-lms.md); các luồng giảng dạy thông thường được giữ.
 
 ## Trạng thái thực tế

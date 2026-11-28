@@ -15,6 +15,7 @@ Environment=NODE_ENV=production
 Environment=HOST=127.0.0.1
 Environment=PATH=/usr/local/bin:/usr/bin:/bin
 EnvironmentFile=/opt/smart-lms/shared/.env
+EnvironmentFile=/opt/smart-lms/current/deploy/release.env
 ExecStart=/usr/bin/env node dist/main.js
 Restart=on-failure
 RestartSec=5
@@ -26,8 +27,8 @@ PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
 ReadWritePaths=/opt/smart-lms/shared/uploads
-StandardOutput=journal
-StandardError=journal
+StandardOutput=append:/var/log/smart-lms/backend.log
+StandardError=append:/var/log/smart-lms/backend.log
 
 [Install]
 WantedBy=multi-user.target

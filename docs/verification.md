@@ -1,5 +1,13 @@
 # Mục 1–5: phiên, tệp, phân trang và đo tải — 13/11/2026
 
+## Chuẩn bị AWS không tên miền — 28/11/2026
+
+- Template hiện tại dùng CloudFront VPC origin, URL HTTPS AWS cấp, website mặc định disabled; yêu cầu binding nhóm CloudFront quản lý và origin CORS chính xác trước công khai. Không có ALB/NAT Gateway/Lambda/Docker/AI trong baseline.
+- Local cfn-lint 1.58.0/schema Sydney: 0 lỗi/cảnh báo, 27 kiểm tra an toàn template; ba quy tắc Guard RDS public/S3 public/mã hóa đạt. Không coi đó là chứng nhận tuân thủ toàn bộ.
+- Backend build/unit đạt; kiểm tra preflight/smoke/stamp/log-agent và chuyển cả tệp bài nộp lịch sử đã được bổ sung. CI sẽ ghi bằng chứng nginx/Linux và hồi quy đầy đủ sau push.
+- Kiểm tra sống ngày 28/11 trả AWS_LOGIN_REQUIRED. Chưa xác nhận plan/credit/quota/quyền hiện tại, chưa tạo change set mới, chưa execute/cấp phát hoặc thử runtime EC2/RDS/S3/SES thật. Không bật deploy AWS.
+- Hướng dẫn: [triển khai](aws-deployment.md), [dịch vụ](aws-services.md). Chỉ đường công khai dùng HTTPS; đoạn API trong VPC dùng HTTP riêng, không phải TLS tận nginx.
+
 ## Trộn đề và phân tích câu hỏi — 27/11/2026
 
 - 105 unit test đạt (49 backend, 56 frontend); build hai phần đạt. Gói JavaScript đầu khoảng 312 KB, gzip 96 KB, nằm trong ngân sách. Không thêm thư viện runtime cho trộn/thống kê.

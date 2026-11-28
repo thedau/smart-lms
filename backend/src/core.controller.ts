@@ -1,3 +1,4 @@
+import {buildRevision} from './release-info';
 import {revokeDevice} from './sessions';
 import {reviewSql,notifyCourse,coursePath} from './teaching-common';
 import {Body,Controller,Delete,Get,Param,Patch,Post,Put,Req} from '@nestjs/common';
@@ -12,7 +13,7 @@ import {joinPublic,lockCourse} from './course-access';
 @ApiBearerAuth()
 @Controller()
 export class CoreController {
- @Public() @Get('health') async health(){await db.query('SELECT 1');return {status:'ok',database:'connected',build_revision:process.env.RENDER_GIT_COMMIT?.slice(0,12)||null};}
+ @Public() @Get('health') async health(){await db.query('SELECT 1');return {status:'ok',database:'connected',build_revision:buildRevision()};}
  @Public() @Post('auth/register') register(@Req() req:any,@Body() body:unknown){return register(body,req.headers?.['user-agent']);}
  @Public() @Post('auth/login') login(@Req() req:any,@Body() body:unknown){return login(body,req.headers?.['user-agent']);}
  @Public() @Post('auth/refresh') refresh(@Body() body:unknown){return refresh(body);}

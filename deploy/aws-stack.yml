@@ -1,5 +1,5 @@
 AWSTemplateFormatVersion: '2010-09-09'
-Description: Smart LMS - EC2, private RDS, S3 OAC, CloudFront, OIDC, logs, budget. Creates billable resources.
+Description: Smart LMS - domainless HTTPS via CloudFront, private VPC origin ingress, native EC2, private RDS/S3 and logs. Creates billable resources.
 Metadata:
   AWSToolsMetrics:
     AWSAgentToolkit: aws-cloudformation@3
@@ -7,7 +7,8 @@ Metadata:
     ref: [docs/aws-deployment.md]
     must:
       - Regional resources stay in ap-southeast-2.
-      - RDS and S3 remain private; origin ingress is CloudFront only.
+      - RDS and S3 remain private; enable the website only after binding the CloudFront VPC service security group.
+      - EC2 public IPv4 is for outbound updates and SSM; API ingress uses a private VPC origin, never a public HTTP origin.
 Parameters:
   Project:
     Type: String
@@ -20,8 +21,25 @@ Parameters:
     Type: String
     Description: Regional ID for com.amazonaws.global.cloudfront.origin-facing; SG quota must allow weight 55
     AllowedPattern: 'pl-[a-f0-9]+'
+  EnableWebsite:
+    Type: String
+    Default: 'false'
+    AllowedValues: ['true', 'false']
+    Description: Keep false until private origin ingress, runtime configuration and application health are verified
+  CloudFrontVpcSecurityGroupId:
+    Type: String
+    Default: ''
+    AllowedPattern: '^$|^sg-[a-f0-9]+$'
+    Description: AWS-managed CloudFront-VPCOrigins-Service-SG from this VPC; discover after initial stack creation
+  WebsiteOrigin:
+    Type: String
+    Default: ''
+    AllowedPattern: '^$|^https://d[a-z0-9]+\.cloudfront\.net$'
+    Description: Exact Url output from the first stack creation; bind it with the VPC security group before enabling the website
   BudgetEmail:
     Type: String
+    MaxLength: 254
+    AllowedPattern: '[^\s@]+@[^\s@]+\.[^\s@]+'
   MonthlyBudgetUSD:
     Type: Number
     Default: 15
@@ -45,12 +63,22 @@ Rules:
     Assertions:
       - Assert: !Equals [!Ref 'AWS::Region', ap-southeast-2]
         AssertDescription: Deploy Regional resources in the selected Region ap-southeast-2 only
+  PrivateIngressBeforeExposure:
+    RuleCondition: !Equals [!Ref EnableWebsite, 'true']
+    Assertions:
+      - Assert: !Not [!Equals [!Ref CloudFrontVpcSecurityGroupId, '']]
+        AssertDescription: Bind the service-managed CloudFront VPC security group before enabling the website
+      - Assert: !Not [!Equals [!Ref WebsiteOrigin, '']]
+        AssertDescription: Configure the exact CloudFront website origin for private document CORS before enabling the website
   GitHubProviderRequired:
     RuleCondition: !Equals [!Ref EnableGitHubDeploy, 'true']
     Assertions:
       - Assert: !Not [!Equals [!Ref GitHubOidcProviderArn, '']]
         AssertDescription: GitHub OIDC provider is required when GitHub deployment is enabled
 Conditions:
+  WebsiteEnabled: !Equals [!Ref EnableWebsite, 'true']
+  PrivateOriginBound: !Not [!Equals [!Ref CloudFrontVpcSecurityGroupId, '']]
+  WebsiteOriginBound: !Not [!Equals [!Ref WebsiteOrigin, '']]
   GitHubDeployEnabled: !Equals [!Ref EnableGitHubDeploy, 'true']
 Resources:
   OriginSecretValue:
@@ -87,11 +115,18 @@ Resources:
     Properties: {SubnetId: !Ref PublicSubnet, RouteTableId: !Ref PublicRoutes}
   AppSG:
     Type: AWS::EC2::SecurityGroup
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Bootstrap with the CloudFront prefix list, then restrict ingress to the AWS-managed VPC origin security group before public cutover.
+        must: [No SSH or public API ingress when website enabled, do not edit the AWS-managed service group]
     Properties:
-      GroupDescription: Only CloudFront origin traffic. No SSH ingress.
+      GroupDescription: Private CloudFront VPC origin ingress after bootstrap. No SSH ingress.
       VpcId: !Ref Vpc
       SecurityGroupIngress:
-        - {IpProtocol: tcp, FromPort: 80, ToPort: 80, SourcePrefixListId: !Ref CloudFrontPrefixList}
+        - !If
+          - PrivateOriginBound
+          - {IpProtocol: tcp, FromPort: 80, ToPort: 80, SourceSecurityGroupId: !Ref CloudFrontVpcSecurityGroupId}
+          - {IpProtocol: tcp, FromPort: 80, ToPort: 80, SourcePrefixListId: !Ref CloudFrontPrefixList}
   DbSG:
     Type: AWS::EC2::SecurityGroup
     Properties:
@@ -121,6 +156,8 @@ Resources:
       PubliclyAccessible: false
       MultiAZ: false
       BackupRetentionPeriod: 7
+      PreferredBackupWindow: '16:00-17:00'
+      AutoMinorVersionUpgrade: true
       DeletionProtection: true
       CopyTagsToSnapshot: true
   WebBucket:
@@ -133,12 +170,25 @@ Resources:
       VersioningConfiguration: {Status: Enabled}
   DocsBucket:
     Type: AWS::S3::Bucket
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Private course and assignment files. Bind viewer CORS after distribution creation, using a parameter to avoid a bucket-role-instance-distribution dependency cycle.
+        must: [Signed file access only, exact viewer origin, keep object versions]
     DeletionPolicy: Retain
     UpdateReplacePolicy: Retain
     Properties:
       PublicAccessBlockConfiguration: {BlockPublicAcls: true, BlockPublicPolicy: true, IgnorePublicAcls: true, RestrictPublicBuckets: true}
       BucketEncryption: {ServerSideEncryptionConfiguration: [{ServerSideEncryptionByDefault: {SSEAlgorithm: AES256}}]}
       VersioningConfiguration: {Status: Enabled}
+      CorsConfiguration: !If
+        - WebsiteOriginBound
+        - CorsRules:
+            - AllowedOrigins: [!Ref WebsiteOrigin]
+              AllowedMethods: [GET, HEAD]
+              AllowedHeaders: [Range, If-Range, If-None-Match]
+              ExposedHeaders: [Accept-Ranges, Content-Length, Content-Range, ETag]
+              MaxAge: 3600
+        - !Ref AWS::NoValue
   DocsPolicy:
     Type: AWS::S3::BucketPolicy
     Properties:
@@ -153,7 +203,13 @@ Resources:
             Condition: {Bool: {'aws:SecureTransport': false}}
   Logs:
     Type: AWS::Logs::LogGroup
-    Properties: {LogGroupName: !Sub '/${Project}/backend', RetentionInDays: 14}
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Retain release and request logs across infrastructure changes; the EC2 agent collects bounded local files.
+        must: [No credentials in logs, fourteen day retention]
+    Properties: {LogGroupName: !Sub '/${AWS::StackName}/backend', RetentionInDays: 14}
   AppRole:
     Type: AWS::IAM::Role
     Metadata:
@@ -180,8 +236,15 @@ Resources:
                 Action: s3:GetObject
                 Resource: !Sub '${DocsBucket.Arn}/deploy-artifacts/*'
               - Effect: Allow
-                Action: [logs:CreateLogStream, logs:PutLogEvents]
-                Resource: !GetAtt Logs.Arn
+                Action: [logs:CreateLogGroup, logs:CreateLogStream, logs:PutLogEvents, logs:DescribeLogStreams]
+                Resource: [!GetAtt Logs.Arn, !Sub 'arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/${AWS::StackName}/backend']
+              - Effect: Allow
+                Action: logs:DescribeLogGroups
+                Resource: '*'
+              - Effect: Allow
+                Action: cloudwatch:PutMetricData
+                Resource: '*'
+                Condition: {StringEquals: {'cloudwatch:namespace': SmartLMS}}
   InstanceProfile:
     Type: AWS::IAM::InstanceProfile
     Properties: {Roles: [!Ref AppRole]}
@@ -190,7 +253,7 @@ Resources:
     DependsOn: InternetRoute
     Metadata:
       com.aws.cloudformation.Context:
-        why: Run the API as an unprivileged native service behind a loopback proxy.
+        why: Native service with private CloudFront ingress; retain outbound IPv4 for packages, SSM and SMTP without a NAT Gateway.
         must: [Node.js 22, systemd restart policy, private runtime configuration]
     Properties:
       ImageId: !Ref AmiId
@@ -198,14 +261,14 @@ Resources:
       SubnetId: !Ref PublicSubnet
       SecurityGroupIds: [!Ref AppSG]
       IamInstanceProfile: !Ref InstanceProfile
-      MetadataOptions: {HttpTokens: required, HttpPutResponseHopLimit: 2}
+      MetadataOptions: {HttpTokens: required, HttpPutResponseHopLimit: 1}
       BlockDeviceMappings: [{DeviceName: /dev/xvda, Ebs: {VolumeSize: 20, VolumeType: gp3, Encrypted: true}}]
       Tags: [{Key: Project, Value: !Ref Project}]
       UserData:
         Fn::Base64: |
           #!/bin/bash
           set -eu
-          dnf install -y nodejs22 nodejs22-npm nginx git unzip gettext
+          dnf install -y nodejs22 nodejs22-npm nginx git unzip gettext amazon-cloudwatch-agent logrotate
           alternatives --set node /usr/bin/node-22
           id smart-lms >/dev/null 2>&1 || useradd --system --home-dir /opt/smart-lms --shell /sbin/nologin smart-lms
           mkdir -p /opt/smart-lms/shared/certs /opt/smart-lms/shared/uploads /opt/smart-lms/releases
@@ -221,6 +284,34 @@ Resources:
   AddressLink:
     Type: AWS::EC2::EIPAssociation
     Properties: {AllocationId: !GetAtt Address.AllocationId, InstanceId: !Ref Instance}
+  ApiVpcOrigin:
+    Type: AWS::CloudFront::VpcOrigin
+    DependsOn: AddressLink
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Use the AWS-issued viewer URL without a custom domain or an internet HTTP origin. Traffic reaches the instance over the private CloudFront VPC connection.
+        must: [Sydney EC2 endpoint only, private ingress security group before enabling distribution]
+    Properties:
+      VpcOriginEndpointConfig:
+        Name: !Sub '${AWS::StackName}-api'
+        Arn: !Sub 'arn:${AWS::Partition}:ec2:${AWS::Region}:${AWS::AccountId}:instance/${Instance}'
+        HTTPPort: 80
+        HTTPSPort: 443
+        OriginProtocolPolicy: http-only
+  WebHeaders:
+    Type: AWS::CloudFront::ResponseHeadersPolicy
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: S3 does not apply the Cloudflare _headers file; enforce browser security headers at CloudFront.
+        must: [HTTPS viewers, no framing, no content type sniffing]
+    Properties:
+      ResponseHeadersPolicyConfig:
+        Name: !Sub '${AWS::StackName}-web-headers'
+        SecurityHeadersConfig:
+          ContentTypeOptions: {Override: true}
+          FrameOptions: {FrameOption: DENY, Override: true}
+          ReferrerPolicy: {ReferrerPolicy: strict-origin-when-cross-origin, Override: true}
+          StrictTransportSecurity: {AccessControlMaxAgeSec: 31536000, IncludeSubdomains: false, Preload: false, Override: true}
   Oac:
     Type: AWS::CloudFront::OriginAccessControl
     Properties:
@@ -242,7 +333,7 @@ Resources:
     DependsOn: AddressLink
     Properties:
       DistributionConfig:
-        Enabled: true
+        Enabled: !If [WebsiteEnabled, true, false]
         DefaultRootObject: index.html
         PriceClass: PriceClass_100
         HttpVersion: http2and3
@@ -253,13 +344,14 @@ Resources:
             OriginAccessControlId: !Ref Oac
             S3OriginConfig: {OriginAccessIdentity: ''}
           - Id: api
-            DomainName: !GetAtt Instance.PublicDnsName
-            CustomOriginConfig: {HTTPPort: 80, OriginProtocolPolicy: http-only, OriginReadTimeout: 60}
+            DomainName: !GetAtt Instance.PrivateDnsName
+            VpcOriginConfig: {VpcOriginId: !GetAtt ApiVpcOrigin.Id, OriginReadTimeout: 60, OriginKeepaliveTimeout: 5}
             OriginCustomHeaders: [{HeaderName: X-Lms-Origin, HeaderValue: !Sub '{{resolve:secretsmanager:${OriginSecretValue}:SecretString}}'}]
         DefaultCacheBehavior:
           TargetOriginId: web
           ViewerProtocolPolicy: redirect-to-https
           Compress: true
+          ResponseHeadersPolicyId: !Ref WebHeaders
           CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
           FunctionAssociations: [{EventType: viewer-request, FunctionARN: !GetAtt SpaRewrite.FunctionARN}]
         CacheBehaviors:
@@ -297,8 +389,8 @@ Resources:
       MetricName: CPUUtilization
       Dimensions: [{Name: InstanceId, Value: !Ref Instance}]
       Statistic: Average
-      Period: 60
-      EvaluationPeriods: 5
+      Period: 300
+      EvaluationPeriods: 2
       Threshold: 80
       ComparisonOperator: GreaterThanThreshold
       AlarmActions: [!Ref AlertTopic]
@@ -313,6 +405,40 @@ Resources:
       EvaluationPeriods: 2
       Threshold: 2147483648
       ComparisonOperator: LessThanThreshold
+      AlarmActions: [!Ref AlertTopic]
+  MemoryAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Detect memory pressure before the native API or file worker is killed.
+        must: [Requires CloudWatch agent, namespace limited to SmartLMS]
+    Properties:
+      Namespace: SmartLMS
+      MetricName: mem_used_percent
+      Dimensions: [{Name: InstanceId, Value: !Ref Instance}]
+      Statistic: Average
+      Period: 60
+      EvaluationPeriods: 5
+      Threshold: 85
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: missing
+      AlarmActions: [!Ref AlertTopic]
+  HostDiskAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Detect release and log volume growth on the root EBS filesystem.
+        must: [Root filesystem only, requires CloudWatch agent]
+    Properties:
+      Namespace: SmartLMS
+      MetricName: disk_used_percent
+      Dimensions: [{Name: InstanceId, Value: !Ref Instance}]
+      Statistic: Maximum
+      Period: 300
+      EvaluationPeriods: 2
+      Threshold: 80
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: missing
       AlarmActions: [!Ref AlertTopic]
   Budget:
     Type: AWS::Budgets::Budget
@@ -373,7 +499,7 @@ Resources:
                 Action: s3:PutObject
                 Resource: !Sub '${DocsBucket.Arn}/deploy-artifacts/*'
               - Effect: Allow
-                Action: cloudfront:CreateInvalidation
+                Action: [cloudfront:CreateInvalidation, cloudfront:GetInvalidation, cloudfront:GetDistribution]
                 Resource: !Sub 'arn:aws:cloudfront::${AWS::AccountId}:distribution/${Distribution}'
               - Effect: Allow
                 Action: ssm:SendCommand
@@ -387,6 +513,12 @@ Outputs:
   DocsBucket: {Value: !Ref DocsBucket}
   DistributionId: {Value: !Ref Distribution}
   InstanceId: {Value: !Ref Instance}
+  VpcId: {Value: !Ref Vpc}
+  AppSecurityGroupId: {Value: !Ref AppSG}
+  VpcOriginId: {Value: !GetAtt ApiVpcOrigin.Id}
+  WebsiteEnabled: {Value: !Ref EnableWebsite}
+  ConfiguredWebsiteOrigin: {Value: !Ref WebsiteOrigin}
+  OriginSecurityGroupBound: {Value: !Ref CloudFrontVpcSecurityGroupId}
   DatabaseEndpoint: {Value: !GetAtt Database.Endpoint.Address}
   DatabaseSecretArn: {Value: !GetAtt Database.MasterUserSecret.SecretArn}
   DeployRoleArn: {Condition: GitHubDeployEnabled, Value: !GetAtt DeployRole.Arn}

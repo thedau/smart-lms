@@ -108,3 +108,5 @@ Việc cần làm theo vai trò; lịch chung bài thi/bài tập; chấm bài t
 Rubric thành phần cho câu tự luận, nháp chấm và Lưu và chấm tiếp; nhập câu hỏi Excel/CSV có mẫu và xem lỗi theo dòng: [hướng dẫn](docs/teaching-efficiency.md).
 
 Trộn thứ tự câu hỏi/đáp án theo từng lượt sinh viên, giữ đề khi tiếp tục; báo cáo từng phiên bản câu với tỷ lệ đúng, bỏ trống, phân bố lựa chọn và xuất CSV: [hướng dẫn](docs/exam-insights.md).
+
+Chuẩn bị AWS không cần tên miền: [dịch vụ cần dùng](docs/aws-services.md) và [triển khai từng bước](docs/aws-deployment.md). Website mặc định tắt đến khi khóa private ingress; đợt chuẩn bị chưa tạo tài nguyên AWS.

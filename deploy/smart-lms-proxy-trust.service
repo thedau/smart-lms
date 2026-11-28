@@ -1,0 +1,9 @@
+[Unit]
+Description=Refresh trusted CloudFront origin addresses from AWS
+After=network-online.target nginx.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+UMask=0022
+ExecStart=/usr/bin/env node /opt/smart-lms/current/deploy/refresh-proxy-trust.mjs --reload

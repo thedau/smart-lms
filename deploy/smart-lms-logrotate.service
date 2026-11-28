@@ -1,0 +1,8 @@
+[Unit]
+Description=Rotate bounded Smart LMS application logs
+
+[Service]
+Type=oneshot
+StateDirectory=smart-lms
+UMask=0077
+ExecStart=/usr/sbin/logrotate --state /var/lib/smart-lms/logrotate.status /etc/logrotate.d/smart-lms

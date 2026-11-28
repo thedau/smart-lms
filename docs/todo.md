@@ -1,4 +1,4 @@
-# Danh sách hoàn thiện — cập nhật 27/11/2026
+# Danh sách hoàn thiện — cập nhật 28/11/2026
 
 Phạm vi hiện tại: hoàn thiện chức năng LMS, đã gỡ AI theo yêu cầu ngày 26/11/2026 và chưa triển khai AWS. Runtime trực tiếp bằng Node.js/PGlite khi demo, PostgreSQL đầy đủ khi vận hành. Cấu hình email thật cần được cấp qua môi trường riêng.
 
@@ -111,3 +111,15 @@ Chi tiết và giới hạn: [teaching-efficiency.md](teaching-efficiency.md).
 - [x] [CI Linux đạt](https://github.com/thedau/smart-lms/actions/runs/45991075772): 105 unit, 108 kiểm tra mới, 12 UI, 627 API và 54 kiểm tra backup/restore.
 
 Chi tiết và giới hạn: [exam-insights.md](exam-insights.md). Trạng thái kiểm chứng cuối ghi tại [verification.md](verification.md).
+
+## Chuẩn bị AWS không có tên miền — 28/11/2026
+
+- [x] CloudFront VPC origin, URL HTTPS AWS cấp sẵn, website mặc định disabled và kiểm tra binding nhóm AWS quản lý trước công khai.
+- [x] Cấu hình runtime AWS chặt hơn, sửa IP sau proxy, log/host metrics, log rotation và quyền đọc release cho service.
+- [x] Chuyển đủ tài liệu và tệp bài nộp/lịch sử sang S3, xác minh SHA-256, giữ nguồn và chống ghi đè.
+- [x] Preflight chỉ đọc, smoke test revision frontend/backend, giữ assets cũ và xuất bản index cuối.
+- [x] Danh sách dịch vụ, trình tự triển khai, sao lưu, rollback và dọn tài nguyên.
+- [ ] Đăng nhập AWS mới, xác nhận gói/credit/quota/quyền và change set trên project thật.
+- [ ] Chủ dự án thực thi hạ tầng, cấu hình bí mật riêng, kiểm tra EC2/RDS/S3/log/restore thật và nghiệm thu trước đổi traffic.
+
+Chi tiết: [dịch vụ AWS](aws-services.md), [triển khai](aws-deployment.md). Không thêm AI/Docker; chưa tạo tài nguyên AWS.
