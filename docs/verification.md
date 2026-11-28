@@ -4,7 +4,9 @@
 
 - Template hiện tại dùng CloudFront VPC origin, URL HTTPS AWS cấp, website mặc định disabled; yêu cầu binding nhóm CloudFront quản lý và origin CORS chính xác trước công khai. Không có ALB/NAT Gateway/Lambda/Docker/AI trong baseline.
 - Local cfn-lint 1.58.0/schema Sydney: 0 lỗi/cảnh báo, 27 kiểm tra an toàn template; ba quy tắc Guard RDS public/S3 public/mã hóa đạt. Không coi đó là chứng nhận tuân thủ toàn bộ.
-- Backend build/unit đạt; kiểm tra preflight/smoke/stamp/log-agent và chuyển cả tệp bài nộp lịch sử đã được bổ sung. CI sẽ ghi bằng chứng nginx/Linux và hồi quy đầy đủ sau push.
+- [CI Linux bản mã `34eca20` đã đạt](https://github.com/thedau/smart-lms/actions/runs/46119136585): 51 unit backend, 56 frontend và 11 kiểm tra công cụ; 27 kiểm tra template; 14 kiểm tra nginx thật; 16 kiểm tra migration tệp; 12 hành trình Chromium (10,9 phút); 628 kiểm tra API PostgreSQL 17 và 54 kiểm tra backup/restore đủ 46 bảng/tài liệu. Runtime npm audit báo 0 lỗ hổng.
+- Gói JavaScript đầu 311.860 byte/gzip 96.078 byte giữ trong ngân sách. Mô phỏng 20 sinh viên có 0 lỗi và 20/20 điểm đúng; không phải năng lực máy chủ vận hành. Dữ liệu IP AWS công khai được kiểm tra riêng cục bộ, sinh được 89 prefix origin-facing hợp lệ.
+- CI deploy job được bỏ qua. Nginx/schema/API đạt không thay thế việc thử systemd, CloudWatch Agent, quyền RDS/S3, mail, reboot và restore trên project AWS thật.
 - Kiểm tra sống ngày 28/11 trả AWS_LOGIN_REQUIRED. Chưa xác nhận plan/credit/quota/quyền hiện tại, chưa tạo change set mới, chưa execute/cấp phát hoặc thử runtime EC2/RDS/S3/SES thật. Không bật deploy AWS.
 - Hướng dẫn: [triển khai](aws-deployment.md), [dịch vụ](aws-services.md). Chỉ đường công khai dùng HTTPS; đoạn API trong VPC dùng HTTP riêng, không phải TLS tận nginx.
 

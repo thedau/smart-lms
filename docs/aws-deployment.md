@@ -146,3 +146,7 @@ RDS backup tự động 7 ngày, deletion protection; hai bucket versioned/retai
 Push/PR chỉ chạy kiểm tra. Deploy chỉ chạy workflow_dispatch `deploy=true`. Lần đầu giữ GitHub deploy tắt; chỉ bật OIDC khi project cho phép, không thay SCP/RCP. Variables: `AWS_REGION`, `LMS_DEPLOY_ROLE_ARN`, `LMS_WEB_BUCKET`, `LMS_DOCS_BUCKET`, `LMS_INSTANCE_ID`, `LMS_CF_ID`.
 
 Trước khi dọn, quyết định phần giữ lại. Dừng API, update `EnableWebsite=false`, bỏ binding `CloudFrontVpcSecurityGroupId` sau khi website tắt để gỡ phụ thuộc nhóm CloudFront quản lý. Backup, tắt RDS deletion protection khi thực sự muốn xóa, rồi delete stack. S3/log retained, RDS snapshots, versions, EBS/EIP còn lại phải kiểm tra riêng trong Billing. Stop máy không đồng nghĩa hết phí. Đợt chuẩn bị này không tự tạo hoặc dọn tài nguyên AWS của bạn.
+
+## Bằng chứng của bản chuẩn bị
+
+[CI Linux `34eca20` đạt](https://github.com/thedau/smart-lms/actions/runs/46119136585): 51 unit backend, 56 frontend, 11 kiểm tra công cụ, 27 template, 14 nginx thật, 16 chuyển tệp, 12 UI, 628 API và 54 backup/restore. Deploy job được bỏ qua; không có tài nguyên AWS được cấp phát trong đợt này. Xem [kết quả và giới hạn](verification.md).

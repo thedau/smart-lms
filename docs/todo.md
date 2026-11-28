@@ -119,6 +119,7 @@ Chi tiết và giới hạn: [exam-insights.md](exam-insights.md). Trạng thái
 - [x] Chuyển đủ tài liệu và tệp bài nộp/lịch sử sang S3, xác minh SHA-256, giữ nguồn và chống ghi đè.
 - [x] Preflight chỉ đọc, smoke test revision frontend/backend, giữ assets cũ và xuất bản index cuối.
 - [x] Danh sách dịch vụ, trình tự triển khai, sao lưu, rollback và dọn tài nguyên.
+- [x] [CI Linux đạt](https://github.com/thedau/smart-lms/actions/runs/46119136585): 27 kiểm tra template, 14 nginx thật, 16 migration tệp, 12 UI và 628 API; deploy AWS tắt.
 - [ ] Đăng nhập AWS mới, xác nhận gói/credit/quota/quyền và change set trên project thật.
 - [ ] Chủ dự án thực thi hạ tầng, cấu hình bí mật riêng, kiểm tra EC2/RDS/S3/log/restore thật và nghiệm thu trước đổi traffic.
 
