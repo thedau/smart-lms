@@ -40,7 +40,9 @@ check(r['Instance']['Properties']['MetadataOptions']['HttpTokens'] == 'required'
 check(r['Database']['Properties']['PubliclyAccessible'] is False, 'RDS must be private')
 check(r['Database']['Properties']['StorageEncrypted'] is True, 'RDS must be encrypted')
 check(r['Database']['Properties']['DeletionProtection'] is True, 'RDS deletion must be protected')
-check(r['Database']['Properties']['BackupRetentionPeriod'] >= 7, 'Retain at least seven days of database recovery points')
+check(r['Database']['Properties']['BackupRetentionPeriod'] == {'Ref': 'RdsBackupRetentionDays'}, 'Database must use the reviewed recovery window parameter')
+check(parameters['RdsBackupRetentionDays']['MinValue'] == 1 and parameters['RdsBackupRetentionDays']['MaxValue'] == 35, 'Recovery window must keep automated backups enabled')
+check(parameters['RdsBackupRetentionDays']['Default'] == 7, 'Preserve the seven-day baseline unless bootstrap explicitly chooses a plan-specific value')
 for name in ['WebBucket', 'DocsBucket']:
     check(all(r[name]['Properties']['PublicAccessBlockConfiguration'].values()), name + ' must block public access')
     check(r[name]['Properties']['VersioningConfiguration']['Status'] == 'Enabled', name + ' must preserve object versions')

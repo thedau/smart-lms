@@ -7,7 +7,7 @@ Phương án trong `deploy/aws-stack.yml` dùng một máy Node.js, PostgreSQL r
 | **Amazon CloudFront** | URL `…cloudfront.net`, HTTPS cho người dùng, frontend/API cùng origin và kết nối VPC riêng |
 | **Amazon EC2** | NestJS, workers, nginx và systemd; t3.small ban đầu |
 | **EBS và Elastic IP** | Ổ đĩa EC2 mã hóa và IPv4 ổn định cho đường ra Internet |
-| **Amazon RDS for PostgreSQL** | PostgreSQL 17 private, mã hóa, backup tự động 7 ngày, deletion protection |
+| **Amazon RDS for PostgreSQL** | PostgreSQL 17 private, mã hóa, backup theo tham số: bootstrap Free đề xuất 1 ngày, Paid 7 ngày; deletion protection |
 | **Amazon S3** | Hai bucket private cho giao diện và tài liệu/bài nộp, có versioning |
 | **Amazon VPC** | Subnets/security groups, tách database, private ingress từ CloudFront |
 | **AWS IAM** | Instance Profile và quyền S3/log/metrics; GitHub deploy role là tùy chọn |
@@ -28,6 +28,8 @@ CloudFormation chuẩn bị phần lớn dịch vụ; UserData/release cài các
 - **CloudTrail trail dài hạn** khi cần lưu audit thay đổi vượt lịch sử quản trị mặc định.
 
 Không thêm ALB/NAT Gateway trong bản hiện tại. EC2 vẫn có IPv4 để đi ra ngoài, nhưng ingress khi website bật chỉ từ nhóm CloudFront VPC. Đường CloudFront → nginx là HTTP trên VPC riêng, không phải TLS tận nginx. Yêu cầu TLS mọi chặng cần thêm origin có chứng chỉ phù hợp.
+
+Lần thử Free ngày 29/11 bị RDS từ chối cửa sổ backup 7 ngày và đã rollback. Giá trị 1 ngày là đề xuất chuẩn bị lại, chưa phải kết quả cấp phát được xác nhận. Giữ backup bật và kiểm tra cấu hình RDS thật trước khi viết kết luận vận hành.
 
 ## Trước Execute
 

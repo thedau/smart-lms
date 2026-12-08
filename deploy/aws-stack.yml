@@ -44,6 +44,12 @@ Parameters:
     Type: Number
     Default: 15
     MinValue: 1
+  RdsBackupRetentionDays:
+    Type: Number
+    Default: 7
+    MinValue: 1
+    MaxValue: 35
+    Description: Automated backup window in days. Bootstrap requests 1 for a Free plan and 7 for Paid; confirm plan restrictions during provisioning.
   GitHubRepo:
     Type: String
     Default: thedau/smart-lms
@@ -139,6 +145,10 @@ Resources:
     Properties: {DBSubnetGroupDescription: Private database subnets, SubnetIds: [!Ref PrivateA, !Ref PrivateB]}
   Database:
     Type: AWS::RDS::DBInstance
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Keep recovery enabled with a configurable retention window; the Free-plan bootstrap requests the smallest positive window after the seven-day request was rejected.
+        must: [Private encrypted PostgreSQL, automated backups enabled, preserve deletion protection and snapshot policies]
     DeletionPolicy: Snapshot
     UpdateReplacePolicy: Snapshot
     Properties:
@@ -155,7 +165,7 @@ Resources:
       VPCSecurityGroups: [!Ref DbSG]
       PubliclyAccessible: false
       MultiAZ: false
-      BackupRetentionPeriod: 7
+      BackupRetentionPeriod: !Ref RdsBackupRetentionDays
       PreferredBackupWindow: '16:00-17:00'
       AutoMinorVersionUpgrade: true
       DeletionProtection: true

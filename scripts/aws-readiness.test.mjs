@@ -12,7 +12,7 @@ import {trustedCloudFrontRanges,refreshProxyTrust} from '../deploy/refresh-proxy
 const managed={GroupId:'sg-managed',VpcId:'vpc-lms',GroupName:'CloudFront-VPCOrigins-Service-SG'},app={GroupId:'sg-app',VpcId:'vpc-lms',IpPermissions:[{IpProtocol:'tcp',FromPort:80,ToPort:80,UserIdGroupPairs:[{GroupId:managed.GroupId}]}]};
 const outputs={Url:'https://dtest.cloudfront.net',ConfiguredWebsiteOrigin:'https://dtest.cloudfront.net',VpcId:'vpc-lms',InstanceId:'i-lms',AppSecurityGroupId:app.GroupId,OriginSecurityGroupBound:managed.GroupId,DatabaseEndpoint:'lms.ap-southeast-2.rds.amazonaws.com',WebBucket:'web-bucket',DocsBucket:'docs-bucket'};
 const state={accountPlanType:'FREE',accountPlanStatus:'ACTIVE',accountPlanExpirationDate:'2027-04-26'};
-function reader({plan=state,group=app,ssm=true,publicDb=false,backup=7,versioned=true,publicS3=false,created=false,corsOrigin='https://dtest.cloudfront.net',corsRange=true}={}){
+function reader({plan=state,group=app,ssm=true,publicDb=false,retention=plan.accountPlanType==='FREE'?1:7,backup=retention,versioned=true,publicS3=false,created=false,corsOrigin='https://dtest.cloudfront.net',corsRange=true}={}){
  const calls=[];
  const read=async args=>{calls.push(args);switch(args.slice(0,2).join(' ')){
   case 'freetier get-account-plan-state':return plan;
@@ -20,7 +20,7 @@ function reader({plan=state,group=app,ssm=true,publicDb=false,backup=7,versioned
   case 'ec2 describe-instance-types':return {InstanceTypes:[{InstanceType:'t3.small'}]};
   case 'rds describe-orderable-db-instance-options':return {OrderableDBInstanceOptions:[{}]};
   case 'cloudformation validate-template':return {};
-  case 'cloudformation describe-stacks':return {Stacks:[{StackStatus:created?'CREATE_COMPLETE':'REVIEW_IN_PROGRESS',Outputs:Object.entries(outputs).map(([OutputKey,OutputValue])=>({OutputKey,OutputValue}))}]};
+  case 'cloudformation describe-stacks':return {Stacks:[{StackStatus:created?'CREATE_COMPLETE':'REVIEW_IN_PROGRESS',Parameters:[{ParameterKey:'RdsBackupRetentionDays',ParameterValue:String(retention)}],Outputs:Object.entries(outputs).map(([OutputKey,OutputValue])=>({OutputKey,OutputValue}))}]};
   case 'ec2 describe-security-groups':return {SecurityGroups:[group,managed]};
   case 'ssm describe-instance-information':return {InstanceInformationList:[{InstanceId:'i-lms',PingStatus:ssm?'Online':'ConnectionLost'}]};
   case 'rds describe-db-instances':return [{Status:'available',Encrypted:true,Public:publicDb,Backups:backup,Protected:true}];
@@ -38,6 +38,19 @@ test('expired sessions are reported without opening a sign-in, creating resource
  let calls=0;const r=await inspectAws({read:async()=>{calls++;throw Error('AWS_LOGIN_REQUIRED');}});assert.equal(r.ready,false);assert.deepEqual(r.blockers,['AWS_LOGIN_REQUIRED']);assert.equal(calls,1);assert.throws(()=>awsReader('profile;danger'));
 });
 test('inactive plans stop the preflight before resource checks',async()=>{const mock=reader({plan:{...state,accountPlanStatus:'EXPIRED'}}),r=await inspectAws({read:mock.read});assert.equal(r.ready,false);assert.equal(mock.calls.length,1);});
+test('bootstrap chooses the smallest positive recovery window for Free and seven days for Paid',async()=>{
+ for(const [type,days] of [['FREE','1'],['PAID','7']]){
+  const r=await inspectAws({read:reader({plan:{...state,accountPlanType:type}}).read,budgetEmail:'owner@example.test'});
+  assert.equal(r.ready,true);assert.equal(r.parameters.find(p=>p.ParameterKey==='RdsBackupRetentionDays').ParameterValue,days);
+ }
+});
+test('release blocks disabled or mismatched backups and an unsupported Free recovery request',async()=>{
+ assert.equal((await inspectAws({read:reader({created:true,retention:1,backup:1}).read,mode:'release'})).ready,true);
+ for(const change of [{retention:1,backup:0},{retention:1,backup:7},{retention:7,backup:7}])assert.equal((await inspectAws({read:reader({created:true,...change}).read,mode:'release'})).ready,false);
+ const paid={...state,accountPlanType:'PAID'};
+ assert.equal((await inspectAws({read:reader({plan:paid,created:true,retention:7,backup:7}).read,mode:'release'})).ready,true);
+ assert.equal((await inspectAws({read:reader({plan:paid,created:true,retention:7,backup:1}).read,mode:'release'})).ready,false);
+});
 test('private ingress cannot be satisfied by a broad CIDR, the prefix list, a wrong VPC or an extra port',()=>{
  assert.equal(privateIngress([app,managed],app.GroupId,managed.GroupId,'vpc-lms'),true);
  for(const extra of [{IpRanges:[{CidrIp:'0.0.0.0/0'}]},{Ipv6Ranges:[{CidrIpv6:'::/0'}]},{PrefixListIds:[{PrefixListId:'pl-cloudfront'}]},{FromPort:22},{UserIdGroupPairs:[{GroupId:'sg-other'}]}])assert.equal(privateIngress([{...app,IpPermissions:[{...app.IpPermissions[0],...extra}]},managed],app.GroupId,managed.GroupId,'vpc-lms'),false);

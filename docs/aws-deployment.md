@@ -1,152 +1,77 @@
-# Chuẩn bị và triển khai AWS — 28/11/2026
+# Hướng dẫn Triển khai & Vận hành Smart LMS trên AWS
 
-Phương án hiện tại **không cần tên miền riêng**: dùng `https://<distribution>.cloudfront.net`. Xem [các dịch vụ cần dùng](aws-services.md). Không dùng Docker hoặc AI.
+Tài liệu này mô tả chi tiết phương án triển khai thực tế của **Smart LMS** tại vùng đã chọn **Asia Pacific (Sydney) — `ap-southeast-2`** bằng kịch bản [`deploy/aws-apigw-stack.yml`](../deploy/aws-apigw-stack.yml).
 
-## Kiến trúc
+> Để xem hướng dẫn từng bước từ lúc đăng nhập AWS CLI đến khi chạy kiểm thử hoàn tất cho người mới bắt đầu, xem mục **4. Hướng dẫn triển khai lên AWS từ A–Z** trong [`README.md`](../README.md#4-hướng-dẫn-triển-khai-lên-aws-từ-az-dễ-hiểu-cho-người-mới).
+
+---
+
+## 1. Tổng quan kiến trúc triển khai thực tế
 
 ```mermaid
 flowchart LR
-  Browser[Trình duyệt] -->|HTTPS| CF[CloudFront]
-  CF -->|OAC| Web[S3 giao diện private]
-  CF -->|VPC origin riêng| Proxy[nginx trên EC2]
-  Proxy -->|loopback| API[Node.js và workers]
-  API -->|TLS xác minh CA| DB[RDS PostgreSQL private]
-  API -->|HTTPS| Docs[S3 tài liệu và bài nộp private]
+  Browser["Trình duyệt"] -->|"HTTPS (TLS)"| APIGW["Amazon API Gateway\n(HTTP API)"]
+  APIGW -->|"VPC Link + X-Lms-Origin"| Proxy["Nginx trên EC2\n(10.42.1.0/24)"]
+  Proxy -->|"Tệp tĩnh"| WebLocal["/var/www/smart-lms/current"]
+  Proxy -->|"127.0.0.1:3000"| API["NestJS API & Workers\n(systemd)"]
+  API -->|"TLS verify-full"| DB["RDS PostgreSQL 17.11\n(Private Subnets)"]
+  API -->|"IAM Role / Presigned URL"| Docs["S3 DocsBucket & WebBucket\n(Private + AES256)"]
 ```
 
-Đường công khai dùng HTTPS do CloudFront cấp. Đoạn CloudFront → nginx dùng HTTP **trên kết nối VPC riêng**, thay cho HTTP qua Internet của template cũ; đây không phải TLS tới tận nginx. Nếu chính sách yêu cầu TLS mọi chặng, cần thiết kế origin có chứng chỉ phù hợp trước khi sử dụng cho workload đó. Nguồn: [VPC origins](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-vpc-origins.html), [chứng chỉ origin](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/using-https-cloudfront-to-custom-origin.html).
+### Lựa chọn kiến trúc & lý do kỹ thuật
 
-EC2 giữ EIP trong subnet có đường ra Internet để cài gói, dùng SSM/SMTP mà không cần NAT Gateway. Public IPv4 không làm origin API. Khi website bật, EC2 chỉ nhận cổng 80 từ nhóm AWS quản lý `CloudFront-VPCOrigins-Service-SG` trong cùng VPC; không mở SSH, cổng Node.js hoặc RDS ra Internet.
+1. **Cổng HTTPS không cần tên miền (`Amazon API Gateway HTTP API` + `VPC Link` + `AWS Cloud Map`):**
+   - Trên gói **AWS Free Plan**, việc tạo phân phối `Amazon CloudFront` mới có thể bị chặn mã `403` yêu cầu gửi phiếu xác minh thủ công tới AWS Support.
+   - Sử dụng **API Gateway HTTP API** ngay tại vùng `ap-southeast-2` cung cấp sẵn đường dẫn HTTPS hợp lệ (`https://<api-id>.execute-api.ap-southeast-2.amazonaws.com`) và kết nối trực tiếp vào IP nội bộ của EC2 thông qua **VPC Link** đặt trong hai dải mạng riêng (`PrivateA`, `PrivateB`).
+   - Nếu Project AWS của bạn đã mở khóa CloudFront và muốn tách riêng CDN toàn cầu, kho mã nguồn vẫn lưu giữ kịch bản tham khảo [`deploy/aws-stack.yml`](../deploy/aws-stack.yml).
+2. **Bảo vệ máy chủ theo chiều sâu (`Security Group Chaining` + `Origin Secret`):**
+   - Nhóm bảo mật của máy chủ ứng dụng (`AppSG`) **chỉ mở duy nhất cổng TCP 80** cho nhóm bảo mật của VPC Link (`VpcLinkSG`), đóng hoàn toàn cổng SSH (`22`) và cổng Node.js (`3000`).
+   - API Gateway tự động ghi đè tiêu đề `X-Lms-Origin` bằng chuỗi ngẫu nhiên 64 ký tự từ **AWS Secrets Manager** (`OriginSecretValue`). Nginx từ chối bằng mã `403` đối với mọi yêu cầu thiếu hoặc sai khóa này.
+   - Nhóm bảo mật cơ sở dữ liệu (`DbSG`) chỉ mở cổng `5432` cho `AppSG`; RDS đặt `PubliclyAccessible: false`.
+3. **Tối ưu chi phí mạng:**
+   - Máy chủ EC2 được gắn Elastic IP trong `PublicSubnet` chỉ để phục vụ đường ra (`Outbound`) tải gói cập nhật hệ điều hành, chứng chỉ CA của RDS và kết nối kênh điều khiển **AWS Systems Manager (SSM)**, giúp tiết kiệm chi phí thuê NAT Gateway (~32 USD/tháng) mà vẫn giữ kín hoàn toàn chiều kết nối vào (`Inbound`).
 
-Một EC2 và RDS Single-AZ phù hợp triển khai ban đầu, chưa phải cấu hình chịu lỗi nhiều máy/AZ. Budget 15 USD/tháng là cảnh báo, không phải giới hạn tự dừng. Xem **AWS Settings → Billing** và [AWS Pricing Calculator](https://calculator.aws/) trước Execute.
+---
 
-## 1. Đăng nhập và kiểm tra chỉ đọc
+## 2. Danh mục 41 tài nguyên trong `deploy/aws-apigw-stack.yml`
 
-Selected Region là **Sydney `ap-southeast-2`**. Xác nhận tại **AWS Settings → View all projects → Overview → Additional Info → Region**. Profile `smart-lms` đã cấu hình Sydney; không tạo regional resources ở vùng khác.
+| Nhóm chức năng | Tài nguyên khởi tạo | Ghi chú cấu hình chính |
+| :--- | :--- | :--- |
+| **Mạng & Định tuyến** | `Vpc` (`10.42.0.0/16`), `PublicSubnet`, `PrivateA`, `PrivateB`, `Gateway`, `GatewayLink`, `PublicRoutes`, `InternetRoute`, `PublicRouteLink`, `Address`, `AddressLink` | Trải trên 2 Availability Zones tại `ap-southeast-2`. |
+| **Tường lửa nội bộ** | `VpcLinkSG`, `AppSG`, `DbSG` | Bắc cầu một chiều: `VpcLinkSG -> AppSG:80 -> DbSG:5432`. |
+| **Cổng HTTPS & Khám phá dịch vụ** | `HttpApi`, `DefaultStage`, `DefaultRoute`, `ApiIntegration`, `ApiVpcLink`, `ServiceNamespace`, `OriginService`, `OriginInstance` | Định tuyến `$default` qua VPC Link tới Nginx trên EC2. |
+| **Máy chủ ứng dụng & Quyền IAM** | `Instance` (`t3.small`, AL2023, EBS `gp3` 20 GB mã hóa), `AppRole`, `InstanceProfile` | `UserData` tự tạo 2 GB Swap, cài Node.js 22, Nginx, CloudWatch Agent và tải CA RDS; bắt buộc `IMDSv2`. |
+| **Cơ sở dữ liệu & Bí mật** | `Database` (PostgreSQL `17.11`, `db.t3.micro`, 20 GB `gp3`), `DbSubnets`, `OriginSecretValue` | Mã hóa lưu trữ, bật `DeletionProtection`, mật khẩu gốc quản lý qua Secrets Manager. Tham số `RdsBackupRetentionDays=1` cho gói Free (`7+` cho gói Paid). |
+| **Lưu trữ đối tượng S3** | `DocsBucket`, `DocsPolicy`, `WebBucket`, `WebPolicy` | Bật đủ 4 cờ `BlockPublicAccess`, mã hóa `AES256`, `Versioning` và bắt buộc `aws:SecureTransport`. |
+| **Giám sát & Ngân sách** | `Logs` (`/smart-lms/backend`, lưu 14 ngày), `Dashboard`, `AlertTopic` (SNS), `Budget` (15 USD/tháng, cảnh báo ở ngưỡng 80%), 5 CloudWatch Alarms (`CpuAlarm`, `MemoryAlarm`, `HostDiskAlarm`, `DiskAlarm`, `StatusAlarm`) | Theo dõi toàn diện CPU, RAM, ổ đĩa EC2, dung lượng trống RDS và lỗi phần cứng máy ảo. |
 
-Từ thư mục `smart-lms`, trên PowerShell:
+---
 
-```powershell
-aws login --profile smart-lms
-$stamp = Get-Date -Format yyyyMMdd-HHmmss
-node scripts/aws-readiness.mjs --profile smart-lms --mode bootstrap --budget-email EMAIL_NHAN_CANH_BAO --out ".data/aws-review-$stamp.json" --parameters-out ".data/aws-parameters-$stamp.json"
-```
+## 3. Quy tắc kiểm tra cấu hình Runtime (`dist/check-config.js`)
 
-Thay `EMAIL_NHAN_CANH_BAO` bằng email thật. Script chỉ đọc: kiểm tra gói Free/Paid còn hoạt động, prefix list Sydney, EC2/RDS được cung cấp, template và trạng thái stack. Báo cáo có SHA-256 template, không đọc giá trị secret. File dùng tên mới, không ghi đè kết quả trước. Phiên hết hạn báo `AWS_LOGIN_REQUIRED`; lỗi quyền cần xem project có bị dừng vì spend limit trong Billing và kiểm tra dịch vụ được cấp, không thay SCP/RCP để vượt lỗi.
+Khi chạy [`deploy/release.sh`](../deploy/release.sh) với `DEPLOYMENT_TARGET=aws`, bộ kiểm tra cấu hình [`backend/src/aws-profile.ts`](../backend/src/aws-profile.ts) bắt buộc các điều kiện an toàn sau trước khi cho phép khởi động dịch vụ hoặc chạy migration:
 
-`ready: true` ở chế độ bootstrap chỉ nghĩa là các kiểm tra đọc đã qua, không bảo đảm mọi quyền cấp phát/quota. Credit/spend limit phải xem tại AWS Settings. Trong đợt chuẩn bị 28/11, kiểm tra AWS sống bị chặn bởi phiên đăng nhập hết hạn.
+- `NODE_ENV=production`, `AWS_REGION=ap-southeast-2`, `HOST=127.0.0.1`, `PORT=3000`, `TRUST_PROXY=1`.
+- `RUN_MIGRATIONS=false`, `SEED_DEMO=false`, `ENABLE_SWAGGER=false` (migration chỉ chạy có kiểm soát trong bước phát hành, không tự chạy lúc mở tiến trình web và không tạo tài khoản mẫu).
+- `STORAGE_PROVIDER=s3`, `S3_DOCS_BUCKET` là tên bucket thật, không chứa giá trị giữ chỗ (`REPLACE...`).
+- `DATABASE_URL` trỏ tới endpoint `.ap-southeast-2.rds.amazonaws.com`, dùng tài khoản ứng dụng riêng (`lms_app`), **không gắn tham số `?sslmode=...` trên chuỗi URL** mà cấu hình tách biệt qua `DB_SSL=true` và `DB_SSL_CA=/opt/smart-lms/shared/certs/global-bundle.pem`.
+- `ORIGIN_SECRET` gồm đúng 64 ký tự chữ/số khớp với `OriginSecretArn` trong Secrets Manager.
+- `PUBLIC_APP_URL` là địa chỉ HTTPS chính xác của cổng API Gateway (ví dụ `https://bm9xnemly9.execute-api.ap-southeast-2.amazonaws.com`), không có dấu `/` hoặc đường dẫn phụ ở cuối.
 
-Kiểm tra local: cfn-lint 1.58.0/schema Sydney và ba quy tắc Guard về RDS public/S3 public/mã hóa đã đạt. CI chạy `scripts/validate-aws-template.py`. Những kiểm tra này không thay thế pre-deployment validation của CloudFormation trên project thật.
+---
 
-## 2. Xem trước hạ tầng, giữ website tắt
+## 4. Vận hành, kiểm tra nhật ký & sao lưu
 
-Dùng template `deploy/aws-stack.yml` hiện tại và parameters vừa sinh. Giữ `EnableWebsite=false`, `CloudFrontVpcSecurityGroupId` và `WebsiteOrigin` rỗng, `EnableGitHubDeploy=false`. Prefix list và BudgetEmail phải đã điền.
-
-```powershell
-aws cloudformation create-change-set --profile smart-lms --region ap-southeast-2 --stack-name smart-lms --change-set-name "prepare-$stamp" --change-set-type CREATE --template-body file://deploy/aws-stack.yml --parameters "file://.data/aws-parameters-$stamp.json" --capabilities CAPABILITY_IAM
-```
-
-Lệnh dành cho stack chưa thực thi hoặc `REVIEW_IN_PROGRESS`. **Không execute change set cũ ngày 02/11**. Nếu stack đã chạy, dùng UPDATE và giữ parameter hiện tại; rà soát mọi replacement của RDS/S3. Dùng tên stack ngắn như `smart-lms` để tên resource CloudFront không quá dài.
-
-Xem validation, giá, quyền và thay đổi trong Console trước khi bạn chọn Execute. Pre-deployment validation không bảo đảm runtime; audit CloudTrail dài hạn vẫn cần được xác nhận theo nhu cầu vận hành. Sau Execute, chờ stack hoàn tất; VPC origin có thể mất tới khoảng 15 phút. CloudFront vẫn disabled nhưng EC2/RDS/S3 đã có thể tính phí. Không tạo ALB, NAT Gateway hoặc Lambda.
-
-## 3. Khóa API trước khi cài dữ liệu thật
-
-Lấy `VpcId` trong Outputs. Trong EC2 → Security Groups, tìm nhóm bắt đầu `CloudFront-VPCOrigins-Service-SG` **đúng VPC đó**. Không tạo nhóm giả cùng tiền tố hoặc sửa nhóm AWS quản lý.
-
-Update cùng stack/template: điền group ID vào `CloudFrontVpcSecurityGroupId` và giá trị Output `Url` vào `WebsiteOrigin`, giữ `EnableWebsite=false` và các parameter khác. CloudFormation thay rule bootstrap dùng prefix list bằng nguồn là nhóm VPC riêng. CORS cho PDF/tệp private chỉ cho origin CloudFront chính xác; dùng parameter sau bootstrap để tránh vòng phụ thuộc hạ tầng. Chờ UPDATE hoàn tất.
-
-```powershell
-node scripts/aws-readiness.mjs --profile smart-lms --mode release --stack smart-lms
-```
-
-Script đối chiếu nhóm AWS quản lý/cùng VPC, toàn bộ ingress rules, SSM online, RDS private/mã hóa/backup/deletion protection và S3 private/versioning/mã hóa. Trước khi bind, script báo chặn và liệt kê group ứng viên. Nếu project không cho phép VPC origin, dừng tại đây; không tự chuyển về public HTTP origin.
-
-## 4. Chuẩn bị host và cấu hình
-
-Dùng **Systems Manager → Session Manager**, không mở SSH. UserData cài Node.js 22, npm, nginx, CloudWatch Agent, logrotate và CA RDS:
+Trên máy chủ EC2 (thông qua **Systems Manager → Session Manager**):
 
 ```bash
-sudo cloud-init status --wait
-node --version
-npm --version
-sudo tail -n 80 /var/log/cloud-init-output.log
-```
-
-Copy `deploy/.env.aws.example` vào `/opt/smart-lms/shared/.env` bằng trình soạn thảo trên host. Không đặt bí mật vào Git, chat hoặc nội dung SSM Run Command. File `root:smart-lms`, quyền `640`; thư mục shared `750`. Không cần access key AWS trong env: runtime dùng Instance Profile.
-
-Điền Outputs: RDS endpoint, DocsBucket, BackendLogGroup và URL CloudFront. Lấy giá trị OriginSecretArn qua Console bằng danh tính vận hành có quyền; secret phải khớp 64 ký tự. Tạo JWT secret ngẫu nhiên tối thiểu 32 byte và giữ giữa các release. Không dùng master RDS password để chạy API: tạo role ứng dụng riêng. Dự án nhỏ có thể dùng role sở hữu schema để chạy migration, với quyền rộng hơn runtime tối thiểu; môi trường chặt hơn cần tách role migration/runtime và cấp lại quyền sau migration.
-
-RDS dùng `DB_SSL=true`, CA `/opt/smart-lms/shared/certs/global-bundle.pem`; không thêm SSL query parameters vào DATABASE_URL. Giữ `HOST=127.0.0.1`, `PORT=3000`, `TRUST_PROXY=1`, `RUN_MIGRATIONS=false`, `SEED_DEMO=false` và Swagger tắt. `PUBLIC_APP_URL` là origin HTTPS chính xác, không đường dẫn hoặc dấu `/` cuối. Không khai báo CORS riêng thì AWS profile dùng origin này. Thiếu cấu hình, placeholder hoặc sai vùng sẽ bị chặn.
-
-SMTP/SES là tùy chọn. Chưa cấu hình thì giao diện báo khôi phục email chưa khả dụng. Khi bật SES cần xác minh sender và xử lý [sandbox/production access](https://docs.aws.amazon.com/ses/latest/dg/request-production-access.html). SNS/Budgets không cần SES hoặc tên miền riêng.
-
-## 5. Release và chuyển dữ liệu
-
-Chỉ đóng gói mã đã commit:
-
-```powershell
-$sha = git rev-parse HEAD
-git archive --format=tar.gz --output=".data/lms-$sha.tgz" $sha backend deploy
-aws s3 cp ".data/lms-$sha.tgz" "s3://DOCS_BUCKET/deploy-artifacts/$sha.tgz" --profile smart-lms --region ap-southeast-2
-```
-
-Trên EC2, tải và giải nén vào `/opt/smart-lms/releases/<full-sha>`. Nếu có dữ liệu cũ: dừng ghi nguồn, backup và restore vào RDS trống trước. Sau đó:
-
-```bash
-sudo bash /opt/smart-lms/releases/<full-sha>/deploy/release.sh --prepare-only
-```
-
-Prepare-only cài/build, kiểm tra cấu hình, áp dụng migration và kiểm tra quyền đọc của service; chưa đổi symlink current hay khởi động API/proxy. **Backup RDS trước mọi migration**, kể cả prepare-only. Chuyển cả tài liệu lớp và tệp bài nộp/lịch sử vào S3 rồi mới khởi động API; xem [aws-migration.md](aws-migration.md). Công cụ kiểm tra SHA-256, không ghi đè file khác và không xóa nguồn. Nguồn AWS S3 phải cùng Sydney, không cross-Region.
-
-Khi đã đủ dữ liệu:
-
-```bash
-sudo bash /opt/smart-lms/releases/<full-sha>/deploy/release.sh
-```
-
-Script giữ code chỉ đọc cho service, ghi revision, cài systemd/nginx, CloudWatch Agent và log rotation; kiểm tra API/DB qua loopback và nginx. Nếu chuyển dịch vụ lỗi, khôi phục cấu hình/liên kết release trước khi có; **không đảo migration database**. Database mới không seed demo: tạo tài khoản chủ dự án qua đường vận hành kiểm soát rồi dùng `deploy/bootstrap-first-admin.sql` cho đúng tài khoản đã sở hữu. Database restore giữ tài khoản cũ.
-
-## 6. Giao diện và kiểm tra công khai
-
-Build riêng cho AWS, không đổi mặc định Render của repo trước khi quyết định chuyển traffic:
-
-```powershell
-$env:VITE_API_BASE='/api/v1'
-npm run build --prefix frontend
-node scripts/stamp-frontend.mjs $sha
-```
-
-Upload assets trước với cache immutable, các file public khác kế tiếp, `index.html` cuối với no-cache. Giữ assets hash của release cũ cho tab đang mở; không `sync --delete` cả bucket. Workflow AWS đã làm đúng thứ tự, chờ invalidation và đối chiếu revision hai phần.
-
-Sau khi private ingress và host checks đạt, update stack chỉ đổi `EnableWebsite=true`. Chờ distribution triển khai xong và xuất bản frontend. Dùng URL AWS cấp:
-
-```powershell
-node scripts/aws-smoke.mjs https://DISTRIBUTION.cloudfront.net --expect-revision $sha
-```
-
-Kiểm tra chỉ đọc: health/DB, revision frontend/backend, API chưa đăng nhập vẫn 401 JSON/no-store, HTML/asset và security headers. Sau đó nghiệm thu trong lớp thử: đăng nhập đúng vai trò, tài liệu, lịch sử bài nộp, tiếp tục đề trộn, nộp/chấm và báo cáo. Đạt rồi mới chuyển traffic/ngừng host cũ.
-
-## 7. Log, restart và backup
-
-```bash
+# Kiểm tra trạng thái các dịch vụ nền:
 sudo systemctl status smart-lms nginx amazon-cloudwatch-agent smart-lms-logrotate.timer
+
+# Xem nhật ký ứng dụng và vòng đời dịch vụ:
 sudo tail -n 80 /var/log/smart-lms/backend.log
 sudo journalctl -u smart-lms -n 80 --no-pager
 ```
 
-API stdout/stderr nằm trong file; journal giữ vòng đời dịch vụ. Agent đẩy backend/nginx logs lên log group và hai metric RAM/ổ đĩa gốc vào namespace `SmartLMS`. Logrotate kiểm tra mỗi giờ, giữ 7 bản, xoay theo ngày/kích thước. Nginx không ghi query string/header bí mật. IP người dùng lấy từ địa chỉ cuối do CloudFront thêm, chỉ tin peer VPC và các dải origin-facing chính thức của CloudFront. Timer cập nhật dải IP AWS mỗi ngày, kiểm tra nginx trước reload và giữ bản trước khi cập nhật lỗi.
-
-Xác nhận email SNS, log stream và metric mới. Kiểm tra restart sau lỗi/reboot trên EC2 thật trước vận hành. CI kiểm tra nginx thật/Linux và cấu hình; không chứng minh systemd/agent/RDS/S3 đã chạy trên EC2 của bạn.
-
-RDS backup tự động 7 ngày, deletion protection; hai bucket versioned/retained. Thử restore RDS snapshot vào database riêng và đối chiếu S3 versions trước khi nhận dữ liệu quan trọng. `scripts/backup.mjs` dành cho database + uploads **filesystem**, không phải backup toàn bộ S3.
-
-## 8. CI và dọn tài nguyên
-
-Push/PR chỉ chạy kiểm tra. Deploy chỉ chạy workflow_dispatch `deploy=true`. Lần đầu giữ GitHub deploy tắt; chỉ bật OIDC khi project cho phép, không thay SCP/RCP. Variables: `AWS_REGION`, `LMS_DEPLOY_ROLE_ARN`, `LMS_WEB_BUCKET`, `LMS_DOCS_BUCKET`, `LMS_INSTANCE_ID`, `LMS_CF_ID`.
-
-Trước khi dọn, quyết định phần giữ lại. Dừng API, update `EnableWebsite=false`, bỏ binding `CloudFrontVpcSecurityGroupId` sau khi website tắt để gỡ phụ thuộc nhóm CloudFront quản lý. Backup, tắt RDS deletion protection khi thực sự muốn xóa, rồi delete stack. S3/log retained, RDS snapshots, versions, EBS/EIP còn lại phải kiểm tra riêng trong Billing. Stop máy không đồng nghĩa hết phí. Đợt chuẩn bị này không tự tạo hoặc dọn tài nguyên AWS của bạn.
-
-## Bằng chứng của bản chuẩn bị
-
-[CI Linux `34eca20` đạt](https://github.com/thedau/smart-lms/actions/runs/46119136585): 51 unit backend, 56 frontend, 11 kiểm tra công cụ, 27 template, 14 nginx thật, 16 chuyển tệp, 12 UI, 628 API và 54 backup/restore. Deploy job được bỏ qua; không có tài nguyên AWS được cấp phát trong đợt này. Xem [kết quả và giới hạn](verification.md).
+- **Xoay vòng nhật ký:** `smart-lms-logrotate.timer` kiểm tra mỗi giờ, giữ 7 bản xoay vòng trên ổ đĩa, đồng thời `amazon-cloudwatch-agent` đẩy `backend.log`, `nginx/access.log` và `nginx/error.log` lên nhóm `/smart-lms/backend` cùng 2 chỉ số tùy chỉnh (`mem_used_percent`, `disk_used_percent`) trong namespace `SmartLMS`.
+- **Cập nhật phiên bản mới:** Thực hiện lại Bước 4 và Bước 5 trong `README.md` với mã commit Git mới. Kịch bản `release.sh` giữ nguyên các phiên bản trước trong `/opt/smart-lms/releases/<sha>` và tự động khôi phục liên kết `/opt/smart-lms/current` cùng cấu hình Nginx/systemd nếu quá trình kiểm tra sức khỏe `/api/v1/health` của bản mới không đạt.

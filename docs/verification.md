@@ -1,5 +1,13 @@
 # Mục 1–5: phiên, tệp, phân trang và đo tải — 13/11/2026
 
+## Lần cấp phát AWS Free và chuẩn bị khôi phục — 29/11/2026
+
+- Lần thứ hai, change set `free-bootstrap-20261129-210203`: đã xác nhận trực tiếp RDS `available`, private, mã hóa, backup 1 ngày. CloudFront Distribution sau đó `CREATE_FAILED` (403) vì AWS yêu cầu xác minh project qua Support. Root stack đang rollback; Database `DELETE_FAILED` do deletion protection. Chưa tắt bảo vệ/xóa database, chưa gửi Support case và chưa triển khai được website. Đây là trạng thái mới hơn các ghi nhận chuẩn bị dưới đây.
+- Profile smart-lms xác nhận FREE/ACTIVE tại Sydney. Người thực hiện Execute change set `prepare-20261129-152106`; CloudFormation đã `ROLLBACK_COMPLETE`. Sự kiện lỗi của Database chỉ ra retention 7 ngày vượt giới hạn Free, không phải lỗi runtime ứng dụng. Website chưa được triển khai thành công.
+- Kiểm tra chỉ đọc sau rollback: RDS/EIP và mạng của lần thử đã bị xóa; hai bucket frontend/tài liệu và log group backend được giữ lại. Hai bucket chưa có object versions/delete markers; log group chưa có stream. Chưa tự xóa tài nguyên giữ lại hoặc thử Execute lần nữa.
+- Template đã thêm RdsBackupRetentionDays, mặc định 7 và không cho tắt backup về 0. Bootstrap đề xuất 1 ngày cho Free, 7 ngày cho Paid; release kiểm tra giá trị thật khớp cấu hình. Một ngày là yêu cầu chuẩn bị thử lại, chưa được xác nhận cấp phát trên Free. Không coi preflight hoặc validate-template là phép kiểm tra toàn bộ giới hạn gói.
+- Kiểm tra cục bộ sau sửa: 13 kiểm tra công cụ đạt; cfn-lint/schema Sydney không lỗi/cảnh báo và 29 kiểm tra an toàn đạt; ba quy tắc Guard RDS private/S3 private/mã hóa đạt. AWS validate-template nhận tham số mới. Chưa có kết quả CI hay deploy thành công cho bản sửa này.
+
 ## Chuẩn bị AWS không tên miền — 28/11/2026
 
 - Template hiện tại dùng CloudFront VPC origin, URL HTTPS AWS cấp, website mặc định disabled; yêu cầu binding nhóm CloudFront quản lý và origin CORS chính xác trước công khai. Không có ALB/NAT Gateway/Lambda/Docker/AI trong baseline.

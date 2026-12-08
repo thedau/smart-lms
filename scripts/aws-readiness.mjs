@@ -27,6 +27,9 @@ export async function inspectAws({read,stack='smart-lms',mode='bootstrap',budget
  try{
   const plan=await read(['freetier','get-account-plan-state']);report.plan={type:plan.accountPlanType,status:plan.accountPlanStatus,expires:plan.accountPlanExpirationDate};check('Project plan is active',plan.accountPlanStatus==='ACTIVE'&&['FREE','PAID'].includes(plan.accountPlanType));
   if(report.blockers.length)return report;
+  const freePlan=plan.accountPlanType==='FREE',bootstrapRetention=freePlan?1:7;
+  report.proposedBackupRetentionDays=bootstrapRetention;
+  if(freePlan)report.notes.push('Free-plan bootstrap requests one day of automated backups. The service rejected seven days; the new request still needs provisioning confirmation. Do not disable backups or upgrade the plan automatically.');
   const prefix=await read(['ec2','describe-managed-prefix-lists','--filters','Name=prefix-list-name,Values=com.amazonaws.global.cloudfront.origin-facing']);report.cloudFrontPrefixList=prefix.PrefixLists?.[0]?.PrefixListId;check('CloudFront prefix list exists in Sydney',Boolean(report.cloudFrontPrefixList));
   const instance=await read(['ec2','describe-instance-types','--instance-types','t3.small']);check('EC2 t3.small is offered',instance.InstanceTypes?.some(t=>t.InstanceType==='t3.small'));
   const db=await read(['rds','describe-orderable-db-instance-options','--engine','postgres','--engine-version','17.11','--db-instance-class','db.t3.micro']);check('RDS PostgreSQL 17.11 db.t3.micro is orderable',Boolean(db.OrderableDBInstanceOptions?.length));
@@ -36,7 +39,7 @@ export async function inspectAws({read,stack='smart-lms',mode='bootstrap',budget
   if(mode==='bootstrap'){
    check('Initial stack is absent or not yet executed',!deployed||deployed.StackStatus==='REVIEW_IN_PROGRESS');
    check('Budget alert email is configured',Boolean(budgetEmail&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(budgetEmail)));
-   report.parameters=[{ParameterKey:'Project',ParameterValue:'smart-lms'},{ParameterKey:'CloudFrontPrefixList',ParameterValue:report.cloudFrontPrefixList||''},{ParameterKey:'BudgetEmail',ParameterValue:budgetEmail||'REPLACE_ALERT_EMAIL'},{ParameterKey:'MonthlyBudgetUSD',ParameterValue:'15'},{ParameterKey:'EnableWebsite',ParameterValue:'false'},{ParameterKey:'EnableGitHubDeploy',ParameterValue:'false'},{ParameterKey:'CloudFrontVpcSecurityGroupId',ParameterValue:''},{ParameterKey:'WebsiteOrigin',ParameterValue:''}];
+   report.parameters=[{ParameterKey:'Project',ParameterValue:'smart-lms'},{ParameterKey:'CloudFrontPrefixList',ParameterValue:report.cloudFrontPrefixList||''},{ParameterKey:'BudgetEmail',ParameterValue:budgetEmail||'REPLACE_ALERT_EMAIL'},{ParameterKey:'MonthlyBudgetUSD',ParameterValue:'15'},{ParameterKey:'RdsBackupRetentionDays',ParameterValue:String(bootstrapRetention)},{ParameterKey:'EnableWebsite',ParameterValue:'false'},{ParameterKey:'EnableGitHubDeploy',ParameterValue:'false'},{ParameterKey:'CloudFrontVpcSecurityGroupId',ParameterValue:''},{ParameterKey:'WebsiteOrigin',ParameterValue:''}];
    report.notes.push('Bootstrap readiness does not authorize executing a change set. Keep the website disabled until the private ingress binding and runtime checks pass.');
   }else{
    check('Stack has finished provisioning',Boolean(deployed&&['CREATE_COMPLETE','UPDATE_COMPLETE','UPDATE_ROLLBACK_COMPLETE'].includes(deployed.StackStatus)));
@@ -48,7 +51,10 @@ export async function inspectAws({read,stack='smart-lms',mode='bootstrap',budget
    report.originSecurityGroupCandidates=managed.map(g=>g.GroupId);
    check('API ingress is restricted to the AWS-managed VPC origin group',privateIngress(groups.SecurityGroups||[],outputs.AppSecurityGroupId,outputs.OriginSecurityGroupBound,outputs.VpcId));
    const managedInstances=await read(['ssm','describe-instance-information','--filters',`Key=InstanceIds,Values=${outputs.InstanceId}`]);check('EC2 is online in Systems Manager',managedInstances.InstanceInformationList?.some(i=>i.InstanceId===outputs.InstanceId&&i.PingStatus==='Online'));
-   const databases=await read(['rds','describe-db-instances','--query',`DBInstances[?Endpoint.Address=='${outputs.DatabaseEndpoint}'].{Status:DBInstanceStatus,Encrypted:StorageEncrypted,Public:PubliclyAccessible,Backups:BackupRetentionPeriod,Protected:DeletionProtection,Endpoint:Endpoint.Address}`]);check('RDS is available, private, encrypted and protected with backups',databases.some(d=>d.Status==='available'&&d.Encrypted&&d.Public===false&&d.Backups>=7&&d.Protected));
+   const configuredRetention=Number(deployed.Parameters?.find(p=>p.ParameterKey==='RdsBackupRetentionDays')?.ParameterValue??7);
+   check('Configured database recovery window is valid for this plan',Number.isInteger(configuredRetention)&&configuredRetention>=1&&configuredRetention<=35&&(!freePlan||configuredRetention===1));
+   report.configuredBackupRetentionDays=configuredRetention;
+   const databases=await read(['rds','describe-db-instances','--query',`DBInstances[?Endpoint.Address=='${outputs.DatabaseEndpoint}'].{Status:DBInstanceStatus,Encrypted:StorageEncrypted,Public:PubliclyAccessible,Backups:BackupRetentionPeriod,Protected:DeletionProtection,Endpoint:Endpoint.Address}`]);check('RDS is available, private, encrypted and protected with configured backups',databases.some(d=>d.Status==='available'&&d.Encrypted&&d.Public===false&&d.Backups===configuredRetention&&d.Backups>=1&&d.Protected));
    for(const bucket of [outputs.WebBucket,outputs.DocsBucket]){
     if(!bucket){check('Required S3 bucket output exists',false);continue;}
     const versioning=await read(['s3api','get-bucket-versioning','--bucket',bucket]);const encryption=await read(['s3api','get-bucket-encryption','--bucket',bucket]);const access=await read(['s3api','get-public-access-block','--bucket',bucket]);
